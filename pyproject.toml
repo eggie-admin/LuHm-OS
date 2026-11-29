@@ -1,0 +1,24 @@
+# LuHm-OS Python environment — CANDIDATE / PROPOSED, Crown STOP
+# Added Nov 29 2026 to close the gap: Python code existed with no environment definition.
+# House rule (manual/vendor-reduction.md): headless control profile is Python 3
+# standard library + optional SQLite. Do not add third-party dependencies here
+# without a receipt explaining why the standard library is not enough.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "luhm-os"
+version = "0.1.0"
+description = "LuHm-OS headless control spine and canon tooling"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
