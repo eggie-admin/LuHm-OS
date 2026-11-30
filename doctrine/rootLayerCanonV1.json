@@ -1,0 +1,68 @@
+{
+  "schema": "luhmOs.rootLayerCanon.v1",
+  "version": 1,
+  "status": "CANDIDATE_PROPOSED",
+  "layer": "ROOT",
+  "product": "LuHm OS",
+  "canonicalRepository": "eggie-admin/LuHm-OS",
+  "authority": "Professor",
+  "declaredBy": "Professor",
+  "declaredAt": "2026-11-30",
+  "declaration": "Declared Canon by the Professor in chat on 2026-11-30. This file is the root layer of the Canon: the names and the lanes every other doctrine stands on. It lands as CANDIDATE/PROPOSED with promotion=false and Crown STOP, exactly like doctrine/currentSourceTruthV3.json; the Professor merging the filing PR is the promotion act. This file does not claim it is already promoted.",
+  "sourceLaw": "AI proposes. Policy authorizes. CI proves. Human promotes.",
+  "sourceTruthContract": "doctrine/currentSourceTruthV3.json",
+  "namingLawContract": "doctrine/namingNamespaceCanonV1.json",
+  "promotion": false,
+  "crownStatus": "STOP",
+  "professorPromotionRequired": true,
+  "dictationNormalization": {
+    "rule": "The Professor dictates; speech-to-text artifacts in that dictation normalize to canonical identities. An artifact form is an alias layer only: canonical identity is never discarded, and every artifact form must be recoverable to its canonical name via help.",
+    "canonicalIdentityNeverDiscarded": true,
+    "compressedAliasesRequireHelpRecovery": true,
+    "dictationAliases": [
+      {
+        "dictatedForm": "LLM",
+        "canonicalIdentity": "lum",
+        "kind": "SPEECH_TO_TEXT_ARTIFACT",
+        "meaning": "Lum, the agent and person, not the generic AI term."
+      },
+      {
+        "dictatedForm": "Erd",
+        "canonicalIdentity": "urdDoctorGoddess",
+        "kind": "DICTATION_VARIANT"
+      },
+      {
+        "dictatedForm": "Lom",
+        "canonicalIdentity": "lum",
+        "kind": "DICTATION_VARIANT"
+      },
+      {
+        "dictatedForm": "vervandi",
+        "canonicalIdentity": "belldandySecretary",
+        "kind": "DICTATION_CONFLATION"
+      }
+    ]
+  },
+  "laneDefinitions": {
+    "luHmOs": {
+      "canonicalName": "LuHm-OS",
+      "definition": "The operating system, the art tool, and the video game: one system, three faces.",
+      "faces": [
+        "operatingSystem",
+        "artTool",
+        "videoGame"
+      ]
+    },
+    "pirateDaddyFilm": {
+      "canonicalName": "Pirate Daddy Film",
+      "definition": "All media projects: the social-media projects, The Miserable, and the whole body of film and media work.",
+      "scope": "ALL_MEDIA_PROJECTS",
+      "includes": [
+        "socialMediaProjects",
+        "theMiserable",
+        "filmAndMediaWork"
+      ]
+    },
+    "standingLanes": "Pirate Daddy Studios and eggiebagelface stand as previously defined and are not redefined by this file."
+  }
+}
