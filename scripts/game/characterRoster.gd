@@ -1,6 +1,6 @@
 extends Node3D
 
-const CANON_PATH := "res://game/canon/CHARACTER_CANON_V1.json"
+const CANON_PATH := "res://game/canon/CHARACTER_CANON_V2.json"
 var canon: Dictionary = {}
 var active_character := "lum"
 
