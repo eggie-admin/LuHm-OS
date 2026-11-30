@@ -2,8 +2,9 @@
 """Read-only LuHm external HTTPS chain, issuer, and expiry probe.
 
 Uses the operating system trusted CA store, HTTPS SNI, and hostname checking.
-Fails for invalid, expired, self-signed, non-Let's-Encrypt or too-short-lived
-certificates. Only public certificate metadata is written to stdout.
+Fails for invalid, expired, self-signed or too-short-lived certificates, and
+for an issuer that violates the per-host issuer policy below. Only public
+certificate metadata is written to stdout.
 
 PATCH (2026-11-25, staged for Crown — not yet in repo):
 Reachability failures (DNS failure, connect timeout, connection refused,
@@ -13,6 +14,21 @@ yet is a known infrastructure state, not a certificate trust failure.
 Certificate trust failures on a reachable host (invalid chain, hostname
 mismatch, expired, self-signed, non-Let's-Encrypt issuer, validity below
 threshold) still report RED and fail the run. UNREACHABLE is never GREEN.
+
+PATCH (2026-11-30, Professor GREEN — merge/reconcile/deploy order):
+Per-host issuer policy. Let's Encrypt is the canonical CA and remains
+REQUIRED for every host whose certificate the Professor controls (his own
+Cloudflare zone). Verified 2026-11-30 (SSL Labs assessment + certificate
+transparency records): Render provisions ALL of its certificates from
+Google Trust Services — both the shared *.onrender.com wildcard and the
+dedicated mcp.eggiebagelface.art custom-domain certificates (issued
+2026-11-22, valid to 2027-02-20). A platform host can never present a
+Let's Encrypt certificate, so the daily watch failed RED on the Render
+host every run regardless of certificate health. Platform hosts are now
+held to full chain, hostname and expiry validation with their platform
+CA pinned and the issuer recorded in the receipt. Any host not listed in
+PLATFORM_ISSUER_HOSTS defaults to the strict Let's Encrypt requirement,
+so a future host silently served by the wrong CA still reports RED.
 """
 from __future__ import annotations
 import argparse
@@ -32,6 +48,15 @@ REACHABILITY_ERRNOS = {
     errno.EHOSTDOWN,
 }
 
+# Per-host issuer policy (2026-11-30): hosts whose certificates are
+# provisioned by a platform CA the Professor does not control, mapped to
+# the issuer fragment their certificates must carry. Every other host
+# must present a Let's Encrypt certificate (the canonical CA).
+PLATFORM_ISSUER_HOSTS = {
+    "luhm-os-harness-green.onrender.com": "google trust services",
+    "mcp.eggiebagelface.art": "google trust services",
+}
+
 
 def is_reachability_error(exc: BaseException) -> bool:
     """True when the failure happened before any TLS trust decision."""
@@ -43,6 +68,22 @@ def is_reachability_error(exc: BaseException) -> bool:
     if isinstance(exc, OSError) and exc.errno in REACHABILITY_ERRNOS:
         return True
     return False
+
+
+def check_issuer(host: str, issuer: str) -> bool:
+    """Enforce the per-host issuer policy. Returns True when the issuer is
+    the canonical Let's Encrypt CA; raises ValueError on any violation."""
+    lowered = issuer.lower()
+    platform_ca = PLATFORM_ISSUER_HOSTS.get(host)
+    if platform_ca is not None:
+        if platform_ca not in lowered:
+            raise ValueError(
+                "certificate issuer is not the platform CA ("
+                + platform_ca + "): " + issuer)
+        return False
+    if "let's encrypt" not in lowered and "lets encrypt" not in lowered:
+        raise ValueError("certificate issuer is not Let's Encrypt: " + issuer)
+    return True
 
 
 def probe(host: str, min_valid_days: int, timeout: float) -> dict:
@@ -69,8 +110,7 @@ def probe(host: str, min_valid_days: int, timeout: float) -> dict:
             )
             now = dt.datetime.now(dt.timezone.utc)
             remaining_days = (not_after - now).total_seconds() / 86400
-            if "let's encrypt" not in issuer.lower() and "lets encrypt" not in issuer.lower():
-                raise ValueError("certificate issuer is not Let's Encrypt: " + issuer)
+            lets_encrypt = check_issuer(host, issuer)
             if remaining_days < min_valid_days:
                 raise ValueError("certificate expires inside threshold")
             return {
@@ -78,6 +118,10 @@ def probe(host: str, min_valid_days: int, timeout: float) -> dict:
                 "trustedChain": True,
                 "hostnameMatches": True,
                 "issuer": issuer,
+                "issuerPolicy": (
+                    "PLATFORM_CA" if host in PLATFORM_ISSUER_HOSTS
+                    else "CANONICAL_CA"
+                ),
                 "san": [
                     value for kind, value in decoded.get("subjectAltName", ())
                     if kind == "DNS"
@@ -87,7 +131,7 @@ def probe(host: str, min_valid_days: int, timeout: float) -> dict:
                 "remainingDays": round(remaining_days, 1),
                 "leafSha256": hashlib.sha256(der).hexdigest(),
                 "tlsVersion": sock.version(),
-                "letsEncrypt": True,
+                "letsEncrypt": lets_encrypt,
                 "status": "GREEN",
             }
 
