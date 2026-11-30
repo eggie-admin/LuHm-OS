@@ -75,3 +75,11 @@ These hexadecimal codes are namespaced **inventory labels**, not CPU/firmware ad
 Build a **brand seal receipt** before saying Crown: source commit, owner scope, reviewed logo/art hash, release lane, rights, public output, and rollback. The design system may become stable by review without granting protected-main merge, account changes or publication.
 
 **State:** Professor-directed brand freeze staged; final Crown and external publishing separately gated. No private Drive identifiers, raw reference photos, OAuth tokens or original unpublished scripts belong in public Git.
+
+## Addendum — Mr. Buttons brand pointer (addendum version 1.0.0, 2026-11-22)
+
+Per the zero-rebrand principle, this alteration carries its own semantic version (addendum 1.0.0) and records a pointer only; it approves no rollout.
+
+- The Mr. Buttons brand source snapshot (2026-11-21, Google Drive) is recorded in `doctrine/mrButtonsBrandPointerV1.json`: snapshot folder and manifest IDs, the approved insignia and original-sketch SHA-256 digests, and the decision state — approved variant "second black-white one-color insignia", forehead-mask use approved, global brand rollout **pending**, IP status **unverified**, human rework before final master recommended.
+- Status flags carried from the snapshot manifest: `VISUAL_REFERENCE_APPROVED`, `HUMAN_ORIGINAL_PRESERVED`, `GLOBAL_BRAND_ROLLOUT_PENDING`, `IP_STATUS_UNVERIFIED`.
+- No logo replacement, rollout, or public use is effected by this addendum. Any of those is a separate future Crown act.
