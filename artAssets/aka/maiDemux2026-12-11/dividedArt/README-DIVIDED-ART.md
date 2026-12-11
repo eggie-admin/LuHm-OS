@@ -1,6 +1,12 @@
 # Aka Divided Art — Gate 1 Package (2026-12-11)
 
-Status: CANDIDATE art for Geoffrey's eye-call crown. Not crowned, not merged to canon.
+## ⚠ CORRECTION (Geoffrey, 2026-12-11 04:57 EST)
+The v1/v2 anime-style sheets and PSDs below are **NOT canon** — Geoffrey ruled they read as a generalized mod pack, not as Aka. They are scaffolding only (they proved the slicing/PSD pipeline and the bust-separation requirement), never a design source.
+**Canon route (current):** the anchor design is the REALISTIC Cathedral render. Cubism source art is now `canon-route/` — a neutral front full-body master generated FROM the canon refs (closed loop): v1 (long gown — outfit drift), v2 (canon short laced corset dress, bare tattooed arms/legs — the working candidate). Division into layers proceeds from that master. Master is a CANDIDATE for Geoffrey's eye-call crown; nothing here is crowned.
+
+---
+
+Status (superseded section): CANDIDATE art for Geoffrey's eye-call crown. Not crowned, not merged to canon.
 Design source: locked Dec 11 anchor (Cathedral set — blonde hair, red skin, elf ears, segmented horns + red tassels, heavy black tattoos, black leather laced outfit, devil tail, hip wing, canon bust scale).
 
 ## Files
