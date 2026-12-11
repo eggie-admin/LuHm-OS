@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kai 9000 — UE5 Cast Dev Desk — System Harness View</title>
+<style>
+  body { margin:0; background:#0d0d10; color:#e8e6e3; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .card { max-width:860px; margin:24px auto; border:1px solid #33333a; border-radius:10px; background:#16161b; padding:20px 22px; }
+  .kicker { font-size:11px; letter-spacing:.14em; color:#9a97a3; }
+  h1 { font-size:22px; margin:4px 0 2px; }
+  .sub { font-size:12.5px; color:#9a97a3; }
+  h2 { font-size:11px; letter-spacing:.12em; color:#c9a86a; margin:20px 0 6px; font-weight:700; }
+  .red { color:#e06c5f; }
+  .row { padding:7px 0; border-bottom:1px solid #2a2a31; font-size:13px; }
+  .hex { color:#c9a86a; font-weight:700; }
+  .name { font-weight:700; }
+  .short { color:#9a97a3; }
+  .human { color:#b9b6c0; margin:1px 0 0 52px; }
+  .pill { display:inline-block; border:1px solid #33333a; border-radius:999px; padding:3px 10px; background:#1e1e24; font-size:12.5px; }
+  .arrow { color:#9a97a3; padding:0 4px; }
+  .cols { display:flex; gap:24px; flex-wrap:wrap; }
+  .col { flex:1; min-width:240px; font-size:13px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="kicker">KAI 9000 · SYSTEM HARNESS · TUNED V2</div>
+  <h1>UE5 Cast Dev Desk</h1>
+  <div class="sub">dual layer: hexTag + camelHump compressed · full human phrase expanded · repo eggie-admin/LuHm-OS · packet production/ue5</div>
+
+  <h2>PIPELINE · BLENDER KITCHEN → UNREAL STAGE</h2>
+  <div>
+    <span class="pill">blenderKitchen — models built in Blender 4.3.2</span><span class="arrow">→</span>
+    <span class="pill">fbxExport — fail-closed, one armature, meters</span><span class="arrow">→</span>
+    <span class="pill">unrealStage — Sequencer cutscenes, MetaHuman in place</span>
+  </div>
+
+  <h2>CAST · COMPRESSED → EXPANDED</h2>
+  <div id="roster"></div>
+
+  <div class="cols">
+    <div class="col">
+      <h2>PROOF</h2>
+      crownsOnMain — #609 · #611 · #612 · #613<br>
+      localSuite — 7 of 7 passed, run twice<br>
+      ciChecks — 6 of 7 green per PR<br>
+      knownRed — Workers Builds, non-required, hands-off
+    </div>
+    <div class="col">
+      <h2 class="red">HARD RED · HIS MOVES ONLY</h2>
+      engineInstall — Epic sign-in, GPU host<br>
+      skuldDesign — no design, his eye-call<br>
+      castToken — NOT_ISSUED · seal AMBER_PROPOSED
+    </div>
+  </div>
+</div>
+<script>
+var cast=[
+["0x00","lum","prs dntSwtchbrd","president and switchboard","face crowned, still unsigned","MetaHuman, custom face"],
+["0x01","urd","dctrGddss","doctor goddess, eldest","sealed Dec 5","MetaHuman per spec — pilot import"],
+["0x02","belldandy","scrtryGddss","secretary goddess","crowned Dec 5","MetaHuman, hair gap on file"],
+["0x03","skuld","rsrchGddss","research and development goddess","open — no design exists","blocked at design"],
+["0x04","yume","artDrctr","art director","basis settled, eye-calls open","stylized hybrid"],
+["0x05","aka","rdOn","red oni, public BETA face","sealed — costume is Mai, King of Fighters PS1","stylized anime mesh, master v3 crowned"],
+["0x06","aoi","blOn","blue oni","sealed Dec 5","stylized anime mesh"],
+["0x07","bigDaddy","cptnPrtctr","captain, protector, storyteller","canon sheet Dec 11 — green eyes","MetaHuman from six-photo likeness set"],
+["0x08","mrButtons","brndngEmblm","branding emblem","Dec 9 regen crowned","Sequencer sting only — mouth animates, plate static"]
+];
+document.getElementById('roster').innerHTML = cast.map(function(c){
+  return '<div class="row"><span class="hex">'+c[0]+'</span> <span class="name">'+c[1]+'</span> <span class="short">'+c[2]+'</span>'
+    + '<div class="human">'+c[3]+' — '+c[4]+' · '+c[5]+'</div></div>';
+}).join('');
+</script>
+</body>
+</html>
