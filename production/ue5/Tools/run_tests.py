@@ -77,6 +77,9 @@ def main():
             nulls.append(c["name"])
         elif not (WS / c["designSource"]).exists():
             missing.append(c["name"])
+        for extra in c.get("extraSources", []):
+            if not (WS / extra).exists():
+                missing.append(f"{c['name']}:extra:{extra}")
     report("T2 design sources", not missing and nulls == ["Skuld"],
            f"missing={missing or 'none'}, design-blocked={nulls}")
 
