@@ -6,6 +6,9 @@
 
 **Current state:** Source candidates and audits are not proof of a playable Samsung APK, signed F-Droid updates, a notarized Mac DMG, or confirmed funding. See the [CAST Cathedral source checkpoint](manual/premonition-cathedral-cast-2026-10-28.md) and [500-check audit runner](tools/premonitionTitan500Audit.py).
 
+<p align="center"><img src="host/harness/brandMark.svg" alt="LuHm OS horned-L logo" width="104" height="104"></p>
+<p align="center"><strong>LuHm OS</strong> · An Eggie Bagelface production<br>Artist-first · Godot 4 · Seven-layer cockpit</p>
+
 ## Plugin downloads: Proposed · Beta · Stable
 
 [GitHub Releases](https://github.com/eggie-admin/LuHm-OS/releases) · [Latest Proposed search](https://github.com/eggie-admin/LuHm-OS/releases?q=luhm-plugin-proposed) · [Latest Beta search](https://github.com/eggie-admin/LuHm-OS/releases?q=luhm-plugin-beta) · [Latest Stable search](https://github.com/eggie-admin/LuHm-OS/releases?q=luhm-plugin-stable)
