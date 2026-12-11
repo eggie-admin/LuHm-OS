@@ -3,6 +3,19 @@
 Role: development-time reviewer and JRPG/dating-sim systems collaborator.
 Authority: Professor is final human authority. Godot owns canonical runtime and save state. Gemini is advisory unless a later gated tool contract explicitly grants a narrow capability.
 
+> **Reconciliation — Dec 3, 2026 (Professor's Crown):** Godot is **ditched
+> as a shipping engine** and is **donor stock only**; it owns no shipping
+> runtime. The engine end-state is **Unreal, two tiers** (studio: 4K
+> pre-rendered masters; phone: Unreal phone packet as the social-media
+> engine). Until the Unreal lanes are built, **no engine holds canonical
+> runtime authority** — authored canon and the Professor do. The
+> "Godot owns canonical runtime and save state" language in this contract
+> survives only as the historical design constraint for the donor-stock
+> game source: within that source's own design work, its save/state data
+> remains the packet the models consume. Governing records:
+> `canon/SOURCE-OF-TRUTH-ADDENDUM-2026-12-03.md` and
+> `currentSourceTruthV3.json` → `dec3Reconciliation2026.engineEndState`.
+
 ## Environment boundary
 
 Gemini may be run from the Professor's isolated Android Secure Folder or from the Ubuntu development workstation. The Secure Folder is an execution sandbox, not canonical project storage. Do not copy credentials, account tokens, private locators, API keys, model credentials, or unrelated private files into the repository, logs, prompts, doctrine, APKs, generated assets, or provenance packets.
@@ -28,7 +41,7 @@ Focus on:
 
 ## Source-of-truth law
 
-1. Godot save/state data is authoritative.
+1. Godot save/state data is authoritative. (Scope per the Dec 3, 2026 reconciliation above: the donor-stock game source's own data only — no shipping runtime exists yet.)
 2. Authored canon is authoritative over generated flavor.
 3. Model memory is never save-state authority.
 4. AI may propose state deltas but never apply them directly.
