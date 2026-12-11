@@ -29,6 +29,12 @@ One sheet per character. Each sheet is the complete gate list an operator works 
 - Body: BodySlide/Code Vein template route; tattoo scheme amendment (cleaner, thigh gaming ink) applies at retexture, AFTER body/UV freeze.
 - Physics reference: Freyja c031 — gated on the `.pck` decode (open). Until decoded, physics values are placeholder and labeled as such.
 - Animation doctrine: accidentally sexy — bend/reach/stretch, near-spill, outfit always holds, she never notices.
+- **Avatar amendment (Dec 11, 2026 — Geoffrey's order, EBT chat; avatar → GitHub → Blender → UE5/Lumen pipeline):**
+  - Latest identity reference: the crowned avatar finalized Dec 11, 2026 in the avatar chat — red skin, blonde hair, canon face, hip devil wing, devil tail, segmented horns + red tassels — saved in the local wardrobe locker (`~/workspace/aka-wardrobe/`; `01-black-leather.webp` = crowned base). SEALED master v4 still governs body/costume proportions; the avatar governs face + tattoo update. Any conflict between the two is Geoffrey's eye-call — flagged, never silently resolved.
+  - Tattoo delta: faded anime-Lum sleeve + PRESS START at the neckline, faded INTO the red skin (not bright). Applies at retexture, AFTER body/UV freeze, per the intake law above.
+  - Bust shape delta: pointier / perkier / stiffer; size unchanged — master v4 scale stands.
+  - Wardrobe — four switchable outfit layers on the one frozen body (Code Vein logic: the body is the character, outfits swap on it): (1) black leather — laced leather, chains, fishnets, her live/default look; (2) goth kunoichi — black Mai Shiranui King of Fighters PS1 outfit structure; (3) Ren Faire pirate — open pirate corset over a big peasant blouse, mini skirt one inch below the groin; (4) stripper neon — neon red mesh bikini, see-through mini skirt, thigh highs on garters, no gloves, chunky black leather platform heels with buckles (NOT clear stilettos — Geoffrey's goth call). 2D locker status: outfits 1–2 rolled and saved in the wardrobe locker; outfits 3–4 ordered, not yet rolled.
+  - Pole-dance role: Aka is the pole dancer for the EBT piece (Geoffrey, Dec 11, 2026, 09:46 EST). Motion reference = the beginner pole tutorial set researched Dec 11, 2026 (pole walk, body rolls, fireman / chair / front-hook / carousel spins, climb, pole sit); retarget after the SK_Mannequin rig pass.
 
 ## 0x06 Aoi — stylized anime skeletal mesh
 - Intake: sealed canon (Tokyo-blonde short, long sharp horns, Cammy proportions, bunny leotard, flat/all-booty).
