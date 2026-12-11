@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aka XYZ mesh toy</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">PROPOSED · OUTFIT 04</p>
+      <h1>Aka XYZ orbit mesh</h1>
+      <p>A document-format toy, not a finished model or release.</p>
+    </header>
+    <nav aria-label="Viewer">
+      <button type="button" id="meshTab" aria-controls="meshView" aria-pressed="true">Mesh</button>
+      <button type="button" id="pagesTab" aria-controls="pagesView" aria-pressed="false">Pages</button>
+    </nav>
+
+    <section id="meshView" aria-label="Interactive mesh">
+      <div class="workspace">
+        <div>
+          <div class="stage" aria-label="Separate scene and model layers">
+            <div class="sceneLayer" aria-hidden="true"></div>
+            <div class="modelLayer">
+              <img id="plate" alt="" hidden>
+              <p id="plateStatus" role="status">Loading plate manifest…</p>
+            </div>
+          </div>
+          <p class="hint">Scene panorama and model plate remain separate CSS layers.</p>
+        </div>
+        <div class="controls">
+          <label for="xSlider">X · azimuth <output id="xValue" for="xSlider">000°</output></label>
+          <div class="stepper">
+            <button type="button" data-axis="x" data-step="-1" aria-label="Previous azimuth">−</button>
+            <input id="xSlider" type="range" min="0" max="315" step="45" value="0">
+            <button type="button" data-axis="x" data-step="1" aria-label="Next azimuth">+</button>
+          </div>
+          <span>Z · height row</span>
+          <div class="stepper">
+            <button type="button" data-axis="z" data-step="-1" aria-label="Previous height row">−</button>
+            <output id="zValue">1 / 8</output>
+            <button type="button" data-axis="z" data-step="1" aria-label="Next height row">+</button>
+          </div>
+          <span>Y · distance lane</span>
+          <div class="stepper">
+            <button type="button" data-axis="y" data-step="-1" aria-label="Previous distance lane">−</button>
+            <output id="yValue">Close</output>
+            <button type="button" data-axis="y" data-step="1" aria-label="Next distance lane">+</button>
+          </div>
+          <p class="hint">Select a cell below. Rows are Z; columns are X. The grid shows the selected Y lane.</p>
+        </div>
+      </div>
+      <div id="grid" class="grid" role="group" aria-label="8 by 8 mesh cells"></div>
+      <p id="manifestStatus" class="hint" role="status"></p>
+    </section>
+
+    <section id="pagesView" aria-label="PDF axis pages" hidden>
+      <p>The three draft PDF pages are rendered with PDF.js. Page order: X, Y, Z.</p>
+      <label for="pdfFile">Or open a local copy of the draft PDF:</label>
+      <input id="pdfFile" type="file" accept="application/pdf,.pdf">
+      <p id="pdfStatus" role="status">Open Pages to load the draft.</p>
+      <div id="pdfPages" class="pdfPages"></div>
+    </section>
+  </main>
+</body>
+</html>
