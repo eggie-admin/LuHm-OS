@@ -76,18 +76,12 @@ function update() {
 
 function loadPdfLibrary() {
   if (!pdfLibrary) {
-    pdfLibrary = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-      script.onload = () => {
-        if (!window.pdfjsLib) return reject(new Error("PDF.js unavailable"));
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-        resolve(window.pdfjsLib);
-      };
-      script.onerror = () => reject(new Error("PDF.js unavailable"));
-      document.head.append(script);
-    }).catch(error => { pdfLibrary = null; throw error; });
+    pdfLibrary = import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.2.67/pdf.min.mjs")
+      .then(library => {
+        library.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.2.67/pdf.worker.min.mjs";
+        return library;
+      }).catch(error => { pdfLibrary = null; throw error; });
   }
   return pdfLibrary;
 }
@@ -100,7 +94,8 @@ async function showPdf(source) {
   status.textContent = "Loading PDF.js and the draft PDF…";
   try {
     const library = await loadPdfLibrary();
-    const data = source instanceof File ? {data: await source.arrayBuffer()} : source;
+    const data = source instanceof File ? {data: await source.arrayBuffer()} : {url: source};
+    data.isEvalSupported = false;
     const pdf = await library.getDocument(data).promise;
     if (pdf.numPages < 3) throw new Error("The draft must have at least three pages.");
     const pages = document.createDocumentFragment();
