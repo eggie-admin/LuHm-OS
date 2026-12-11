@@ -1,0 +1,38 @@
+{
+ "Version": 3,
+ "FileReferences": {
+  "Moc": "aka.moc3",
+  "Textures": [
+   "aka.4096/texture_00.png"
+  ],
+  "Physics": "aka.physics3.json",
+  "DisplayInfo": "aka.cdi3.json",
+  "Motions": {
+   "Idle": [
+    {
+     "File": "motions/aka_idle.motion3.json",
+     "Sound": "",
+     "FadeInTime": 1.0,
+     "FadeOutTime": 1.0
+    }
+   ]
+  }
+ },
+ "Groups": [
+  {
+   "Target": "Parameter",
+   "Name": "EyeBlink",
+   "Ids": [
+    "ParamEyeOpenL",
+    "ParamEyeOpenR"
+   ]
+  },
+  {
+   "Target": "Parameter",
+   "Name": "LipSync",
+   "Ids": [
+    "ParamMouthOpenY"
+   ]
+  }
+ ]
+}
