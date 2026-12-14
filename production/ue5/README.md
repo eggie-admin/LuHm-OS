@@ -1,4 +1,6 @@
-# UE5 Cast Dev — Starter Packet (PROPOSED / Staging)
+# UE5 Cast Dev — Starter Packet (CROWNED / Merged — see status)
+
+**Status (reconciled Dec 11, 2026):** this packet was crowned and merged to `main` in eggie-admin/LuHm-OS via PRs #609 (merge `128e2049`), #611 (merge `026fe181`), and #612 (merge `b6e5ecbb`). The PROPOSED/staging wording in the original docs below is the packet's pre-crown state, preserved as written; Docs/08 is the crown record and Docs/11 is the current reconciliation layer.
 
 **Desk:** This chat (fb0ca755) — the GitHub + Unreal Engine 5 cast desk named Dec 11, 2026 ~04:00 EST, closing the orphaned lane flagged in `~/workspace/canon-snapshot-mask-gallery-2026-12-11.md` §6 and `~/workspace/current-milestone-dive-2026-12-11.md` §6/§1.
 **Authority:** Geoffrey's order: "Fix the gaps. Full green professor approval to crowned cathedral cast goal."
