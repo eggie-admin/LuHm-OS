@@ -2,7 +2,17 @@
 
 ## Target spec (Geoffrey's law)
 Ubuntu 26 LTS Minimal Server + NGINX + MariaDB + Python + SQL + PowerDNS + Blender + GIMP + FFmpeg.
-Provisioning script: `provision-ubuntu26.sh` (this folder, on promotion).
+Provisioning script: `provision-ubuntu26.sh` (this folder).
+
+## Reconciliation — Dec 14, 2026 (canon loop, Geoffrey's order)
+Gaps found in the Dec 13 draft of this package and closed:
+1. **PowerDNS was named in the spec but missing from the script.** Now installed (`pdns-server` + SQLite backend) and enabled with the other services.
+2. **Blender pin was ambiguous** — the script installed the distro package while calling 4.3.2 "pinned." Now fail-closed: Blender 4.3.2 installs only from a staged tarball (`/srv/luhm-installers/` or `BLENDER_TARBALL`), symlinked as the system `blender`, and the script exits unless the version readback is exactly 4.3.2.
+3. **Wrong-OS provisioning could have passed silently.** The script now hard-stops on anything that is not Ubuntu 26.04 LTS — unknown never becomes green.
+4. **The workspace README's Dec 11 stack section read as current.** It is a dated verification record; the Dec 14 note in the README states plainly that those apt services did not survive the later VM replacement.
+5. **The README's Buttons line was stale** — the 3D rig is a delivered *candidate*, not crowned, and Geoffrey redirected that desk (Dec 14, 01:18 EST) to a layer-by-layer rebuild from cat-skull/profile references. README corrected.
+
+What is NOT closed by this package, by design: physically provisioning a real Ubuntu 26.04 GPU host and rendering production video on it. Those are host steps, not documentation gaps — the script above is the exact instrument for the first, and the render measurements below govern the second.
 
 ## This VM — honest state, re-verified Dec 13, 23:36 EST
 - OS: Ubuntu 24.04.5 LTS. **26 LTS cannot be installed from inside** — the OS is runtime-provided (hard block, named Dec 11, still standing). 26 LTS Minimal Server is the spec for the real host (cockpit / cloud box).
