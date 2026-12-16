@@ -1,0 +1,2250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Clouds Karaoke Stage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@900&family=IM+Fell+English+SC&family=Playfair+Display:wght@700;900&family=Pirata+One&family=UnifrakturMaguntia&family=Rye&family=Ewert&family=Fredoka:wght@600;700&family=Baloo+2:wght@500;600;700;800&family=Bungee&family=Alfa+Slab+One&family=Special+Elite&family=Inter:wght@400;600;800&family=Grenze+Gotisch:wght@700;900&family=UnifrakturCook:wght@700&family=Germania+One&family=Nosifer&family=Creepster&family=Eater&family=Black+Ops+One&family=Saira+Stencil+One&family=Limelight&family=Fascinate+Inline&family=Rubik+Spray+Paint&family=Permanent+Marker&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#06090f; --bg2:#0a101c; --panel:#0d1420; --panel2:#111a2a;
+    --ink:#e9eef5; --muted:#93a3b8; --faint:#5c6d84;
+    --bone:#e8e2d2; --gold:#e8b34b; --ember:#ff7a2f; --water:#3d7ea6; --water2:#69b7d6;
+    --line:rgba(147,163,184,.22); --accent:#69b7d6;
+    --bottom-padding:0px;
+    /* desk */
+    --desk:#171c24; --desk2:#1f2631; --deskline:#39424f; --lamp:#3ddc84; --lampoff:#2a332e;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  a{color:var(--water2)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 14px 40px}
+
+  /* ---------- header ---------- */
+  header.top{padding:20px 0 4px;text-align:center}
+  .topline{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.28em;font-size:.72rem;color:var(--muted);text-transform:uppercase}
+  h1.song{font-family:"Cinzel Decorative", serif;font-weight:900;font-size:clamp(2.2rem,8vw,4.2rem);line-height:1;margin:.16em 0 .05em;color:var(--bone);text-shadow:0 0 34px rgba(105,183,214,.35)}
+  .byline{font-family:"IM Fell English SC", Georgia, serif;font-size:clamp(.98rem,3.4vw,1.25rem);color:var(--muted)}
+  .byline b{color:var(--ink);font-weight:400}
+  .estbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px auto 2px;max-width:760px}
+  .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:.74rem;letter-spacing:.06em;color:var(--muted)}
+  .chip b{color:var(--gold);font-weight:800}
+  .chip.hot b{color:var(--ember)}
+
+  /* ---------- module tabs / dots ---------- */
+  .modbar{max-width:860px;margin:14px auto 0}
+  .modtabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px}
+  .modtab{flex:1;background:transparent;border:1px solid transparent;color:var(--muted);border-radius:10px;padding:10px 6px;font-weight:800;font-size:.82rem;letter-spacing:.08em;cursor:pointer;min-height:3rem}
+  .modtab small{display:block;font-weight:400;font-size:.64rem;letter-spacing:.14em;color:var(--faint);margin-top:2px}
+  .modtab[aria-pressed="true"]{background:#173a52;border-color:rgba(105,183,214,.55);color:var(--ink)}
+  .modtab[aria-pressed="true"] small{color:var(--water2)}
+  .moddots{display:flex;justify-content:center;gap:8px;margin-top:9px;align-items:center}
+  .mdot{width:9px;height:9px;border-radius:50%;background:#2a3a52;border:1px solid var(--line);padding:0;min-height:0;cursor:pointer}
+  .mdot.on{background:var(--gold);box-shadow:0 0 10px rgba(232,179,75,.8)}
+  .swipeHint{color:var(--faint);font-size:.72rem;letter-spacing:.1em}
+
+  /* ---------- deck / beds ---------- */
+  .deck{max-width:860px;margin:10px auto 0}
+  .deckFrame{position:relative;border-radius:18px}
+  .bedLabel{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.22em;font-size:.72rem;color:var(--faint);text-transform:uppercase;margin:0 2px 6px}
+  .bedLabel b{color:var(--water2);font-weight:400}
+
+  .vframe{position:relative;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .vframe iframe,.vframe #ytPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .vframe video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}
+  .vframe video.show{display:block}
+  .vfallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:14px;background:var(--bg2);color:var(--muted);font-size:.88rem;line-height:1.5;overflow:auto}
+  @media (max-width:560px){ .vfallback{font-size:.8rem;padding:10px 12px;gap:6px} .vfallback a.btn{padding:8px 14px;min-height:2.5rem} }
+  .vfallback.show{display:flex}
+  /* in karaoke mode the video bed is parked off-stage; its fallback stays unrendered
+     there — the stage fallback bar above the karaoke bed carries the same link */
+  .deck.mode-karaoke .vfallback{display:none !important}
+  .vfailbar{display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px;color:var(--muted);font-size:.84rem;line-height:1.5}
+  .vfailbar.show{display:flex}
+  .vfailbar a{color:var(--gold);font-weight:700;white-space:nowrap}
+  .vfallback a.btn{display:inline-block;background:var(--panel2);border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:600;min-height:2.75rem;line-height:1.4}
+  .vnote{text-align:center;color:var(--faint);font-size:.78rem;margin:8px 4px 0;line-height:1.5}
+
+  /* mode visibility */
+  .deck.mode-video .bedKaraoke{display:none}
+  .deck.mode-karaoke .bedVideo{position:absolute;width:2px;height:2px;opacity:0;overflow:hidden;pointer-events:none;left:0;top:0}
+  .deck.mode-karaoke .bedVideo .vnote,.deck.mode-karaoke .bedVideo .bedLabel{display:none}
+  .deck.mode-layered .deckFrame{min-height:500px}
+  .deck.mode-layered .bedVideo{position:absolute;inset:0}
+  .deck.mode-layered .bedVideo .bedLabel,.deck.mode-layered .bedVideo .vnote{display:none}
+  .deck.mode-layered .bedVideo .vframe{height:100%;aspect-ratio:auto;border-radius:18px}
+  .deck.mode-layered .bedKaraoke{position:relative;z-index:2}
+  .deck.mode-layered .stage{background:rgba(4,7,13,.42);min-height:500px}
+  .deck.mode-layered #sky{opacity:.45}
+  @media (max-width:560px){ .deck.mode-layered .deckFrame{min-height:520px} .deck.mode-layered .stage{min-height:520px} }
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;border-radius:18px;overflow:hidden;
+    border:1px solid var(--line);background:#04070d;
+    min-height:430px;display:flex;flex-direction:column;
+  }
+  @media (max-width:560px){ .stage{min-height:480px}
+    .identityStrip{flex-wrap:nowrap;gap:4px}
+    .idName{font-size:.7rem;padding:3px 6px;letter-spacing:.05em;white-space:nowrap}
+    .idArrow{font-size:.7rem} }
+  #sky{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+  .stageInner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;padding:16px 16px 12px}
+  .stageTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .sectionTag{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.22em;font-size:.78rem;color:var(--water2);text-transform:uppercase;min-height:1.2em}
+  .beatBox{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:.72rem;letter-spacing:.12em}
+  .beatDot{width:13px;height:13px;border-radius:50%;background:#22314a;border:1px solid var(--line);transition:background .06s, box-shadow .06s}
+  .beatDot.on{background:var(--gold);box-shadow:0 0 14px rgba(232,179,75,.9)}
+  .beatDot.bar{background:#31435f}
+  .beatDot.bar.on{background:var(--ember);box-shadow:0 0 16px rgba(255,122,47,.95)}
+
+  .identityStrip{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+  .idName{font-size:clamp(.92rem,3.4vw,1.2rem);letter-spacing:.14em;color:var(--faint);padding:4px 10px;border-radius:999px;border:1px solid transparent;transition:all .5s}
+  .idName.on{color:var(--bone);border-color:rgba(232,226,210,.4);background:rgba(232,226,210,.06)}
+  .idArrow{color:var(--faint);font-size:.85rem}
+
+  .lyricZone{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px 4px 6px;perspective:700px}
+  .heldLine{font-weight:700;font-size:clamp(.95rem,3.4vw,1.2rem);color:rgba(147,163,184,.55);min-height:1.5em;max-width:34ch;line-height:1.35;transition:opacity .4s}
+  .mainLine{
+    font-weight:900;
+    font-size:clamp(1.65rem,6.4vw,3rem);line-height:1.22;max-width:22ch;margin:10px auto 8px;
+    transform:rotateX(4deg);transform-origin:50% 100%;
+  }
+  .mainLine.sway{animation:sway 3.4s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotateX(4deg) translateY(0) rotate(-.35deg)}50%{transform:rotateX(4deg) translateY(-4px) rotate(.35deg)}}
+  /* styled text: preset variables drive shadow / stroke / gradient */
+  .styledText{
+    background:var(--p-bg,none);
+    -webkit-background-clip:var(--p-clip,border-box);background-clip:var(--p-clip,border-box);
+    color:var(--p-color,var(--bone));
+    text-shadow:var(--p-shadow,0 4px 26px rgba(0,0,0,.85));
+    -webkit-text-stroke:var(--p-sw,0px) var(--p-sc,transparent);
+  }
+  .identityStrip .idName{color:var(--faint)}
+  .identityStrip .idName.on{color:var(--p-color,var(--bone))}
+  .mainLine .w{white-space:nowrap;display:inline-block;position:relative;will-change:transform}
+  .mainLine .w.isEmph{font-size:1.1em}
+  .seg{position:relative;display:inline-block;color:rgba(233,238,245,.28)}
+  .seg .fill{
+    position:absolute;left:0;top:0;width:0%;overflow:hidden;white-space:pre;
+    background:var(--p-bg,none);
+    -webkit-background-clip:var(--p-clip,border-box);background-clip:var(--p-clip,border-box);
+    color:var(--p-color,var(--bone));
+    text-shadow:var(--p-shadow,0 0 18px rgba(105,183,214,.55),0 2px 10px rgba(0,0,0,.7));
+    -webkit-text-stroke:var(--p-sw,0px) var(--p-sc,transparent);
+  }
+  .seg .fill.gold{color:var(--gold)}
+  .mainLine.grad .seg .fill.gold{color:var(--p-color,transparent)}
+  .seg.done{color:var(--bone)}
+  /* jumpy choreography */
+  .w.pop{animation:pop .55s cubic-bezier(.2,2.4,.35,1) both}
+  .w.emph{animation:emphPop .68s cubic-bezier(.16,2.6,.35,1) both}
+  .w.shake{animation:shakeIt .45s ease-in-out both}
+  .w.slam{animation:slamIt .5s cubic-bezier(.2,2.2,.4,1) both}
+  @keyframes pop{0%{transform:scale(1) translateY(0)}35%{transform:scale(1.2) translateY(-10px)}60%{transform:scale(.94) translateY(1px)}80%{transform:scale(1.07) translateY(-3px)}100%{transform:scale(1) translateY(0)}}
+  @keyframes emphPop{0%{transform:scale(1) translateY(0)}30%{transform:scale(1.42) translateY(-16px) rotate(-1.5deg)}55%{transform:scale(.92) translateY(2px)}78%{transform:scale(1.14) translateY(-5px)}100%{transform:scale(1) translateY(0)}}
+  @keyframes shakeIt{0%,100%{transform:translateX(0)}18%{transform:translateX(-6px) rotate(-1deg)}36%{transform:translateX(6px)}54%{transform:translateX(-5px)}72%{transform:translateX(4px) rotate(1deg)}88%{transform:translateX(-2px)}}
+  @keyframes slamIt{0%{transform:scale(1.55) translateY(-20px)}45%{transform:scale(.9) translateY(3px)}70%{transform:scale(1.1) translateY(-2px)}100%{transform:scale(1) translateY(0)}}
+  .w.goldflash .seg{color:rgba(232,179,75,.4)}
+  .w.goldflash .seg .fill{color:var(--gold);text-shadow:0 0 24px rgba(232,179,75,.85),0 2px 10px rgba(0,0,0,.7)}
+  .mainLine.grad .w.goldflash .seg .fill{color:var(--gold);-webkit-background-clip:border-box;background-clip:border-box;background:none}
+  .w .ring{position:absolute;inset:-8px -4px;border:2px solid rgba(232,179,75,.9);border-radius:50%;pointer-events:none;animation:ringOut .6s ease-out both;z-index:3}
+  @keyframes ringOut{from{transform:scale(.55);opacity:1}to{transform:scale(1.7);opacity:0}}
+  .nextLine{font-weight:700;font-size:clamp(.95rem,3.4vw,1.25rem);color:rgba(147,163,184,.75);min-height:1.5em;max-width:34ch;line-height:1.35}
+  .nextLine .nx{color:var(--faint);font-family:Inter,sans-serif;font-size:.68rem;letter-spacing:.18em;display:block;margin-bottom:2px}
+  .loreTag{margin-top:12px;font-family:"IM Fell English SC", Georgia, serif;font-size:clamp(.95rem,3.6vw,1.15rem);color:var(--gold);letter-spacing:.05em;opacity:0;transition:opacity .5s}
+  .loreTag.show{opacity:1}
+  .loreTag small{display:block;font-family:Inter,sans-serif;font-size:.66rem;letter-spacing:.2em;color:var(--faint);margin-top:3px}
+  .mutNote{margin-top:8px;font-size:.74rem;color:var(--muted);opacity:0;transition:opacity .5s;line-height:1.5;max-width:52ch}
+  .mutNote.show{opacity:1}
+  .mutNote .paint{color:var(--gold);font-weight:800}
+  .mutNote .orig{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(255,122,47,.7)}
+
+  /* impact + identity cards */
+  .cardOverlay{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;padding:22px;background:radial-gradient(ellipse at 50% 115%, rgba(255,90,20,.28), rgba(0,0,0,.88) 62%)}
+  .cardOverlay.show{display:flex}
+  .impactText{font-weight:900;font-size:clamp(1.9rem,8.4vw,4rem);line-height:1.22;letter-spacing:.03em;transform:perspective(800px) rotateX(7deg) rotateY(-5deg);animation:cardIn .45s ease both}
+  .identityText{font-size:clamp(1.7rem,7.4vw,3.2rem);line-height:1.3;letter-spacing:.1em;animation:cardIn .5s ease both}
+  .identityText small{display:block;font-family:Inter,sans-serif;font-size:.7rem;letter-spacing:.3em;color:var(--muted);margin-top:10px;-webkit-text-stroke:0}
+  @keyframes cardIn{from{opacity:0;transform:perspective(800px) rotateX(12deg) translateY(16px) scale(.96)}to{opacity:1}}
+  @media (prefers-reduced-motion: reduce){
+    .impactText,.identityText,.w.pop,.w.emph,.w.shake,.w.slam,.mainLine.sway{animation:none}
+    .w .ring{display:none}
+    html{scroll-behavior:auto}
+  }
+
+  .stageFoot{position:relative;z-index:2;padding:0 16px 14px}
+  .prog{height:8px;border-radius:99px;background:rgba(147,163,184,.16);overflow:hidden;cursor:pointer}
+  .progFill{height:100%;width:0%;background:linear-gradient(90deg,var(--water),var(--water2),var(--gold));border-radius:99px}
+  .timeRow{display:flex;justify-content:space-between;color:var(--faint);font-size:.76rem;margin-top:6px;font-variant-numeric:tabular-nums}
+
+  /* ---------- STUDIO CONTROL BOARD ---------- */
+  .board{
+    max-width:860px;margin:18px auto 0;border-radius:18px;padding:16px 14px 14px;color:var(--ink);
+    background:linear-gradient(180deg,#20262f,#141920 60%,#10141b);
+    border:1px solid var(--deskline);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 -8px 18px rgba(0,0,0,.5), 0 14px 34px rgba(0,0,0,.45);
+    position:relative;
+  }
+  .board::before,.board::after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;top:9px;
+    background:radial-gradient(circle at 35% 35%, #6b7686, #232a34 70%);box-shadow:inset 0 0 0 1px #0b0e13}
+  .board::before{left:10px}.board::after{right:10px}
+  .boardHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:2px 8px 12px;border-bottom:2px solid #0b0e13;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+  .boardTitle{font-family:"IM Fell English SC", Georgia, serif;font-weight:400;letter-spacing:.22em;font-size:1.02rem}
+  .boardTitle small{display:block;letter-spacing:.14em;font-weight:400;font-size:.64rem;color:#8b96a5;margin-top:3px}
+  .oneclock{display:flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:.18em;font-weight:800;color:#cfe3ee;
+    background:#0d2a3a;border:1px solid #2c5a74;border-radius:8px;padding:7px 11px}
+  .oneclock .lamp{width:9px;height:9px;border-radius:50%;background:var(--lamp);box-shadow:0 0 9px var(--lamp)}
+  .boardSec{padding:13px 6px 4px}
+  .boardSec + .boardSec{border-top:1px solid rgba(255,255,255,.05)}
+  .secLabel{font-family:"IM Fell English SC", Georgia, serif;font-size:.84rem;letter-spacing:.24em;color:#8b96a5;font-weight:400;margin:0 2px 10px}
+  /* transport */
+  .ctlRow{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch;justify-content:center}
+  .bigbtn{
+    background:linear-gradient(180deg,#39424f,#232a34);border:1px solid #0b0e13;color:var(--ink);
+    border-radius:10px;padding:10px 18px;font-size:.98rem;font-weight:800;cursor:pointer;min-height:3.1rem;
+    box-shadow:0 3px 0 #0b0e13, inset 0 1px 0 rgba(255,255,255,.14);letter-spacing:.03em;
+  }
+  .bigbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0e13}
+  .bigbtn.primary{background:linear-gradient(180deg,#1d5a7d,#123c55);min-width:158px;border-color:#0a2436}
+  .seekRow{display:flex;align-items:center;gap:10px;margin-top:13px}
+  .seekRow input[type=range]{flex:1;accent-color:var(--water2);height:2.25rem}
+  .seekRow .t{font-variant-numeric:tabular-nums;color:#aeb9c6;font-size:.85rem;min-width:86px;text-align:center}
+  /* view switch */
+  .viewSwitch{display:flex;background:#0b0e13;border:1px solid var(--deskline);border-radius:11px;padding:5px;gap:5px}
+  .viewBtn{flex:1;background:transparent;border:1px solid transparent;color:#8b96a5;border-radius:8px;font-weight:800;letter-spacing:.1em;font-size:.8rem;padding:10px 4px;cursor:pointer;min-height:2.9rem}
+  .viewBtn[aria-pressed="true"]{background:linear-gradient(180deg,#39424f,#232a34);color:var(--ink);border-color:rgba(255,255,255,.1);box-shadow:0 2px 0 #000}
+  .viewBtn .vlamp{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lampoff);margin-right:6px;vertical-align:1px}
+  .viewBtn[aria-pressed="true"] .vlamp{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+  /* sync fader */
+  .syncBox{margin-top:4px}
+  .syncHead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+  .syncHead label{font-weight:800;letter-spacing:.14em;font-size:.82rem}
+  .syncHead .hint{color:#8b96a5;font-size:.76rem;line-height:1.5;flex:1 1 260px}
+  .scribble{background:#e8e2d2;color:#141a22;border-radius:4px;padding:5px 14px;font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);transform:rotate(-.6deg)}
+  .faderTrack{margin-top:12px;background:#0b0e13;border:1px solid var(--deskline);border-radius:10px;padding:4px 12px;position:relative}
+  .faderTrack::before{content:"−2000 ············ 0 ············ +2000";position:absolute;left:14px;right:14px;top:3px;font-size:.58rem;letter-spacing:.2em;color:#5f6b7a;text-align:center;pointer-events:none}
+  .syncRow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .syncRow input[type=range]{flex:1 1 200px;accent-color:var(--gold);height:2.6rem;cursor:ew-resize}
+  .nudge{background:linear-gradient(180deg,#39424f,#232a34);border:1px solid #0b0e13;color:var(--ink);border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:.85rem;box-shadow:0 2px 0 #0b0e13}
+  .nudge:active{transform:translateY(1px)}
+  .numIn{display:flex;align-items:center;gap:6px;color:#aeb9c6;font-size:.85rem}
+  .numIn input{width:96px;background:#0b0e13;border:1px solid var(--deskline);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:1rem;font-variant-numeric:tabular-nums;text-align:right}
+  .readback{margin-top:10px;color:#8b96a5;font-size:.82rem;line-height:1.6;text-align:center}
+  .readback b{color:var(--gold)}
+  /* channel strips */
+  .strips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .strip{min-width:0}
+  .stripPreview{overflow-wrap:anywhere}
+  @media (max-width:640px){ .strips{grid-template-columns:1fr} }
+  .strip{background:linear-gradient(180deg,var(--desk2),#171d26);border:1px solid var(--deskline);border-radius:12px;padding:12px 11px 11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  .stripName{font-family:"IM Fell English SC", Georgia, serif;font-size:.84rem;font-weight:400;letter-spacing:.18em;color:#cfe3ee;text-align:center;background:#0d2a3a;border:1px solid #2c5a74;border-radius:6px;padding:6px 4px}
+  .stripPreview{margin:12px 2px 4px;text-align:center;font-size:1.28rem;line-height:1.25;min-height:2.4em;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .stepLabel{font-family:"IM Fell English SC", Georgia, serif;font-size:.76rem;letter-spacing:.2em;color:#8b96a5;font-weight:400;margin:11px 0 5px}
+  .stepper{display:flex;align-items:stretch;gap:5px}
+  .stepBtn{width:2.6rem;flex:0 0 auto;background:linear-gradient(180deg,#39424f,#232a34);border:1px solid #0b0e13;color:var(--ink);border-radius:8px;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 2px 0 #0b0e13}
+  .stepBtn:active{transform:translateY(1px)}
+  .stepper select{flex:1;min-width:0;background:#0b0e13;border:1px solid var(--deskline);color:var(--ink);border-radius:8px;padding:8px 6px;font-size:.86rem;font-weight:600}
+  /* toggles */
+  .toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  @media (max-width:640px){ .toggles{grid-template-columns:repeat(2,1fr)} }
+  .tgl{display:flex;align-items:center;gap:9px;background:#0b0e13;border:1px solid var(--deskline);border-radius:10px;padding:9px 11px;cursor:pointer;color:#aeb9c6;font-weight:700;font-size:.82rem;min-height:3rem;text-align:left}
+  .tgl .lamp{width:9px;height:9px;border-radius:50%;background:var(--lampoff);flex:0 0 auto}
+  .tgl .slot{width:34px;height:18px;border-radius:99px;background:#232a34;border:1px solid #39424f;position:relative;flex:0 0 auto}
+  .tgl .slot::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#8b96a5;transition:left .15s, background .15s}
+  .tgl[aria-pressed="true"]{color:var(--ink)}
+  .tgl[aria-pressed="true"] .lamp{background:var(--lamp);box-shadow:0 0 9px var(--lamp)}
+  .tgl[aria-pressed="true"] .slot::after{left:17px;background:var(--gold)}
+  .boardBtns{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+  .boardBtns .bigbtn{font-size:.88rem;min-height:2.8rem}
+
+  /* ---------- 4 x 4 preset shelf ---------- */
+  .shelfTargets{display:flex;background:#0b0e13;border:1px solid var(--deskline);border-radius:11px;padding:5px;gap:5px;margin-bottom:10px}
+  .shelfTarget{flex:1;background:transparent;border:1px solid transparent;color:#8b96a5;border-radius:8px;font-weight:800;letter-spacing:.08em;font-size:.74rem;padding:9px 4px;cursor:pointer;min-height:2.7rem}
+  .shelfTarget[aria-pressed="true"]{background:linear-gradient(180deg,#39424f,#232a34);color:var(--ink);border-color:rgba(255,255,255,.1);box-shadow:0 2px 0 #000}
+  .shelfGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  @media (max-width:560px){ .shelfGrid{gap:6px} .shelfCell{font-size:.6rem;padding:8px 3px} }
+  .shelfCell{background:linear-gradient(180deg,#232a34,#171d26);border:1px solid var(--deskline);color:#aeb9c6;border-radius:9px;
+    font-size:.66rem;font-weight:700;letter-spacing:.04em;line-height:1.35;padding:10px 5px;cursor:pointer;min-height:3.2rem;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .shelfCell:active{transform:translateY(1px)}
+  .shelfCell[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 1px var(--gold), 0 0 14px rgba(232,179,75,.35), inset 0 1px 0 rgba(255,255,255,.08)}
+  .shelfNote{color:#8b96a5;font-size:.76rem;line-height:1.55;margin:9px 2px 0;text-align:center}
+
+  /* ---------- board skins (chrome only — the engine never hears them) ---------- */
+  .skinSwitch{display:flex;background:#0b0e13;border:1px solid var(--deskline);border-radius:11px;padding:5px;gap:5px}
+  .skinBtn{flex:1;background:transparent;border:1px solid transparent;color:#8b96a5;border-radius:8px;font-weight:800;letter-spacing:.08em;font-size:.76rem;padding:10px 4px;cursor:pointer;min-height:2.9rem}
+  .skinBtn[aria-pressed="true"]{background:linear-gradient(180deg,#39424f,#232a34);color:var(--ink);border-color:rgba(255,255,255,.1);box-shadow:0 2px 0 #000}
+  .skinBtn .vlamp{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lampoff);margin-right:6px;vertical-align:1px}
+  .skinBtn[aria-pressed="true"] .vlamp{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+  /* SKIN: bone & gold engraved */
+  body[data-skin="bone"]{--bg:#0b0805;--bg2:#120d08;--panel:#171008;--panel2:#201709;--line:rgba(232,226,210,.28);--muted:#b3a888;--faint:#7d7260;--deskline:#57462a}
+  body[data-skin="bone"] .board{background:linear-gradient(180deg,#241a0d,#171006 60%,#100b04);border-color:#57462a}
+  body[data-skin="bone"] .strip{background:linear-gradient(180deg,#2a1e0f,#1a1207);border-color:#57462a}
+  body[data-skin="bone"] .stripName{background:#2a1c05;border-color:#8a6d2f;color:#f0d492}
+  body[data-skin="bone"] .oneclock{background:#2a1c05;border-color:#8a6d2f;color:#f0d492}
+  body[data-skin="bone"] .bigbtn,body[data-skin="bone"] .nudge,body[data-skin="bone"] .stepBtn{background:linear-gradient(180deg,#4a3a1c,#2a1f0d)}
+  body[data-skin="bone"] .bigbtn.primary{background:linear-gradient(180deg,#7a5c1e,#4a360f)}
+  body[data-skin="bone"] .shelfCell{background:linear-gradient(180deg,#2a1e0f,#1a1207);border-color:#57462a}
+  body[data-skin="bone"] .stage{border-color:rgba(232,226,210,.35)}
+  /* SKIN: retro green phosphor */
+  body[data-skin="phosphor"]{--bg:#020604;--bg2:#04120a;--panel:#061a0e;--panel2:#08260f;--line:rgba(90,255,160,.28);--muted:#7fc79b;--faint:#4d8a66;--gold:#ffd94d;--water:#39d98a;--water2:#5affa0;--accent:#5affa0;--deskline:#1e5c38;--lamp:#5affa0}
+  body[data-skin="phosphor"] .board{background:linear-gradient(180deg,#0a2413,#061a0c 60%,#04140a);border-color:#1e5c38}
+  body[data-skin="phosphor"] .strip{background:linear-gradient(180deg,#0c2a15,#071c0e);border-color:#1e5c38}
+  body[data-skin="phosphor"] .stripName{background:#04140a;border-color:#1e5c38;color:#5affa0}
+  body[data-skin="phosphor"] .oneclock{background:#04140a;border-color:#1e5c38;color:#5affa0}
+  body[data-skin="phosphor"] .bigbtn,body[data-skin="phosphor"] .nudge,body[data-skin="phosphor"] .stepBtn{background:linear-gradient(180deg,#14522c,#0a2c17)}
+  body[data-skin="phosphor"] .bigbtn.primary{background:linear-gradient(180deg,#1d7a3c,#0d4423)}
+  body[data-skin="phosphor"] .shelfCell{background:linear-gradient(180deg,#0c2a15,#071c0e);border-color:#1e5c38}
+  body[data-skin="phosphor"] .stage{border-color:rgba(90,255,160,.35)}
+  body[data-skin="phosphor"] .boardTitle,body[data-skin="phosphor"] .secLabel,body[data-skin="phosphor"] .stepLabel{color:#5affa0}
+
+
+  /* ---------- FX layer: real fire + smoke on emphasis words ---------- */
+  #fxCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+  .buttonsMark{position:absolute;right:12px;bottom:58px;width:56px;height:56px;object-fit:contain;z-index:4;opacity:.92;filter:drop-shadow(0 4px 10px rgba(0,0,0,.7));pointer-events:none}
+  @media (max-width:560px){ .buttonsMark{width:44px;height:44px;bottom:54px} }
+
+  /* ---------- sprite watermarks: the PDF girls at the stage edges ---------- */
+  .spriteLayer{position:absolute;inset:0;z-index:4;pointer-events:none}
+  .spriteLayer.off{display:none}
+  .spriteMark{position:absolute;margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.88}
+  .spriteMark.hide{display:none}
+  .spriteMark figcaption{font-family:"IM Fell English SC", Georgia, serif;font-size:.68rem;letter-spacing:.34em;text-indent:.34em;color:var(--bone);text-shadow:0 -1px 0 rgba(255,255,255,.35), 0 2px 2px rgba(0,0,0,.95), 0 4px 8px rgba(0,0,0,.8)}
+  .wfMark{left:10px;bottom:52px}
+  .wfSprite{width:56px;height:107px;background-image:url(assets/wind-fighter-idle.png);background-repeat:no-repeat;background-size:1736px 107px;background-position:0 0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.65))}
+  .ggMark{right:10px;bottom:126px}
+  .ggMark img{height:108px;width:auto;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))}
+  @media (max-width:560px){ .wfMark{bottom:48px} .ggMark{bottom:118px} .ggMark img{height:96px} }
+  .toggles.single{grid-template-columns:1fr}
+  .idCardInner{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .emblemHero{width:clamp(96px,22vw,150px);height:auto;filter:drop-shadow(0 8px 22px rgba(0,0,0,.8));animation:cardIn .5s ease both}
+
+  /* ---------- intro sequence (Uncle Eggie's Story Hour frame) ---------- */
+  .introOverlay{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:16px;background:radial-gradient(ellipse at 50% 40%, rgba(10,17,28,.9), rgba(2,4,8,.97))}
+  .introOverlay.show{display:flex}
+  .introEmblem{width:clamp(110px,26vw,170px);height:auto;filter:drop-shadow(0 10px 26px rgba(0,0,0,.85))}
+  .cueChip{display:none;border:1px dashed var(--gold);color:var(--gold);border-radius:999px;padding:7px 14px;font-size:.72rem;letter-spacing:.14em;background:rgba(0,0,0,.55);line-height:1.5}
+  .cueChip.show{display:block}
+  .introCardText{display:none;font-size:clamp(1.5rem,5.6vw,2.6rem);line-height:1.3;max-width:24ch}
+  .introCardText.show{display:block}
+  .dialogueBox{display:none;width:min(92%,560px);background:#0b0e13;border:3px solid #e8e2d2;border-radius:10px;box-shadow:inset 0 0 0 3px #232a34, 0 14px 30px rgba(0,0,0,.6);padding:16px 18px;text-align:left;font-family:"Special Elite", monospace;font-size:clamp(1rem,3.6vw,1.3rem);line-height:1.55;color:#f2ecd9;min-height:5.4em}
+  .dialogueBox.show{display:block}
+  .dlgCursor{display:inline-block;margin-left:4px;color:var(--gold);animation:dlgBlink .8s steps(1) infinite}
+  @keyframes dlgBlink{50%{opacity:0}}
+  .introSkip{position:absolute;right:14px;bottom:14px;background:rgba(0,0,0,.55);color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:.72rem;letter-spacing:.12em;cursor:pointer;min-height:2.2rem}
+  @media (prefers-reduced-motion: reduce){ .dlgCursor{animation:none} .emblemHero{animation:none} }
+
+  /* ---------- record mode: the page is the render ---------- */
+  body.record{overflow:hidden;background:#000}
+  body.record .wrap{max-width:none;padding:0}
+  body.record header.top,body.record .modbar,body.record .board,body.record .sheet,body.record .notes,body.record footer{display:none !important}
+  body.record .deck{max-width:none;margin:0}
+  body.record .deckFrame{min-height:100dvh}
+  body.record .stage{min-height:100dvh;height:100dvh;border-radius:0;border:none}
+  body.record .deck.mode-layered .deckFrame,body.record .deck.mode-layered .stage{min-height:100dvh}
+  body.record .deck.mode-video .vframe{height:100dvh;aspect-ratio:auto;border-radius:0}
+  #recExit{display:none;position:fixed;right:calc(14px + env(safe-area-inset-right, 0px));bottom:max(env(safe-area-inset-bottom, 0px), 14px);width:20px;height:20px;min-height:0;border-radius:50%;background:var(--gold);border:2px solid rgba(0,0,0,.5);z-index:99;cursor:pointer;opacity:.22;transition:opacity .45s;padding:0}
+  body.record #recExit{display:block}
+  #recExit.lit{opacity:.95}
+
+  /* ---------- BOSS BITCH — Hime's cute karaoke stage (Baloo 2) ---------- */
+  .bossWrap{max-width:860px;margin:26px auto 0}
+  .bossStage{position:relative;border-radius:22px;overflow:hidden;border:2px solid #ff9ec7;
+    background:radial-gradient(ellipse at 18% 0%, rgba(255,158,199,.22), transparent 55%),radial-gradient(ellipse at 88% 12%, rgba(178,132,255,.20), transparent 50%),linear-gradient(180deg,#1d1026,#120a1c 62%,#0d0716);
+    box-shadow:0 0 0 4px rgba(255,158,199,.12), 0 18px 44px rgba(0,0,0,.5);padding:20px 18px 16px;
+    font-family:"Baloo 2", "Fredoka", sans-serif}
+  .bossStage::before{content:"✦ ♡ ✦ ♡ ✦";position:absolute;top:10px;right:16px;color:rgba(255,183,213,.5);letter-spacing:.5em;font-size:.8rem;pointer-events:none}
+  .bossKicker{color:#ffb3d5;font-weight:700;letter-spacing:.16em;font-size:.78rem;text-transform:uppercase}
+  .bossTitle{font-weight:800;font-size:clamp(2rem,7vw,3.2rem);line-height:1.02;margin:.08em 0 .05em;color:#fff;
+    text-shadow:0 3px 0 #ff5fa2, 0 6px 0 rgba(178,132,255,.55), 0 12px 26px rgba(0,0,0,.6)}
+  .bossTitle .bb{color:#ffd166;text-shadow:0 3px 0 #e07b00, 0 6px 0 rgba(255,95,162,.5), 0 12px 26px rgba(0,0,0,.6)}
+  .bossSub{color:#e9d5ff;font-weight:600;font-size:clamp(.95rem,3.2vw,1.1rem);line-height:1.45;max-width:56ch}
+  .bossSub b{color:#ffb3d5}
+  .bossChips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 4px}
+  .bossChip{border:1.5px solid rgba(255,179,213,.55);background:rgba(255,95,162,.12);color:#ffd7e8;border-radius:999px;padding:5px 12px;font-size:.74rem;font-weight:700;letter-spacing:.05em}
+  .bossChip b{color:#ffd166}
+  .bossScreen{margin-top:14px;background:rgba(6,3,12,.62);border:2px solid rgba(255,179,213,.35);border-radius:18px;padding:20px 14px 16px;text-align:center;min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .bossSectionTag{color:#c4a6ff;font-weight:700;letter-spacing:.22em;font-size:.74rem;text-transform:uppercase;min-height:1.2em}
+  .bossHeld{color:rgba(233,213,255,.5);font-weight:600;font-size:clamp(.92rem,3vw,1.08rem);min-height:1.5em;line-height:1.35;max-width:36ch}
+  .bossLine{font-weight:800;font-size:clamp(1.7rem,6.6vw,3.1rem);line-height:1.18;max-width:20ch;margin:8px auto 6px;color:#fff}
+  .bossLine .bw{white-space:nowrap;display:inline-block;position:relative}
+  .bossLine .bseg{position:relative;display:inline-block;color:rgba(255,255,255,.26)}
+  .bossLine .bfill{position:absolute;left:0;top:0;width:0%;overflow:hidden;white-space:pre;color:#fff;text-shadow:0 0 16px rgba(255,179,213,.75),0 3px 8px rgba(0,0,0,.65)}
+  .bossLine .bw.isBoss .bfill{color:#ffd166;text-shadow:0 0 22px rgba(255,209,102,.95),0 3px 8px rgba(0,0,0,.65)}
+  .bossLine .bw.isBitch .bfill{color:#ff7ab8;text-shadow:0 0 22px rgba(255,95,162,.95),0 3px 8px rgba(0,0,0,.65)}
+  .bossLine .bw.isEmph .bfill{color:#c4a6ff;text-shadow:0 0 20px rgba(178,132,255,.9),0 3px 8px rgba(0,0,0,.65)}
+  .bossLine .bw.isBoss,.bossLine .bw.isBitch{font-size:1.22em}
+  .bossLine .bw.pop{animation:bossPop .55s cubic-bezier(.2,2.4,.35,1) both}
+  .bossLine .bw.slam{animation:bossSlam .62s cubic-bezier(.16,2.6,.35,1) both}
+  @keyframes bossPop{0%{transform:scale(1) translateY(0)}35%{transform:scale(1.18) translateY(-9px) rotate(-1deg)}60%{transform:scale(.95) translateY(1px)}100%{transform:scale(1) translateY(0)}}
+  @keyframes bossSlam{0%{transform:scale(1.5) translateY(-18px) rotate(-2deg)}45%{transform:scale(.92) translateY(2px)}72%{transform:scale(1.13) translateY(-5px)}100%{transform:scale(1) translateY(0)}}
+  .bossNext{color:rgba(233,213,255,.68);font-weight:600;font-size:clamp(.92rem,3vw,1.08rem);min-height:1.5em;line-height:1.35;max-width:36ch}
+  .bossNext .nx{display:block;color:#ff9ec7;font-size:.64rem;letter-spacing:.2em;font-weight:800;margin-bottom:2px}
+  .bossDlg{margin-top:14px;width:100%;background:#fff7fb;border:3px solid #2b1230;border-radius:14px;box-shadow:inset 0 0 0 3px #ffd7e8, 0 10px 24px rgba(0,0,0,.45);padding:13px 16px;text-align:left;color:#2b1230;min-height:5.2em}
+  .bossDlgName{display:inline-block;background:#ff5fa2;color:#fff;font-weight:800;font-size:.7rem;letter-spacing:.14em;border-radius:999px;padding:3px 10px;margin-bottom:6px}
+  .bossDlgText{font-weight:700;font-size:clamp(1rem,3.6vw,1.22rem);line-height:1.45}
+  .bossDlg .dlgCursor{color:#ff5fa2}
+  .bossCtl{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:center;margin-top:14px}
+  .bossBtn{background:linear-gradient(180deg,#ff7ab8,#e83e8c);border:2px solid #2b1230;color:#fff;border-radius:999px;padding:10px 22px;font-family:inherit;font-size:1rem;font-weight:800;cursor:pointer;min-height:3rem;box-shadow:0 3px 0 #2b1230}
+  .bossBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #2b1230}
+  .bossBtn.ghosty{background:rgba(255,255,255,.08);border-color:rgba(255,179,213,.6);color:#ffd7e8;box-shadow:none}
+  .bossProg{flex:1 1 180px;height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;cursor:pointer}
+  .bossProgFill{height:100%;width:0%;background:linear-gradient(90deg,#ff7ab8,#c4a6ff,#ffd166);border-radius:99px}
+  .bossTime{color:#e9d5ff;font-weight:700;font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bossSheet{margin-top:16px;background:rgba(6,3,12,.45);border:1.5px solid rgba(255,179,213,.3);border-radius:16px;padding:14px 12px}
+  .bossSheet h3{font-weight:800;color:#fff;font-size:1.05rem;letter-spacing:.06em;margin:0 4px 4px}
+  .bossSheet .bsub{color:rgba(233,213,255,.65);font-weight:600;font-size:.8rem;line-height:1.55;margin:0 4px 10px}
+  .brow{display:flex;gap:11px;align-items:baseline;width:100%;text-align:left;background:transparent;border:1.5px solid transparent;border-radius:12px;padding:8px 10px;cursor:pointer;color:#fff;font-family:inherit;font-weight:700;font-size:1rem;line-height:1.35}
+  .brow:hover{background:rgba(255,95,162,.1)}
+  .brow .bt{font-size:.72rem;color:rgba(233,213,255,.55);font-variant-numeric:tabular-nums;min-width:40px;font-weight:600}
+  .brow.active{background:rgba(255,95,162,.16);border-color:rgba(255,179,213,.55)}
+  .brow.active .bt{color:#ffd166}
+  .brow .hlB{color:#ff7ab8}.brow .hlO{color:#ffd166}.brow .hlE{color:#c4a6ff}
+  .bossVerse{color:#c4a6ff;font-weight:800;letter-spacing:.2em;font-size:.72rem;text-transform:uppercase;margin:14px 4px 5px}
+  @media (prefers-reduced-motion: reduce){ .bossLine .bw.pop,.bossLine .bw.slam{animation:none} }
+
+  /* ---------- lyric sheet ---------- */
+  .sheet{max-width:860px;margin:26px auto 0}
+  .sheet h2{font-family:"IM Fell English SC", Georgia, serif;font-weight:400;letter-spacing:.14em;font-size:1.25rem;color:var(--bone);text-align:center;margin:0 0 4px}
+  .sheet .sub{text-align:center;color:var(--faint);font-size:.8rem;line-height:1.6;margin:0 auto 14px;max-width:56ch}
+  .verseName{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.24em;color:var(--water2);font-size:.82rem;margin:22px 0 8px;text-transform:uppercase}
+  .lrow{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--ink);font-family:"Playfair Display", Georgia, serif;font-weight:700;font-size:1.02rem;line-height:1.4}
+  .lrow:hover{background:var(--panel)}
+  .lrow .lt{font-family:Inter,sans-serif;font-weight:400;font-size:.74rem;color:var(--faint);font-variant-numeric:tabular-nums;min-width:44px}
+  .lrow.active{background:var(--panel2);border-color:rgba(105,183,214,.45)}
+  .lrow.active .lt{color:var(--gold)}
+  .lrow .paint{color:var(--gold)}
+  .lrow .star{color:var(--ember);font-family:Inter,sans-serif;font-size:.7rem;letter-spacing:.1em;margin-left:8px;white-space:nowrap}
+
+  /* ---------- notes / footer ---------- */
+  .notes{max-width:860px;margin:30px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;color:var(--muted);font-size:.88rem;line-height:1.75}
+  .notes h3{font-family:"IM Fell English SC", Georgia, serif;font-weight:400;letter-spacing:.16em;color:var(--bone);margin:0 0 8px;font-size:1.05rem}
+  .notes b{color:var(--ink)}
+  .notes code{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.82em;color:var(--water2)}
+  footer{max-width:860px;margin:22px auto 0;text-align:center;color:var(--faint);font-size:.78rem;line-height:1.7;padding-bottom:8px}
+  footer .fl{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.2em;color:var(--muted)}
+</style>
+</head>
+<body data-skin="desk">
+<div class="wrap">
+
+  <header class="top">
+    <div class="topline">Uncle Eggie's Story Hour · eggiebagelface</div>
+    <h1 class="song">CLOUDS</h1>
+    <div class="byline"><b>NF</b> — karaoke stage · the words jump on the consonants now</div>
+    <div class="estbar">
+      <span class="chip">TIMING: <b>ESTIMATE</b></span>
+      <span class="chip">CROSS-CHECK: <b>LRCLIB VIDEO WORD SYNC</b></span>
+      <span class="chip">GRID: <b>128 BPM</b> · beat 0.469s</span>
+      <span class="chip">HOLDS: <b>BBC floor + 3s</b>, never trimmed</span>
+      <span class="chip hot">MUTATION: <b>mixtapes → paintings</b></span>
+    </div>
+  </header>
+
+  <!-- MODULE TABS -->
+  <nav class="modbar" aria-label="Stage modules">
+    <div class="modtabs" role="group" aria-label="View mode">
+      <button class="modtab" data-mode="video" aria-pressed="false">B1 · VIDEO<small>THE MUSIC BED</small></button>
+      <button class="modtab" data-mode="karaoke" aria-pressed="true">KARAOKE<small>THE WORD STAGE</small></button>
+      <button class="modtab" data-mode="layered" aria-pressed="false">LAYERED<small>WORDS OVER VIDEO</small></button>
+    </div>
+    <div class="moddots">
+      <button class="mdot" data-mode="video" aria-label="Go to video module"></button>
+      <button class="mdot on" data-mode="karaoke" aria-label="Go to karaoke module"></button>
+      <button class="mdot" data-mode="layered" aria-label="Go to layered module"></button>
+      <span class="swipeHint">SWIPE ◂ VIDEO &nbsp;·&nbsp; KARAOKE ▸ ON THE STAGE</span>
+    </div>
+  </nav>
+
+  <!-- DECK: VIDEO BED B1 + KARAOKE BED -->
+  <div class="deck mode-karaoke" id="deck">
+    <div class="deckFrame" id="deckFrame">
+
+      <div class="bedVideo" id="bedVideo">
+        <p class="bedLabel">Module <b>B1</b> — Video Bed</p>
+        <div class="vframe">
+          <div id="ytPlayer"></div>
+          <video id="localPlayer" playsinline preload="metadata"></video>
+          <div class="vfallback" id="ytFallback">
+            <div>The YouTube player didn't load — blocked on this network, or the page is offline.</div>
+            <a class="btn" href="https://www.youtube.com/watch?v=fibYknUCIU4" target="_blank" rel="noopener">Open NF — CLOUDS on YouTube ↗</a>
+            <div>Or load your own copy from the control board below — the SOURCE section takes a video or audio file from this device, and the words ride it on the same clock.</div>
+          </div>
+        </div>
+        <p class="vnote">Official music video — NFrealmusic. One clock drives the video and the words, in every mode.</p>
+      </div>
+
+      <div class="bedKaraoke" id="bedKaraoke">
+        <div class="vfailbar" id="stageFallback">The music player didn't load on this network — the words have no clock to ride. <a href="https://www.youtube.com/watch?v=fibYknUCIU4" target="_blank" rel="noopener">Open NF — CLOUDS on YouTube ↗</a></div>
+        <section class="stage" id="stage" aria-label="Karaoke stage">
+          <canvas id="sky"></canvas>
+          <canvas id="fxCanvas" aria-hidden="true"></canvas>
+          <img class="buttonsMark" src="assets/mr-buttons-emblem.png" alt="Mr. Buttons — St. Mister Buttons emblem" />
+          <div class="spriteLayer" id="spriteLayer" aria-hidden="true">
+            <figure class="spriteMark wfMark" id="wfMark">
+              <div class="wfSprite" id="wfSprite"></div>
+              <figcaption>PDF</figcaption>
+            </figure>
+            <figure class="spriteMark ggMark" id="ggMark">
+              <img id="ggImg" src="assets/gothic-girl-smile.png" alt="" />
+              <figcaption>PDF</figcaption>
+            </figure>
+          </div>
+          <div class="stageInner">
+            <div class="stageTop">
+              <div class="sectionTag" id="sectionTag">— intro —</div>
+              <div class="beatBox"><span>128 BPM</span><span class="beatDot" id="beatDot"></span></div>
+            </div>
+            <div class="identityStrip" id="identityStrip">
+              <span class="idName styledText" data-id="gw">GEOFFREY WARD · GW</span><span class="idArrow">→</span>
+              <span class="idName styledText" data-id="eggie">EGGIE BAGELFACE</span><span class="idArrow">→</span>
+              <span class="idName styledText" data-id="bigdaddy">BIG DADDY</span>
+            </div>
+            <div class="lyricZone">
+              <div class="heldLine" id="heldLine"></div>
+              <div class="mainLine styledText sway" id="mainLine">Press play — the words ride the music.</div>
+              <div class="nextLine" id="nextLine"></div>
+              <div class="loreTag" id="loreTag"></div>
+              <div class="mutNote" id="mutNote"></div>
+            </div>
+          </div>
+          <div class="cardOverlay" id="impactCard"><div class="impactText styledText" id="impactText">WHERE AM I<br/>GOING<br/>WITH THIS</div></div>
+          <div class="cardOverlay" id="identityCard"><div class="idCardInner"><img class="emblemHero" src="assets/mr-buttons-emblem.png" alt="Mr. Buttons — St. Mister Buttons emblem" /><div class="identityText styledText" id="identityCardText"></div></div></div>
+          <div class="introOverlay" id="introOverlay">
+            <img class="introEmblem" src="assets/mr-buttons-emblem.png" alt="Mr. Buttons — St. Mister Buttons emblem" />
+            <div class="cueChip" id="cueChip">&#9834; AUDIO CUE &middot; KIDS: &ldquo;YAY!&rdquo; &mdash; SLOT: ROYALTY-FREE CLIP TO BE FILLED, NOT FAKED</div>
+            <div class="introCardText styledText" id="introText1">Hey kids, pull up a seat. It&rsquo;s time for your Uncle Eggie story hour.</div>
+            <div class="dialogueBox" id="dialogueBox"><span id="dialogueText"></span><span class="dlgCursor" id="dlgCursor">&#9660;</span></div>
+            <button class="introSkip" id="introSkip" type="button">SKIP INTRO &#9656;</button>
+          </div>
+          <div class="stageFoot">
+            <div class="prog" id="prog"><div class="progFill" id="progFill"></div></div>
+            <div class="timeRow"><span id="tCur">0:00</span><span id="tState">stopped</span><span>4:14</span></div>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BOSS BITCH — HIME'S CUTE KARAOKE STAGE -->
+  <section class="bossWrap" aria-label="Boss Bitch karaoke — Hime's stage">
+    <div class="bossStage" id="bossStage">
+      <div class="bossKicker">Pirate Daddy Studios · Casting Ad · MetaHumans Wanted</div>
+      <h2 class="bossTitle">BOSS <span class="bb">BITCH</span> ♡ Hime's Stage</h2>
+      <p class="bossSub">Doja Cat's words in cute <b>Baloo&nbsp;2</b> — chunky kawaii bold — staged so every hit reads like it's about <b>Hime</b>: she is the boss bitch, the A-list princess. Poor Big Daddy gets no karaoke words at all. His lines live in the dialogue box, where staff belongs.</p>
+      <div class="bossChips">
+        <span class="bossChip">FONT: <b>BALOO 2</b></span>
+        <span class="bossChip">EMPHASIS: <b>BITCH = PINK SLAM</b> · <b>BOSS = GOLD SLAM</b></span>
+        <span class="bossChip">SUBTITLES: <b>BBC STANDARD</b> — short lines, full holds</span>
+        <span class="bossChip">TIMING: <b>ESTIMATE</b> — ride it against your clip, then seal</span>
+      </div>
+      <div class="bossScreen">
+        <div class="bossSectionTag" id="bossSectionTag">— ready —</div>
+        <div class="bossHeld" id="bossHeld"></div>
+        <div class="bossLine" id="bossLine">Press play — Hime takes the stage. ♡</div>
+        <div class="bossNext" id="bossNext"></div>
+        <div class="bossDlg" aria-label="Big Daddy dialogue box">
+          <span class="bossDlgName">BIG DADDY — DIRECTOR (STAFF)</span>
+          <div class="bossDlgText"><span id="bossDlgText">That's Hime. Princess. A-list. I'm just… staff.</span><span class="dlgCursor">&#9660;</span></div>
+        </div>
+      </div>
+      <div class="bossCtl">
+        <button class="bossBtn" id="bossPlayBtn" type="button">▶&ensp;Play Hime's Cut</button>
+        <button class="bossBtn ghosty" id="bossRestartBtn" type="button">⟲&ensp;Restart</button>
+        <div class="bossProg" id="bossProg"><div class="bossProgFill" id="bossProgFill"></div></div>
+        <span class="bossTime" id="bossTime">0:00 / 0:46</span>
+      </div>
+      <div class="bossSheet">
+        <h3>THE BOSS SHEET — TAP A LINE TO JUMP HIME'S CUT TO IT</h3>
+        <p class="bsub">The opening of “Boss Bitch” (Doja Cat), cut the way your 36-second clip builds: intro, verse, pre-chorus — then the chorus lands and the ad's whole joke pays off. <span style="color:#ff7ab8;font-weight:800">BITCH</span> and <span style="color:#ffd166;font-weight:800">BOSS</span> always slam, on Hime's close-ups. Timings are estimate until the scrub of your clip seals them.</p>
+        <div id="bossSheetBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDIO CONTROL BOARD -->
+  <section class="board" aria-label="Studio control board">
+    <div class="boardHead">
+      <div class="boardTitle">STUDIO CONTROL BOARD<small>MODULE C — EVERY KNOB FOR THE STAGE LIVES HERE</small></div>
+      <div class="oneclock"><span class="lamp"></span>ONE CLOCK — VIDEO + WORDS, SAME START</div>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">TRANSPORT</p>
+      <div class="ctlRow">
+        <button class="bigbtn primary" id="playBtn">▶&ensp;Play</button>
+        <button class="bigbtn" id="restartBtn">⟲&ensp;Restart</button>
+        <button class="bigbtn" id="backBtn">−10s</button>
+        <button class="bigbtn" id="fwdBtn">+10s</button>
+      </div>
+      <div class="seekRow">
+        <span class="t" id="seekLabel">0:00 / 4:14</span>
+        <input type="range" id="seek" min="0" max="254" step="0.1" value="0" aria-label="Seek through the song" />
+      </div>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">SOURCE — LOAD YOUR OWN FILE</p>
+      <div class="boardBtns">
+        <button class="bigbtn" id="loadFileBtn">▸&ensp;Load a video / audio file</button>
+        <button class="bigbtn" id="ytBackBtn" style="display:none">Back to the YouTube video</button>
+      </div>
+      <input type="file" id="filePick" accept="video/*,audio/*" style="display:none" />
+      <p class="readback" id="fileStatus">Right now the clock is NF's official YouTube video. Load a file from this device — a formatted video, your own copy of a track — and the words, the board and the one clock all ride that file instead. Then ride the sync fader until the words sit on the vocal.</p>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">VIEW — THREE-WAY SELECTOR</p>
+      <div class="viewSwitch" role="group" aria-label="View mode selector">
+        <button class="viewBtn" data-mode="video" aria-pressed="false"><span class="vlamp"></span>VIDEO</button>
+        <button class="viewBtn" data-mode="karaoke" aria-pressed="true"><span class="vlamp"></span>KARAOKE</button>
+        <button class="viewBtn" data-mode="layered" aria-pressed="false"><span class="vlamp"></span>LAYERED</button>
+      </div>
+    </div>
+
+    <div class="boardSec syncBox">
+      <div class="syncHead">
+        <label for="offsetRange">SYNC OFFSET — FADER</label>
+        <span class="hint">Words landing <b>late</b>? Push the fader right (+). Landing <b>early</b>? Left (−). This shifts the words only — the music never moves.</span>
+        <span class="scribble" id="offsetVal">+0 ms</span>
+      </div>
+      <div class="faderTrack">
+        <div class="syncRow">
+          <input type="range" id="offsetRange" min="-2000" max="2000" step="10" value="0" aria-label="Sync offset in milliseconds" />
+        </div>
+      </div>
+      <div class="syncRow">
+        <button class="nudge" data-nudge="-250">−250</button>
+        <button class="nudge" data-nudge="-50">−50</button>
+        <button class="nudge" data-nudge="50">+50</button>
+        <button class="nudge" data-nudge="250">+250</button>
+        <button class="nudge" id="offsetReset">Reset 0</button>
+        <span class="numIn">Exact: <input type="number" id="offsetNum" min="-2000" max="2000" step="10" value="0" aria-label="Sync offset exact milliseconds" /> ms</span>
+      </div>
+      <p class="readback">Range ±2000 ms. When it sits right on the vocal, hit EXPORT at the bottom of the board — the number gets baked into the sheet that goes to the Library: <b id="readbackVal">+0 ms</b>.</p>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">CHANNEL STRIPS — FONT + STYLE PER ELEMENT, APPLIED LIVE</p>
+      <div class="strips" id="strips"></div>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">THE STYLE SHELF — SIXTEEN PRESETS, FOUR BY FOUR · THE 17TH, LOGO, LIVES ON THE STRIPS</p>
+      <div class="shelfTargets" role="group" aria-label="Shelf target channel">
+        <button class="shelfTarget" data-target="karaoke" aria-pressed="true">APPLY TO · KARAOKE LINE</button>
+        <button class="shelfTarget" data-target="impact" aria-pressed="false">APPLY TO · IMPACT CARD</button>
+        <button class="shelfTarget" data-target="identity" aria-pressed="false">APPLY TO · IDENTITY CARD</button>
+      </div>
+      <div class="shelfGrid" id="shelfGrid" role="group" aria-label="Style preset shelf, four by four"></div>
+      <p class="shelfNote">Pick a channel, then tap a cell — the preset lands on the running song instantly. The channel strips above show the same choice; both stay in step.</p>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">JUMP + EMPHASIS MOVES</p>
+      <div class="toggles" id="toggles">
+        <button class="tgl" data-tgl="jump" aria-pressed="true"><span class="lamp"></span><span class="slot"></span>Word Jump</button>
+        <button class="tgl" data-tgl="sway" aria-pressed="true"><span class="lamp"></span><span class="slot"></span>Idle Sway</button>
+        <button class="tgl" data-tgl="gold" aria-pressed="true"><span class="lamp"></span><span class="slot"></span>Gold Flash</button>
+        <button class="tgl" data-tgl="shake" aria-pressed="true"><span class="lamp"></span><span class="slot"></span>Emphasis Shake</button>
+        <button class="tgl" data-tgl="slam" aria-pressed="true"><span class="lamp"></span><span class="slot"></span>Emphasis Slam</button>
+        <button class="tgl" data-tgl="ring" aria-pressed="true"><span class="lamp"></span><span class="slot"></span>Shockwave Ring</button>
+        <button class="tgl" data-tgl="fire" aria-pressed="true"><span class="lamp"></span><span class="slot"></span>Fire on Emphasis</button>
+        <button class="tgl" data-tgl="smoke" aria-pressed="true"><span class="lamp"></span><span class="slot"></span>Smoke on Emphasis</button>
+      </div>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">SPRITE WATERMARKS — THE PDF GIRLS</p>
+      <div class="toggles single" style="margin-bottom:9px">
+        <button class="tgl" id="spritesTgl" aria-pressed="true"><span class="lamp"></span><span class="slot"></span>Sprites — PDF Watermarks</button>
+      </div>
+      <div class="viewSwitch" role="group" aria-label="Sprite density">
+        <button class="viewBtn densityBtn" data-density="one" aria-pressed="false"><span class="vlamp"></span>ONE GIRL · GOTHIC</button>
+        <button class="viewBtn densityBtn" data-density="both" aria-pressed="true"><span class="vlamp"></span>BOTH GIRLS</button>
+      </div>
+      <p class="shelfNote">Two licence-clean girls sprinkled at the stage corners at ~100px, clear of the words and the cards, a tiny engraved PDF — Pirate Daddy Film — under each. They live inside the stage, so they ride into Record Mode and land in the screen recording. The Wind Fighter idles at her sheet's own 16 fps; the Gothic Girl changes expression as she pleases.</p>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">BOARD SKIN — CHROME ONLY, THE ENGINE NEVER HEARS IT</p>
+      <div class="skinSwitch" role="group" aria-label="Control board skin">
+        <button class="skinBtn" data-skin="desk" aria-pressed="true"><span class="vlamp"></span>STUDIO DESK</button>
+        <button class="skinBtn" data-skin="bone" aria-pressed="false"><span class="vlamp"></span>BONE &amp; GOLD</button>
+        <button class="skinBtn" data-skin="phosphor" aria-pressed="false"><span class="vlamp"></span>GREEN PHOSPHOR</button>
+      </div>
+      <p class="shelfNote">Skins repaint the desk and the stage chrome only — timing, fonts, presets and the sealed defaults underneath never move, and the song never restarts. The Winamp lesson: the skin rides on the engine, never in it.</p>
+    </div>
+
+    <div class="boardSec">
+      <div class="boardBtns">
+        <button class="bigbtn" id="gothBtn">GO GOTH</button>
+        <button class="bigbtn" id="himeBtn">♡ HIME MODE — BALOO 2</button>
+        <button class="bigbtn" id="introBtn">&#9656; Intro + Song</button>
+        <button class="bigbtn" id="recordBtn">&#9679; Record Mode</button>
+        <button class="bigbtn" id="randomBtn">Randomise My Style</button>
+        <button class="bigbtn" id="resetStyleBtn">⟲&ensp;Reset to Sealed Defaults</button>
+      </div>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">EXPORT — THE SHEET GOES TO THE LIBRARY</p>
+      <div class="boardBtns">
+        <button class="bigbtn" id="expJson">⭳&ensp;Sheet · JSON — master</button>
+        <button class="bigbtn" id="expSql">⭳&ensp;Sheet · SQL</button>
+        <button class="bigbtn" id="expAss">⭳&ensp;Sheet · ASS — karaoke</button>
+      </div>
+      <p class="readback" id="exportStatus">Every line, every word hit, the fonts and presets sitting on the strips right now, the moves, and the sync offset — one file, ready to file in the Library and hand back to Lum. JSON is the master; the SQL is the same sheet as tables; the ASS carries the offset baked in, ready to burn.</p>
+    </div>
+  </section>
+
+  <!-- LYRIC SHEET -->
+  <section class="sheet" id="sheet">
+    <h2>THE FULL SHEET — YOUR VERSION</h2>
+    <p class="sub">Every line of the song, in order. Tap any line to jump the music to it. <span style="color:var(--gold)">Paintings</span> is your mutation — NF sings “mixtapes,” your karaoke shows <i>paintings</i>. The ★ marks the impact-card moment. Lyrics from the most-used published sheet (Shazam / Musixmatch listing); timings are ESTIMATE, cross-checked line-by-line and word-by-word against LRCLIB's word-synced record for the official video (the “NF Videos” family, 4:13) — every start below is that record's hit, not a shift of the edit's clock.</p>
+    <div id="sheetBody"></div>
+  </section>
+
+  <!-- HOW IT WAS MADE -->
+  <section class="notes">
+    <h3>HOW THIS WAS MADE — AND WHAT'S STILL ESTIMATE</h3>
+    <p><b>The clock.</b> Playback and karaoke run off one clock: the YouTube IFrame Player's own time, polled and dead-reckoned between polls so the sweep moves smoothly instead of jumping. Your sync offset is added on top — that's the whole trick, and it's yours to ride. Switching between Video, Karaoke and Layered never restarts the song: same player, same clock.</p>
+    <p><b>The two doors.</b> The stage is no longer a one-way room. <b>In:</b> the board's SOURCE section loads a video or audio file from this device — a formatted video, your own copy of a track — and the same one clock drives it: transport, seek bar, progress and the word sweep all ride the file exactly as they ride YouTube, and one tap returns to the official video. <b>Out:</b> EXPORT at the bottom of the board writes the whole sheet — every line, every word hit, the fonts and presets live on the strips, the moves, and the sync offset — as a <b>JSON master</b>, the same sheet as <b>SQL tables</b>, or an <b>ASS karaoke file</b> with the offset baked in, ready to burn. The exported file is what goes to the Library; the rendering happens from it, not from anyone's memory of a number.</p>
+    <p><b>The timing law is untouched — and the clock got cross-checked.</b> This stage plays the official video, so v3 re-based every timing on <b>LRCLIB's word-synced record for the official video itself</b> (the “NF Videos” family, 4:13 / 253s — LRCLIB also carries the album 4:04 and the Edit 3:50 families, and the video family runs on its own clock). Line starts and <i>every word hit</i> now come from that record's word-level timings: the sweep no longer guesses a word's start from its letter count, it lands on the recorded hit — “Calmly” at 0:20.17, the Bill Gates line at 1:29.81, the broke line at 1:31.64. Where the old LRC-derived estimates disagreed with the video family's word timings, the word timings won. Inside each word the sweep still splits on the consonants — vowels anchor, consonants carry the rhythm. Holds follow the BBC subtitle floor — <code>max(2s, chars ÷ 15)</code>, capped at 7s — <b>plus your 3 seconds</b>, never trimmed: a finished line stays up in the “just sung” slot for its full hold even after the next line starts. The jump, shake and slam are choreography <i>on</i> that timing, never instead of it.</p>
+    <p><b>The style board.</b> Three channel strips — karaoke line, impact card, identity card — each with its own font and its own preset from the shelf: hard and soft shadows, the layered retro stack, engraved, chiselled and pillow emboss, thin / heavy / double outlines, letterpress, chrome, fire, bone-engraved and a soft glow. Fonts and presets combine freely and apply to the running karaoke the moment you turn a knob. Emphasis words — line-final stressed words, the crescendo lines, the ground-shook line, the impact line — hit harder: bigger jump, gold flash, shake or slam, and a shockwave ring, each move switchable on the board.</p>
+    <p><b>The real alignment is still owed.</b> Production timing comes from <b>stable-ts</b> (the Python forced-alignment tool — <code>stable-ts</code> on GitHub, MIT) run against <i>your own audio file</i> of the track: align the words <i>as sung</i> first, then swap the mutation in, keeping every word's timing. The LRCLIB cross-check tightened the estimate; it did not crown it. Until the stable-ts pass runs, everything on this page stays <b>ESTIMATE</b> — good enough to sing against and to judge sync with the fader, not yet the sealed sheet.</p>
+    <p><b>Skins ride on the engine, never in it.</b> The board wears three skins — Studio Desk, Bone &amp; Gold, Green Phosphor — and switching one repaints only the chrome: desk, strips, shelf, stage frame. The karaoke engine, the word timings, the fonts and presets and the sealed defaults underneath are exactly the same in every skin, and the song never restarts. Same lesson as the old media players: the skin is a coat, the engine is the machine.</p>
+    <p><b>The goth pack, the fire, the record button, Buttons.</b> Twelve more open-licence faces join the pickers &mdash; blackletter and gothic (Grenze Gotisch, UnifrakturCook, Germania One), horror-goth (Nosifer, Creepster, Eater), Detroit dieselpunk and industrial (Black Ops One, Saira Stencil One, Limelight, Fascinate Inline), graffiti and hand style (Rubik Spray Paint, Permanent Marker). The impact card now defaults to Grenze Gotisch blackletter, and <b>GO GOTH</b> sets impact + identity to the goth pairing in one tap. Emphasis words burn for real now: a dedicated FX canvas throws flame tongues, rising embers and drifting smoke off the word itself &mdash; a small lick for a line-final stress, a full burn for the crescendo and impact words &mdash; with FIRE and SMOKE switches on the board. <b>Record Mode</b> hides every piece of chrome and fills the screen with the stage alone, so a screen recording of the page <i>is</i> the video; a fading gold dot brings the desk back. Mr. Buttons rides the stage throughout &mdash; the crowned FINAL emblem as a constant corner mark and full-size on the identity cards &mdash; and the identity channel defaults to the <b>LOGO</b> treatment: silver-white engraved Roman caps with the emblem&rsquo;s letterspacing and red echo, so the EGGIEBAGELFACE wordmark and the Buttons lettering read as one brand. The show now opens with the Story Hour intro: two labelled kids-&ldquo;yay&rdquo; audio cue slots (marked, never faked &mdash; the royalty-free clip is still to be dropped in), Geoffrey&rsquo;s welcome card in the logo lettering, and his spoken line typed out in a dialogue box with its cursor, all before the song starts on the one clock.</p>
+    <p><b>The PDF girls.</b> Two licence-clean sprite packs ride the stage edges as watermarks, each with a tiny engraved <b>PDF</b> — Pirate Daddy Film — under her. The <b>Gothic Girl</b> is by <b>NekoPix</b>: thirteen expression faces in her pack, three riding here (smile, cheeky, blush), changing every few seconds; her readme clears commercial use and editing and bars redistribution — embedding her in this page is use, not redistribution. The <b>Wind Fighter</b> is by <b>PavelEKh</b>: her 31-frame idle loop, cropped to a single sheet and flipped at the sheet's own 16 fps; his licence clears commercial project use, videos included, and bars reselling or re-sharing the sprites themselves. Both sit ~100px tall at the corners — bottom-left and right edge — clear of the karaoke line and the card centre, on a lit SPRITES switch with a one-girl / both-girls density choice. Because they live inside the stage, they perform in Record Mode and land in the screen recording, and the flip clock is the render loop's own, so a hidden tab pauses them.</p>
+    <p><b>The staging.</b> The text is staged, never flat: animated water, fog, smoke and ember-fire layers move behind the words on the canvas, the line sits tilted into the scene's perspective, and the fire rises for the impact card — the HTML stand-in for the vector-pack staging and the Live2D perspective pass in the real build. In Layered mode the same stage rides over the playing video.</p>
+    <p><b>New: Hime's stage — “Boss Bitch.”</b> Under the deck sits a second, self-contained karaoke engine for the Pirate Daddy Studios casting ad: Doja Cat's opening (intro → verse → pre-chorus → first chorus) in <b>Baloo 2</b>, the chunky kawaii bold Geoffrey crowned for it — also now on the main board's font pickers, with a Kawaii Gloss preset and a one-tap <b>HIME MODE</b> button. The emphasis map is aimed at Hime: <b>BITCH</b> slams pink and <b>BOSS</b> slams gold, bigger than everything around them, with cake / pop / choke / shine / gloss popping violet — the NF treatment, re-pointed so the song reads like it's about the princess on screen. Big Daddy gets zero karaoke words; his side of the story — the publicist, the downtown Detroit photo trips, the final “come back” — rotates in the dialogue box under the line, Pokémon-cursor style. Its timings are <b>ESTIMATE</b>, built to ride against his 36-second clip until the scrub seals them; the CLOUDS sheet above is untouched.</p>
+  </section>
+
+  <footer>
+    <div class="fl">CLOUDS KARAOKE STAGE · V7 — BOSS BITCH / HIME'S STAGE IN BALOO 2 (KAWAII GLOSS + HIME MODE), LOCAL FILE LOADER + SHEET EXPORT (JSON / SQL / ASS), GOTH PACK, FIRE & SMOKE, RECORD MODE, MR. BUTTONS + STORY HOUR INTRO, PDF SPRITE WATERMARKS — DRAFT / TESTING, NOTHING NEW CROWNED</div>
+    <p>A static page you own: one self-contained HTML file, no server, no database. Built modular — video bed, karaoke bed, control board — each piece can be reprogrammed on its own later.<br/>
+    “CLOUDS” © NF Real Music — music plays from NF's official YouTube upload; no audio is copied or stored here. Lyrics shown for Geoffrey's karaoke build, with his ruled mutation applied. Display fonts are open-licence faces served by Google Fonts.</p>
+  </footer>
+  <button id="recExit" type="button" aria-label="Exit record mode" title="Exit record mode"></button>
+</div>
+
+<script>
+/* =====================================================================
+   CLOUDS — karaoke stage v2.
+   Modules: [deck: video bed B1 + karaoke bed] [studio control board]
+   [style engine: fonts + presets] [choreography: jump + emphasis]
+   One clock: the YouTube player's currentTime (+ dead reckoning).
+   displayTime = playerTime + syncOffset. All lyric times are ESTIMATE,
+   cross-checked v3 against LRCLIB's word-synced timings for the OFFICIAL
+   VIDEO family (record "NF Videos", 4:13): line starts and every word hit
+   below come from that record. stable-ts on Geoffrey's own audio file
+   remains the master timing — this is the tightest estimate until then.
+   ===================================================================== */
+var VIDEO_ID = "fibYknUCIU4";
+var VIDEO_LEN = 254; /* official video ~4:14 */
+var BPM = 128, BEAT = 60 / BPM;
+
+/* [startSec, section, text] — text is GEOFFREY'S display version
+   (mixtapes -> paintings already swapped in, after alignment logic). */
+var LINES = [
+[20.17,"Verse 1","Calmly, feel myself evolving"],
+[23.72,"Verse 1","Appalling, so much I'm not divulging"],
+[27.41,"Verse 1","Been stalling, I think I hear applauding, they're calling"],
+[31.51,"Verse 1","Paintings aren't my thing, but it's been awfully exhausting"],
+[35.24,"Verse 1","Hanging onto songs this long is daunting (yeah)"],
+[38.26,"Verse 1","Which caused me to have to make a call I thought was ballsy"],
+[41.62,"Verse 1","Resulting in what you see today, proceed indulging"],
+[45.32,"Verse 1","As always, the one-trick pony's here, so quit your sulking"],
+[49.23,"Verse 2","Born efficient, got ambition, sorta vicious, yep, that's me"],
+[52.91,"Verse 2","Not artistic, unrealistic, chauvinistic, not those things"],
+[56.77,"Verse 2","Go the distance, so prolific, posts are cryptic, move swiftly"],
+[60.42,"Verse 2","Unsubmissive, the king of mischief"],
+[62.63,"Verse 2","The golden ticket, rare sight to see"],
+[64.23,"Verse 2","I stay committed, embrace the rigid"],
+[66.39,"Verse 2","I'm playful with it, yeah, basically"],
+[67.95,"Verse 2","Too great to mimic, you hate, you're bitter"],
+[69.89,"Verse 2","No favoritism, that's fine with me"],
+[71.64,"Verse 2","Create the riddles, portrayed uncivil"],
+[73.59,"Verse 2","Unsafe a little, oh, yes, indeed"],
+[75.37,"Verse 2","It's plain and simple, I'm far from brittle"],
+[77.28,"Verse 2","Unbreakable, you following?"],
+[79.08,"Verse 2","I'm Bruce Willis in a train wreck"],
+[80.60,"Verse 2","I'm like tradin' in your car for a new jet"],
+[82.43,"Verse 2","I'm like having a boss getting upset"],
+[84.27,"Verse 2","'Cause you asked him for less on your paycheck"],
+[86.16,"Verse 2","I'm like doin' headstands with a broke neck"],
+[87.96,"Verse 2","I'm like watchin' your kid take his first steps"],
+[89.81,"Verse 2","I'm like sayin' Bill Gates couldn't pay rent"],
+[91.64,"Verse 2","'Cause he's too broke, where am I going with this?"],
+[93.32,"Verse 3","Unbelievable, yes, yes, inconceivable"],
+[96.07,"Verse 3","See myself as fairly reasonable"],
+[97.91,"Verse 3","But at times I can be stubborn"],
+[99.05,"Verse 3","So, if I have to, I will rock the boat"],
+[101.78,"Verse 3","I don't tend to take the easy road"],
+[103.63,"Verse 3","That's just not the way I like to roll"],
+[105.59,"Verse 3","What you think's probably unfeasible"],
+[107.45,"Verse 3","I've done already a hundredfold, a hundredfold"],
+[110.26,"Verse 3","It's probable that I might press the envelope"],
+[113.01,"Verse 3","Ideas so astronomical"],
+[115.08,"Verse 3","Sometimes I find 'em comical"],
+[116.87,"Verse 3","Yeah, incomparable"],
+[118.89,"Verse 3","Replay value phenomenal"],
+[120.61,"Verse 3","Beat selection remarkable"],
+[122.40,"Verse 3","Slowin' me down, impossible"],
+[124.22,"Verse 4","I don't rock no Rollies"],
+[125.69,"Verse 4","I don't hang around no phonies (nope)"],
+[127.56,"Verse 4","I don't really got no trophies"],
+[129.32,"Verse 4","I don't know why God chose me (I don't know)"],
+[131.23,"Verse 4","Got somethin' in the cup, ain't codeine (never)"],
+[133.15,"Verse 4","Change my style, they told me"],
+[134.80,"Verse 4","Now they come around like, “Homie”"],
+[136.91,"Verse 4","Man, y'all better back up slowly, back up slowly, woo"],
+[139.36,"Verse 5","Who are you kiddin'?"],
+[140.90,"Verse 5","How could you doubt me? I've always delivered"],
+[142.65,"Verse 5","Rippin' the teeth out of the back of my mouth's"],
+[144.92,"Verse 5","The closest you get to my wisdom"],
+[146.47,"Verse 5","See my initial thought was to wait, but what can I say? I had to come visit"],
+[150.03,"Verse 5","Check on you guys, you doin' alright?"],
+[151.92,"Verse 5","Your year really sucked? Yeah, that's what I figured"],
+[153.74,"Verse 5","They cover they heads up whenever I drop"],
+[155.71,"Verse 5","Shake the whole industry, put 'em in shock"],
+[157.54,"Verse 5","Come out the clouds like a meteor rock"],
+[159.48,"Verse 5","Then land on the earth like, “Ready or not”"],
+[161.20,"Verse 5","Ain't no one like me, the cream of the crop"],
+[163.28,"Verse 5","Don't even front, better give me some props"],
+[165.18,"Verse 5","I pick up your body and throw it a block"],
+[166.95,"Verse 5","Okay, I admit it, that's over the top, not"],
+[169.04,"Verse 5","Deer in the headlights looks every time I step my foot on the ground"],
+[172.69,"Verse 5","I get mistook for a lame with no weight to his name"],
+[175.54,"Verse 5","Ground just shook, let's not beat around the bush"],
+[178.11,"Verse 5","Even my B-sides throw 'em off like, “How's he do it?”"],
+[180.59,"Verse 5","Some say I'm a great influence"],
+[181.95,"Verse 5","I don't know about that, but I did do the best I could"],
+[184.41,"Bridge","Hollywood, Hollywood"],
+[186.02,"Bridge","Hope Nate doesn't go Hollywood"],
+[187.94,"Bridge","You think that, you don't know me good"],
+[189.88,"Bridge","You think that, you don't know me good"],
+[192.18,"Bridge","Hollywood, Hollywood"],
+[193.68,"Bridge","Hope Nate doesn't go Hollywood"],
+[195.54,"Bridge","You think that, you don't know me good"],
+[197.34,"Bridge","You think that, you don't know me"],
+[198.99,"Outro","I, I, I, I always advance"],
+[199.46,"Outro","Say how I feel, you know where I stand"],
+[202.69,"Outro","Raisin' the bar, I gotta expand"],
+[204.35,"Outro","Top of the charts, I'm settin' up camp"],
+[206.34,"Outro","Pound in my stakes, I put up my tent"],
+[208.21,"Outro","Shoot for the stars, they fall in my hand"],
+[210.03,"Outro","Stick to my guns, I don't even flinch"],
+[211.96,"Outro","Can push all you want, ain't movin' an inch"],
+[213.75,"Outro","I rarely miss, you know I'm relentless"],
+[215.65,"Outro","Ain't got a choice, no way to prevent it"],
+[217.70,"Outro","Just who I am and I don't regret it"],
+[219.46,"Outro","See what I want and then I go get it"],
+[221.30,"Outro","Followed my gut, I'm happy I did it"],
+[223.19,"Outro","Beat all the odds, I ain't got no limits"],
+[225.06,"Outro","Cannot be stopped, you payin' attention?"],
+[226.98,"Outro","I ain't gotta say it, they know where my head is"],
+[228.87,"Outro","They know where my head is (head is)"]
+];
+/* LRCLIB video-family WORD timings: per line, per display word [startSec, endSec].
+   Source: LRCLIB record "NF Videos" (official video, 4:13 / 253s), word-synced.
+   Display words aligned onto those hits; Geoffrey's paintings mutation keeps
+   the as-sung word's timing. Still ESTIMATE — stable-ts on his own audio is master. */
+var WORDS = [
+[[20.170,21.172],[21.172,21.505],[21.505,21.874],[21.874,22.314]],
+[[23.720,24.774],[24.774,24.914],[24.914,25.091],[25.091,25.285],[25.285,25.495],[25.495,26.025]],
+[[27.410,27.551],[27.551,27.902],[27.902,28.323],[28.323,28.622],[28.622,28.727],[28.727,28.868],[28.868,29.483],[29.483,30.160],[30.160,30.240]],
+[[31.510,31.755],[31.755,32.020],[32.020,32.142],[32.142,32.564],[32.564,32.704],[32.704,32.810],[32.810,32.968],[32.968,33.322],[33.322,34.348]],
+[[35.240,35.646],[35.646,36.067],[36.067,36.471],[36.471,36.700],[36.700,36.875],[36.875,37.032],[37.032,37.472],[37.472,37.894]],
+[[38.260,38.400],[38.400,38.594],[38.594,38.682],[38.682,38.771],[38.771,38.984],[38.984,39.156],[39.156,39.384],[39.384,39.472],[39.472,39.700],[39.700,39.788],[39.788,40.175],[40.175,40.299],[40.299,40.491]],
+[[41.620,42.026],[42.026,42.238],[42.238,42.710],[42.710,42.921],[42.921,43.096],[43.096,43.448],[43.448,43.958],[43.958,44.414]],
+[[45.320,45.408],[45.408,45.758],[45.758,45.988],[45.988,46.622],[46.622,46.936],[46.936,47.252],[47.252,47.413],[47.413,47.639],[47.639,47.885],[47.885,48.025]],
+[[49.230,49.371],[49.371,50.038],[50.038,50.092],[50.092,50.337],[50.337,51.005],[51.005,51.883],[51.883,52.007],[52.007,52.200],[52.200,52.270]],
+[[52.910,53.032],[53.032,53.717],[53.717,54.525],[54.525,55.545],[55.545,55.650],[55.650,55.756],[55.756,55.896]],
+[[56.770,56.839],[56.839,56.926],[56.926,57.664],[57.664,57.751],[57.751,58.402],[58.402,58.615],[58.615,58.736],[58.736,58.982],[58.982,59.527],[59.527,59.687]],
+[[60.420,61.262],[61.262,61.314],[61.314,61.454],[61.454,61.577],[61.577,61.947]],
+[[62.630,62.735],[62.735,62.841],[62.841,63.245],[63.245,63.474],[63.474,63.667],[63.667,63.737],[63.737,63.807]],
+[[64.230,64.243],[64.243,64.419],[64.419,64.858],[64.858,65.192],[65.192,65.315],[65.315,65.491]],
+[[66.390,66.475],[66.475,66.756],[66.756,66.950],[66.950,67.302],[67.302,67.406],[67.406,67.652]],
+[[67.950,68.002],[68.002,68.179],[68.179,68.284],[68.284,68.687],[68.687,68.846],[68.846,69.003],[69.003,69.109],[69.109,69.302]],
+[[69.890,70.196],[70.196,70.521],[70.521,70.697],[70.697,70.820],[70.820,70.979],[70.979,71.013]],
+[[71.640,71.744],[71.744,71.867],[71.867,72.395],[72.395,72.641],[72.641,72.927]],
+[[73.590,73.800],[73.800,73.906],[73.906,74.400],[74.400,74.452],[74.452,74.573],[74.573,74.767]],
+[[75.370,75.405],[75.405,75.510],[75.510,75.599],[75.599,76.195],[76.195,76.285],[76.285,76.389],[76.389,76.636],[76.636,76.811]],
+[[77.280,78.110],[78.110,78.228],[78.228,78.562]],
+[[79.080,79.209],[79.209,79.305],[79.305,79.551],[79.551,79.709],[79.709,79.762],[79.762,79.991],[79.991,80.149]],
+[[80.600,80.634],[80.634,80.722],[80.722,80.881],[80.881,80.986],[80.986,81.233],[81.233,81.425],[81.425,81.548],[81.548,81.601],[81.601,81.671],[81.671,81.944]],
+[[82.430,82.526],[82.526,82.606],[82.606,82.823],[82.823,82.886],[82.886,83.062],[83.062,83.343],[83.343,83.483]],
+[[84.270,84.358],[84.358,84.464],[84.464,84.604],[84.604,84.727],[84.727,84.867],[84.867,85.131],[85.131,85.289],[85.289,85.412],[85.412,85.588]],
+[[86.160,86.194],[86.194,86.264],[86.264,86.458],[86.458,86.985],[86.985,87.199],[87.199,87.266],[87.266,87.424],[87.424,87.529]],
+[[87.960,88.031],[88.031,88.101],[88.101,88.294],[88.294,88.452],[88.452,88.611],[88.611,88.803],[88.803,88.909],[88.909,89.067],[89.067,89.224]],
+[[89.810,89.845],[89.845,89.916],[89.916,90.125],[90.125,90.301],[90.301,90.548],[90.548,90.775],[90.775,90.864],[90.864,90.951]],
+[[91.640,91.710],[91.710,91.761],[91.761,91.816],[91.816,91.955],[91.955,92.095],[92.095,92.166],[92.166,92.201],[92.201,92.587],[92.587,92.727],[92.727,92.904]],
+[[93.320,93.583],[93.583,93.829],[93.829,93.953],[93.953,94.505]],
+[[96.070,96.192],[96.192,96.438],[96.438,96.509],[96.509,96.842],[96.842,97.333]],
+[[97.910,97.980],[97.980,98.068],[98.068,98.265],[98.265,98.367],[98.367,98.524],[98.524,98.649],[98.649,99.052]],
+[[99.052,99.104],[99.950,100.004],[100.004,100.056],[100.056,100.214],[100.214,100.390],[100.390,100.513],[100.513,100.688],[100.688,100.916],[100.916,101.092],[101.092,101.232]],
+[[101.780,101.873],[101.873,101.973],[101.973,102.148],[102.148,102.271],[102.271,102.465],[102.465,102.658],[102.658,102.922],[102.922,103.062]],
+[[103.630,103.736],[103.736,103.859],[103.859,104.016],[104.016,104.192],[104.192,104.386],[104.386,104.491],[104.491,104.684],[104.684,104.789],[104.789,104.941]],
+[[105.590,105.677],[105.677,105.782],[105.782,105.993],[105.993,106.379],[106.379,106.985]],
+[[107.450,107.520],[107.520,107.625],[107.625,107.784],[107.784,107.836],[107.836,108.346],[108.346,108.436],[108.436,108.948]],
+[[110.260,110.330],[110.330,110.682],[110.682,110.839],[110.839,110.927],[110.927,111.103],[111.103,111.366],[111.366,111.648],[111.648,111.946]],
+[[113.010,113.414],[113.414,113.539],[113.539,114.117]],
+[[115.080,115.432],[115.432,115.502],[115.502,115.643],[115.643,115.819],[115.819,116.100]],
+[[116.870,117.219],[117.219,118.037]],
+[[118.890,119.171],[119.171,119.363],[119.363,120.020]],
+[[120.610,120.840],[120.840,121.155],[121.155,121.844]],
+[[122.400,122.698],[122.698,122.821],[122.821,123.014],[123.014,123.348]],
+[[124.220,124.256],[124.256,124.468],[124.468,124.677],[124.677,124.747],[124.747,124.922]],
+[[125.690,125.707],[125.707,125.813],[125.813,125.970],[125.970,126.129],[126.129,126.216],[126.216,126.516],[126.516,126.986]],
+[[127.560,127.578],[127.578,127.736],[127.736,127.947],[127.947,128.070],[128.070,128.175],[128.175,128.457]],
+[[129.320,129.339],[129.339,129.425],[129.425,129.530],[129.530,129.620],[129.620,129.689],[129.689,129.867],[129.867,129.987],[129.987,130.111],[130.111,130.304],[130.304,130.550]],
+[[131.230,131.264],[131.264,131.441],[131.441,131.493],[131.493,131.563],[131.563,131.651],[131.651,131.792],[131.792,132.002],[132.002,132.195]],
+[[133.150,133.290],[133.290,133.430],[133.430,133.677],[133.677,133.834],[133.834,133.992],[133.992,134.045]],
+[[134.800,134.886],[134.886,135.028],[135.028,135.203],[135.203,135.452],[135.452,135.607],[135.607,135.801]],
+[[136.910,136.945],[136.945,137.033],[137.033,137.191],[137.191,137.296],[137.296,137.383],[137.383,137.616],[137.616,137.770],[137.770,137.877],[137.877,138.104],[139.240,139.362]],
+[[139.362,139.556],[139.556,139.749],[139.749,139.943],[139.943,140.311]],
+[[140.900,140.915],[140.915,141.040],[141.040,141.127],[141.127,141.249],[141.249,141.326],[141.326,141.499],[141.499,141.742],[141.742,142.067]],
+[[142.650,142.746],[142.746,142.835],[142.835,142.914],[142.914,143.037],[143.037,143.146],[143.146,143.318],[143.318,143.459],[143.459,143.546],[143.546,143.670],[143.670,143.975]],
+[[144.920,144.972],[144.972,145.201],[145.201,145.306],[145.306,145.412],[145.412,145.500],[145.500,145.588],[145.588,145.978]],
+[[146.470,146.522],[146.522,146.592],[146.592,146.874],[146.874,147.157],[147.157,147.385],[147.385,147.524],[147.524,147.664],[148.310,148.346],[148.346,148.433],[148.433,148.524],[148.524,148.556],[148.556,148.644],[148.644,148.696],[148.696,148.802],[148.802,148.872],[148.872,149.083],[149.083,149.314]],
+[[150.030,150.153],[150.153,150.258],[150.258,150.381],[150.381,150.574],[150.574,150.681],[150.681,150.874],[150.874,151.190]],
+[[151.920,151.964],[151.964,152.009],[152.009,152.140],[152.140,152.236],[152.236,152.430],[152.430,152.728],[152.728,152.886],[152.886,152.921],[152.921,153.080]],
+[[153.740,153.827],[153.827,153.951],[153.951,154.092],[154.092,154.214],[154.214,154.285],[154.285,154.620],[154.620,154.706],[154.706,154.847]],
+[[155.710,155.780],[155.780,155.851],[155.851,155.974],[155.974,156.258],[156.258,156.431],[156.431,156.589],[156.589,156.694],[156.694,156.928]],
+[[157.540,157.593],[157.593,157.681],[157.681,157.821],[157.821,158.102],[158.102,158.225],[158.225,158.278],[158.278,158.506],[158.506,158.860]],
+[[159.480,159.550],[159.550,159.604],[159.604,159.639],[159.639,159.726],[159.726,159.866],[159.866,160.077],[160.077,160.359],[160.359,160.430],[160.430,160.569]],
+[[161.200,161.261],[161.261,161.288],[161.288,161.375],[161.375,161.481],[161.481,161.622],[161.622,161.783],[161.783,162.008],[162.008,162.114],[162.114,162.201],[162.201,162.307]],
+[[163.280,163.348],[163.348,163.488],[163.488,163.684],[163.684,163.910],[163.910,164.050],[164.050,164.156],[164.156,164.314],[164.314,164.472]],
+[[165.180,165.197],[165.197,165.285],[165.285,165.375],[165.375,165.532],[165.532,165.654],[165.654,165.759],[165.759,165.934],[165.934,166.058],[166.058,166.110],[166.110,166.357]],
+[[166.950,167.011],[167.011,167.042],[167.042,167.215],[167.215,167.336],[167.336,167.565],[167.565,167.724],[167.724,167.863],[167.863,168.059],[168.059,168.172]],
+[[169.040,169.126],[169.126,169.179],[169.179,169.304],[169.304,169.951],[169.951,170.171],[170.171,170.268],[170.268,170.444],[170.444,170.567],[170.567,170.990],[170.990,171.181],[171.181,171.357],[171.357,171.446],[171.446,171.551],[171.551,172.096]],
+[[172.690,172.707],[172.707,172.723],[172.723,172.864],[172.864,172.917],[172.917,172.972],[172.972,173.093],[173.093,173.338],[173.338,173.479],[173.479,173.760],[173.760,173.849],[173.849,173.973],[173.973,174.234]],
+[[175.540,175.680],[175.680,175.838],[175.838,176.189],[176.189,176.383],[176.383,176.630],[176.630,177.069],[177.069,177.385],[177.385,177.514],[177.514,177.656]],
+[[178.110,178.215],[178.215,178.338],[178.338,178.603],[178.603,178.812],[178.812,178.901],[178.901,179.076],[179.076,179.305],[179.305,179.534],[179.534,179.621],[179.621,179.708],[179.708,180.032]],
+[[180.590,180.767],[180.767,180.959],[180.959,181.082],[181.082,181.136],[181.136,181.293],[181.293,181.609]],
+[[181.950,181.976],[181.976,182.005],[182.005,182.038],[182.038,182.161],[182.161,182.284],[182.284,182.390],[182.390,182.477],[182.477,182.583],[182.583,182.689],[182.689,182.864],[182.864,183.023],[183.023,183.093],[183.093,183.233]],
+[[184.410,184.735],[184.735,185.368]],
+[[186.020,186.196],[186.196,186.424],[186.424,186.707],[186.707,186.776],[186.776,187.057]],
+[[187.940,187.995],[187.995,188.221],[188.221,188.468],[188.468,188.626],[188.626,188.784],[188.784,188.925],[188.925,189.030],[189.030,189.153]],
+[[189.880,189.949],[189.949,190.089],[190.089,190.265],[190.265,190.388],[190.388,190.598],[190.598,190.775],[190.775,190.862],[190.862,191.011]],
+[[192.176,192.764],[192.764,193.169]],
+[[193.680,193.752],[193.752,193.928],[193.928,194.259],[194.259,194.348],[194.348,194.894]],
+[[195.540,195.575],[195.575,195.663],[195.663,195.803],[195.803,195.927],[195.927,196.084],[196.084,196.260],[196.260,196.348],[196.348,196.524]],
+[[197.340,197.427],[197.427,197.656],[197.656,197.829],[197.829,197.917],[197.917,198.147],[198.147,198.427],[198.427,198.479]],
+[[198.990,199.007],[199.007,199.012],[199.012,199.024],[199.024,199.024],[199.024,199.130],[199.130,199.464]],
+[[199.464,199.780],[199.780,199.972],[199.972,200.079],[200.079,200.289],[200.289,200.464],[200.464,200.939],[200.939,201.290],[201.290,201.378],[201.378,201.792]],
+[[202.690,203.094],[203.094,203.235],[203.235,203.445],[203.445,203.498],[203.498,203.656],[203.656,204.120]],
+[[204.350,204.400],[204.400,204.453],[204.453,204.594],[204.594,204.857],[204.857,204.945],[204.945,205.173],[205.173,205.243],[205.243,205.384]],
+[[206.340,206.499],[206.499,206.622],[206.622,206.727],[206.727,206.973],[206.973,207.061],[207.061,207.201],[207.201,207.271],[207.271,207.380],[207.380,207.534]],
+[[208.210,208.261],[208.261,208.384],[208.384,208.436],[208.436,208.718],[208.718,208.999],[208.999,209.174],[209.174,209.227],[209.227,209.315],[209.315,209.422]],
+[[210.030,210.223],[210.223,210.330],[210.330,210.452],[210.452,210.680],[210.680,210.734],[210.734,210.910],[210.910,211.066],[211.066,211.207]],
+[[211.960,212.011],[212.011,212.117],[212.117,212.187],[212.187,212.275],[212.275,212.397],[212.397,212.521],[212.521,212.733],[212.733,212.854],[212.854,213.031]],
+[[213.750,213.767],[213.767,213.943],[213.943,214.137],[214.137,214.259],[214.259,214.435],[214.435,214.628],[214.628,215.067]],
+[[215.650,215.808],[215.808,215.931],[215.931,215.983],[215.983,216.230],[216.230,216.300],[216.300,216.387],[216.387,216.493],[216.493,216.757],[216.757,216.920]],
+[[217.700,217.771],[217.771,217.874],[217.874,217.964],[217.964,218.138],[218.138,218.296],[218.296,218.348],[218.348,218.559],[218.559,218.928],[218.928,218.966]],
+[[219.460,219.585],[219.585,219.672],[219.672,219.743],[219.743,219.971],[219.971,220.077],[220.077,220.252],[220.252,220.305],[220.305,220.446],[220.446,220.639],[220.639,220.710]],
+[[221.300,221.477],[221.477,221.583],[221.583,221.756],[221.756,221.897],[221.897,222.178],[222.178,222.301],[222.301,222.476],[222.476,222.529]],
+[[223.190,223.276],[223.276,223.382],[223.382,223.557],[223.557,223.734],[223.734,223.786],[223.786,223.944],[223.944,224.137],[224.137,224.278],[224.278,224.576]],
+[[225.060,225.130],[225.130,225.201],[225.201,225.500],[225.500,225.656],[225.656,226.029],[226.029,226.360]],
+[[226.980,226.996],[226.996,227.083],[227.083,227.207],[227.207,227.295],[227.295,227.399],[227.399,227.540],[227.540,227.733],[227.733,227.856],[227.856,227.961],[227.961,228.280],[228.280,228.366]],
+[[228.870,228.923],[228.923,229.017],[229.017,229.168],[229.168,229.222],[229.222,229.378],[229.378,229.468],[229.468,229.662],[229.662,229.805]]
+];
+var IMPACT_IDX = 28;              /* the Bill Gates / "where am I going" line */
+var MUT_IDX = 3;                  /* the paintings line */
+var IMPACT_END = 95.90;           /* card holds its line + the +3 law, then yields */
+var LORE = { 20: "“I'm scarred and I'm still here.”" };  /* Geoffrey's line at Unbreakable */
+
+/* Derived per-line data: sung end, BBC hold, hold end. */
+LINES.forEach(function(L, i){
+  var wEnd = (WORDS[i] && WORDS[i].length) ? WORDS[i][WORDS[i].length - 1][1] : 0;
+  var next = (i + 1 < LINES.length) ? LINES[i+1][0] : 232.5;
+  L.push(wEnd > L[0] ? wEnd : next);              /* L[3] = sweep end: last word's real end (LRCLIB) */
+  var bbc = Math.min(7, Math.max(2, L[2].length / 15));
+  L.push(L[3] + 3);                               /* L[4] = hold end: sweep end + 3s, always, never trimmed */
+  L.push(bbc);                                    /* L[5] = BBC floor seconds */
+});
+
+/* =====================================================================
+   STYLE ENGINE — fonts + preset shelf
+   ===================================================================== */
+var FONTS = [
+  {id:"playfair",   label:"Playfair Display Black", css:"'Playfair Display', Georgia, serif", weight:900},
+  {id:"cinzeldec",  label:"Cinzel Decorative Black", css:"'Cinzel Decorative', serif", weight:900},
+  {id:"cinzel",     label:"Cinzel", css:"'Cinzel', serif", weight:900},
+  {id:"fell",       label:"IM Fell English SC", css:"'IM Fell English SC', Georgia, serif", weight:400},
+  {id:"pirata",     label:"Pirata One", css:"'Pirata One', serif", weight:400},
+  {id:"unifraktur", label:"UnifrakturMaguntia", css:"'UnifrakturMaguntia', serif", weight:400},
+  {id:"rye",        label:"Rye", css:"'Rye', serif", weight:400},
+  {id:"ewert",      label:"Ewert", css:"'Ewert', serif", weight:400},
+  {id:"fredoka",    label:"Fredoka", css:"'Fredoka', sans-serif", weight:700},
+  {id:"baloo2",     label:"Baloo 2 — Kawaii Bold (Hime)", css:"'Baloo 2', 'Fredoka', sans-serif", weight:800},
+  {id:"bungee",     label:"Bungee", css:"'Bungee', sans-serif", weight:400},
+  {id:"alfa",       label:"Alfa Slab One", css:"'Alfa Slab One', serif", weight:400},
+  {id:"elite",      label:"Special Elite", css:"'Special Elite', monospace", weight:400},
+  {id:"grenze",     label:"Grenze Gotisch — Goth Blackletter", css:"'Grenze Gotisch', serif", weight:900},
+  {id:"unicook",    label:"UnifrakturCook — Blackletter", css:"'UnifrakturCook', serif", weight:700},
+  {id:"germania",   label:"Germania One — Gothic", css:"'Germania One', serif", weight:400},
+  {id:"nosifer",    label:"Nosifer — Horror Goth", css:"'Nosifer', serif", weight:400},
+  {id:"creepster",  label:"Creepster — Horror Goth", css:"'Creepster', serif", weight:400},
+  {id:"eater",      label:"Eater — Horror Goth", css:"'Eater', serif", weight:400},
+  {id:"blackops",   label:"Black Ops One — Dieselpunk", css:"'Black Ops One', sans-serif", weight:400},
+  {id:"saira",      label:"Saira Stencil One — Industrial Stencil", css:"'Saira Stencil One', sans-serif", weight:400},
+  {id:"limelight",  label:"Limelight — Deco Diesel", css:"'Limelight', serif", weight:400},
+  {id:"fascinate",  label:"Fascinate Inline — Deco Diesel", css:"'Fascinate Inline', serif", weight:400},
+  {id:"rubikspray", label:"Rubik Spray Paint — Graffiti", css:"'Rubik Spray Paint', sans-serif", weight:400},
+  {id:"marker",     label:"Permanent Marker — Hand Style", css:"'Permanent Marker', cursive", weight:400}
+];
+function fontById(id){ for(var i=0;i<FONTS.length;i++) if(FONTS[i].id===id) return FONTS[i]; return FONTS[0]; }
+
+/* Each preset = text-shadow / stroke / background-clip combo.
+   grad:true means the fill is a gradient clipped to the letters. */
+var PRESETS = [
+  {id:"sealed",    label:"Sealed Clean",        shadow:"0 4px 26px rgba(0,0,0,.85)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:""},
+  {id:"hard",      label:"Hard Offset Shadow",  shadow:"4px 4px 0 #000, 8px 8px 0 rgba(232,179,75,.75)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:""},
+  {id:"softlong",  label:"Soft Long Shadow",    shadow:"1px 1px 0 rgba(0,0,0,.55),2px 2px 0 rgba(0,0,0,.5),3px 3px 0 rgba(0,0,0,.45),4px 4px 0 rgba(0,0,0,.4),5px 5px 0 rgba(0,0,0,.35),6px 6px 0 rgba(0,0,0,.3),8px 8px 0 rgba(0,0,0,.24),10px 10px 0 rgba(0,0,0,.18),14px 16px 22px rgba(0,0,0,.5)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:""},
+  {id:"retro",     label:"Retro Stack",         shadow:"2px 2px 0 #3d7ea6, 4px 4px 0 #69b7d6, 6px 6px 0 #e8b34b, 8px 8px 0 #ff7a2f, 11px 11px 0 rgba(0,0,0,.55)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:""},
+  {id:"deepshade", label:"Deep Shade",          shadow:"0 8px 14px rgba(0,0,0,.9), 0 18px 38px rgba(0,0,0,.85), 0 30px 60px rgba(0,0,0,.6)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:""},
+  {id:"engraved",  label:"Engraved — Light Above", shadow:"0 -1px 0 rgba(255,255,255,.4), 0 2px 1px rgba(0,0,0,.95), 0 4px 8px rgba(0,0,0,.8)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:"#cfd6de"},
+  {id:"chisel",    label:"Chiselled",           shadow:"-1px -1px 0 rgba(255,255,255,.35), 1px 1px 0 rgba(0,0,0,.9), 3px 3px 0 rgba(0,0,0,.75), 5px 6px 12px rgba(0,0,0,.7)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:""},
+  {id:"pillow",    label:"Pillow Emboss",       shadow:"0 1px 0 rgba(255,255,255,.55), 0 -1px 2px rgba(0,0,0,.55), 0 6px 18px rgba(0,0,0,.5)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:""},
+  {id:"outthin",   label:"Outline — Thin",      shadow:"0 3px 12px rgba(0,0,0,.8)", sw:"1px", sc:"#060a10", bg:"none", clip:"border-box", color:""},
+  {id:"outheavy",  label:"Outline — Heavy",     shadow:"0 4px 14px rgba(0,0,0,.85)", sw:"2.5px", sc:"#04070c", bg:"none", clip:"border-box", color:""},
+  {id:"outdouble", label:"Outline — Double",    shadow:"2px 0 0 #060a10,-2px 0 0 #060a10,0 2px 0 #060a10,0 -2px 0 #060a10, 4px 0 0 rgba(232,179,75,.8),-4px 0 0 rgba(232,179,75,.8),0 4px 0 rgba(232,179,75,.8),0 -4px 0 rgba(232,179,75,.8), 0 8px 22px rgba(0,0,0,.8)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:""},
+  {id:"letterpress",label:"Letterpress",        shadow:"0 2px 0 rgba(255,255,255,.16), 0 -2px 3px rgba(0,0,0,.95), 0 6px 16px rgba(0,0,0,.6)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:"#b9c2cd"},
+  {id:"chrome",    label:"Chrome Metal", grad:true, shadow:"0 3px 0 rgba(0,0,0,.5), 0 10px 26px rgba(0,0,0,.75)", sw:"0px", sc:"transparent", bg:"linear-gradient(180deg,#ffffff 0%,#c7d2dd 36%,#5f7186 50%,#eef3f8 63%,#8fa3b8 100%)", clip:"text", color:"transparent"},
+  {id:"firegrad",  label:"Fire Gradient", grad:true, shadow:"0 0 22px rgba(255,122,47,.5), 0 4px 14px rgba(0,0,0,.85)", sw:"0px", sc:"transparent", bg:"linear-gradient(180deg,#ffe9a3 0%,#ffb347 35%,#ff7a2f 65%,#c81e1e 100%)", clip:"text", color:"transparent"},
+  {id:"bone",      label:"Bone Engraved", grad:true, shadow:"0 1px 0 rgba(255,255,255,.22), 0 3px 0 rgba(0,0,0,.6), 0 10px 26px rgba(0,0,0,.85)", sw:"0px", sc:"transparent", bg:"linear-gradient(180deg,#f7f1de 0%,#e8e2d2 55%,#a99e80 100%)", clip:"text", color:"transparent"},
+  {id:"glow",      label:"Soft Glow Halo",      shadow:"0 0 10px rgba(105,183,214,.95), 0 0 30px rgba(105,183,214,.6), 0 0 52px rgba(105,183,214,.35), 0 2px 8px rgba(0,0,0,.7)", sw:"0px", sc:"transparent", bg:"none", clip:"border-box", color:""},
+  {id:"kawaii",    label:"Kawaii Gloss — Hime Pink", grad:true, shadow:"0 3px 0 rgba(43,18,48,.9), 0 0 22px rgba(255,95,162,.55), 0 10px 26px rgba(0,0,0,.7)", sw:"0px", sc:"transparent", bg:"linear-gradient(180deg,#ffffff 0%,#ffd7e8 34%,#ff7ab8 62%,#c4a6ff 100%)", clip:"text", color:"transparent"}
+];
+/* LOGO — the identity channel's emblem treatment: silver-white engraved Roman caps,
+   wide letterspacing, red echo — matched to the GLORIA DEO / ST. MISTER BUTTONS lettering
+   on the crowned Mr. Buttons emblem, so logo and wordmark read as one brand.
+   Lives in the channel style lists; the 4x4 shelf above stays sixteen. */
+var LOGO_PRESET = {id:"logo", label:"LOGO — Emblem Engraved", grad:true, shadow:"0 1px 0 rgba(255,255,255,.35), 0 2px 0 rgba(0,0,0,.9), 2px 3px 0 rgba(198,32,38,.45), 0 10px 26px rgba(0,0,0,.85)", sw:"0px", sc:"transparent", bg:"linear-gradient(180deg,#ffffff 0%,#e6ebef 40%,#98a5b1 55%,#f7fafc 72%,#c3ccd4 100%)", clip:"text", color:"transparent", ls:".14em", upper:true};
+function presetById(id){ if(id === "logo") return LOGO_PRESET; for(var i=0;i<PRESETS.length;i++) if(PRESETS[i].id===id) return PRESETS[i]; return PRESETS[0]; }
+
+var SEALED_DEFAULTS = {
+  karaoke:  {font:"playfair",  preset:"sealed"},
+  impact:   {font:"grenze",    preset:"bone"},
+  identity: {font:"fell",      preset:"logo"}
+};
+var styleState = JSON.parse(JSON.stringify(SEALED_DEFAULTS));
+var moves = { jump:true, sway:true, gold:true, shake:true, slam:true, ring:true, fire:true, smoke:true };
+
+var mainLine = document.getElementById("mainLine");
+var heldLine = document.getElementById("heldLine");
+var nextLineEl = document.getElementById("nextLine");
+var impactText = document.getElementById("impactText");
+var identityCardText = document.getElementById("identityCardText");
+var idNames = document.querySelectorAll(".idName");
+
+function applyPreset(el, preset){
+  el.style.setProperty("--p-shadow", preset.shadow);
+  el.style.setProperty("--p-sw", preset.sw);
+  el.style.setProperty("--p-sc", preset.sc);
+  el.style.setProperty("--p-bg", preset.bg);
+  el.style.setProperty("--p-clip", preset.clip);
+  if(preset.color) el.style.setProperty("--p-color", preset.color); else el.style.removeProperty("--p-color");
+  el.classList.toggle("grad", !!preset.grad);
+  if(preset.ls) el.style.letterSpacing = preset.ls; else el.style.removeProperty("letter-spacing");
+  if(preset.upper) el.style.textTransform = "uppercase"; else el.style.removeProperty("text-transform");
+}
+function applyElementStyle(key){
+  var st = styleState[key], f = fontById(st.font), p = presetById(st.preset);
+  if(key === "karaoke"){
+    [mainLine, heldLine, nextLineEl].forEach(function(el){
+      el.style.fontFamily = f.css; el.style.fontWeight = f.weight;
+    });
+    applyPreset(mainLine, p);
+  } else if(key === "impact"){
+    impactText.style.fontFamily = f.css; impactText.style.fontWeight = f.weight;
+    applyPreset(impactText, p);
+  } else if(key === "identity"){
+    identityCardText.style.fontFamily = f.css; identityCardText.style.fontWeight = f.weight;
+    applyPreset(identityCardText, p);
+    var introT1 = document.getElementById("introText1");
+    if(introT1){ introT1.style.fontFamily = f.css; introT1.style.fontWeight = f.weight; applyPreset(introT1, p); }
+    idNames.forEach(function(el){
+      el.style.fontFamily = f.css; el.style.fontWeight = f.weight;
+      el.style.setProperty("--p-shadow", p.shadow);
+      el.style.setProperty("--p-sw", p.sw); el.style.setProperty("--p-sc", p.sc);
+      el.style.setProperty("--p-bg", p.bg); el.style.setProperty("--p-clip", p.clip);
+      if(p.color) el.style.setProperty("--p-color", p.color); else el.style.removeProperty("--p-color");
+      if(p.ls) el.style.letterSpacing = p.ls; else el.style.removeProperty("letter-spacing");
+      if(p.upper) el.style.textTransform = "uppercase"; else el.style.removeProperty("text-transform");
+    });
+  }
+  /* strip preview */
+  var prev = document.querySelector('.strip[data-key="' + key + '"] .stripPreview');
+  if(prev){
+    prev.style.fontFamily = f.css; prev.style.fontWeight = f.weight;
+    prev.style.setProperty("--p-shadow", p.shadow);
+    prev.style.setProperty("--p-sw", p.sw); prev.style.setProperty("--p-sc", p.sc);
+    prev.style.setProperty("--p-bg", p.bg); prev.style.setProperty("--p-clip", p.clip);
+    if(p.color) prev.style.setProperty("--p-color", p.color); else prev.style.removeProperty("--p-color");
+    prev.classList.toggle("grad", !!p.grad);
+    if(p.ls) prev.style.letterSpacing = p.ls; else prev.style.removeProperty("letter-spacing");
+    if(p.upper) prev.style.textTransform = "uppercase"; else prev.style.removeProperty("text-transform");
+  }
+  var fsel = document.getElementById("fontSel-" + key), psel = document.getElementById("presetSel-" + key);
+  if(fsel) fsel.value = st.font;
+  if(psel) psel.value = st.preset;
+  if(typeof refreshShelf === "function") refreshShelf();
+}
+function applyAllStyles(){ ["karaoke","impact","identity"].forEach(applyElementStyle); }
+
+/* build channel strips */
+(function buildStrips(){
+  var host = document.getElementById("strips");
+  var defs = [
+    {key:"karaoke",  name:"CH 1 · KARAOKE LINE", sample:"Ground just shook"},
+    {key:"impact",   name:"CH 2 · IMPACT CARD", sample:"WHERE AM I GOING"},
+    {key:"identity", name:"CH 3 · IDENTITY CARD", sample:"Big Daddy"}
+  ];
+  defs.forEach(function(d){
+    var strip = document.createElement("div"); strip.className = "strip"; strip.setAttribute("data-key", d.key);
+    var fontOpts = FONTS.map(function(f){ return '<option value="' + f.id + '">' + f.label + '</option>'; }).join("");
+    var presetOpts = PRESETS.concat([LOGO_PRESET]).map(function(p){ return '<option value="' + p.id + '">' + p.label + '</option>'; }).join("");
+    strip.innerHTML =
+      '<div class="stripName">' + d.name + '</div>' +
+      '<div class="stripPreview styledText">' + d.sample + '</div>' +
+      '<div class="stepLabel">FONT — STEPPER / PICKER</div>' +
+      '<div class="stepper"><button class="stepBtn" data-step="font" data-dir="-1" aria-label="Previous font">‹</button>' +
+      '<select id="fontSel-' + d.key + '" aria-label="Font for ' + d.name + '">' + fontOpts + '</select>' +
+      '<button class="stepBtn" data-step="font" data-dir="1" aria-label="Next font">›</button></div>' +
+      '<div class="stepLabel">STYLE PRESET — STEPPER / PICKER</div>' +
+      '<div class="stepper"><button class="stepBtn" data-step="preset" data-dir="-1" aria-label="Previous style preset">‹</button>' +
+      '<select id="presetSel-' + d.key + '" aria-label="Style preset for ' + d.name + '">' + presetOpts + '</select>' +
+      '<button class="stepBtn" data-step="preset" data-dir="1" aria-label="Next style preset">›</button></div>';
+    host.appendChild(strip);
+    strip.querySelector("#fontSel-" + d.key).addEventListener("change", function(){
+      styleState[d.key].font = this.value; applyElementStyle(d.key);
+    });
+    strip.querySelector("#presetSel-" + d.key).addEventListener("change", function(){
+      styleState[d.key].preset = this.value; applyElementStyle(d.key);
+    });
+    strip.querySelectorAll(".stepBtn").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var kind = btn.getAttribute("data-step"), dir = parseInt(btn.getAttribute("data-dir"), 10);
+        var list = kind === "font" ? FONTS : PRESETS;
+        var cur = kind === "font" ? styleState[d.key].font : styleState[d.key].preset;
+        var i = 0; list.forEach(function(x, j){ if(x.id === cur) i = j; });
+        var nxt = list[(i + dir + list.length) % list.length].id;
+        if(kind === "font") styleState[d.key].font = nxt; else styleState[d.key].preset = nxt;
+        applyElementStyle(d.key);
+      });
+    });
+  });
+})();
+
+document.getElementById("randomBtn").addEventListener("click", function(){
+  ["karaoke","impact","identity"].forEach(function(k){
+    styleState[k].font = FONTS[Math.floor(Math.random() * FONTS.length)].id;
+    styleState[k].preset = PRESETS[Math.floor(Math.random() * PRESETS.length)].id;
+    applyElementStyle(k);
+  });
+});
+document.getElementById("resetStyleBtn").addEventListener("click", function(){
+  styleState = JSON.parse(JSON.stringify(SEALED_DEFAULTS));
+  applyAllStyles();
+});
+/* GO GOTH — one tap: impact + identity to the goth pairing */
+document.getElementById("gothBtn").addEventListener("click", function(){
+  styleState.impact = {font:"grenze", preset:"firegrad"};
+  styleState.identity = {font:"pirata", preset:"logo"};
+  applyElementStyle("impact"); applyElementStyle("identity");
+});
+/* HIME MODE — one tap: the main stage's karaoke line goes cute.
+   Baloo 2 chunky kawaii bold + Kawaii Gloss on the lyric line,
+   Bungee poster punch on the impact card. CLOUDS timings never move. */
+document.getElementById("himeBtn").addEventListener("click", function(){
+  styleState.karaoke = {font:"baloo2", preset:"kawaii"};
+  styleState.impact = {font:"bungee", preset:"kawaii"};
+  applyElementStyle("karaoke"); applyElementStyle("impact");
+  var bs = document.getElementById("bossStage");
+  if(bs) bs.scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"start"});
+});
+
+/* ---------- the 4 x 4 shelf ---------- */
+var shelfTarget = "karaoke";
+var shelfGrid = document.getElementById("shelfGrid");
+PRESETS.forEach(function(p){
+  var b = document.createElement("button");
+  b.className = "shelfCell"; b.type = "button";
+  b.setAttribute("data-preset", p.id);
+  b.setAttribute("aria-pressed", "false");
+  b.textContent = p.label;
+  b.addEventListener("click", function(){
+    styleState[shelfTarget].preset = p.id;
+    applyElementStyle(shelfTarget);
+  });
+  shelfGrid.appendChild(b);
+});
+function refreshShelf(){
+  if(!shelfGrid) return;
+  shelfGrid.querySelectorAll(".shelfCell").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-preset") === styleState[shelfTarget].preset ? "true" : "false");
+  });
+}
+document.querySelectorAll(".shelfTarget").forEach(function(b){
+  b.addEventListener("click", function(){
+    shelfTarget = b.getAttribute("data-target");
+    document.querySelectorAll(".shelfTarget").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    refreshShelf();
+  });
+});
+refreshShelf();
+
+/* ---------- board skins: chrome only, engine untouched ---------- */
+document.querySelectorAll(".skinBtn").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.body.setAttribute("data-skin", b.getAttribute("data-skin"));
+    document.querySelectorAll(".skinBtn").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+  });
+});
+
+/* move toggles */
+document.querySelectorAll("#toggles .tgl").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var k = btn.getAttribute("data-tgl");
+    moves[k] = !moves[k];
+    btn.setAttribute("aria-pressed", moves[k] ? "true" : "false");
+    if(k === "sway") mainLine.classList.toggle("sway", moves.sway && !reduced);
+  });
+});
+
+/* =====================================================================
+   SPRITE WATERMARKS — the PDF girls. Two licence-clean packs:
+   NekoPix "Gothic Girl" (expression faces; commercial + editing OK,
+   no redistribution — embedding in this page is use) and PavelEKh
+   "Wind Fighter" (idle loop; licence clears commercial project use).
+   Watermarks: ~100px at the stage corners, clear of the lyric line and
+   the card centre, engraved PDF caption under each. They live inside
+   the stage, so they perform in Record Mode. Frame-flip runs on the
+   render loop's rAF clock — hidden tabs pause it automatically.
+   ===================================================================== */
+var spriteState = { on:true, density:"both" };
+var spriteLayer = document.getElementById("spriteLayer");
+var wfMark = document.getElementById("wfMark"), wfSprite = document.getElementById("wfSprite");
+var ggImg = document.getElementById("ggImg");
+var GG_FACES = ["assets/gothic-girl-smile.png", "assets/gothic-girl-cheeky.png", "assets/gothic-girl-blush.png"];
+GG_FACES.forEach(function(s){ var im = new Image(); im.src = s; });
+function applySprites(){
+  spriteLayer.classList.toggle("off", !spriteState.on);
+  wfMark.classList.toggle("hide", spriteState.density !== "both");
+}
+document.getElementById("spritesTgl").addEventListener("click", function(){
+  spriteState.on = !spriteState.on;
+  this.setAttribute("aria-pressed", spriteState.on ? "true" : "false");
+  applySprites();
+});
+document.querySelectorAll(".densityBtn").forEach(function(b){
+  b.addEventListener("click", function(){
+    spriteState.density = b.getAttribute("data-density");
+    document.querySelectorAll(".densityBtn").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+    applySprites();
+  });
+});
+applySprites();
+var lastWfFrame = -1, lastGgFace = 0, lastGgSwap = 0;
+function tickSprites(now){
+  if(!spriteState.on || document.hidden) return;
+  if(!reduced && spriteState.density === "both"){
+    var fr = Math.floor(now / 62.5) % 31;   /* Wind Fighter idle: 31 frames at the sheet's natural 16 fps */
+    if(fr !== lastWfFrame){ lastWfFrame = fr; wfSprite.style.backgroundPosition = (-fr * 56) + "px 0px"; }
+  }
+  if(now - lastGgSwap > 7000){
+    lastGgSwap = now;
+    lastGgFace = (lastGgFace + 1) % GG_FACES.length;
+    ggImg.src = GG_FACES[lastGgFace];
+  }
+}
+
+/* =====================================================================
+   VIEW MODES + SWIPE
+   ===================================================================== */
+var deck = document.getElementById("deck");
+var MODES = ["video","karaoke","layered"];
+var curMode = "karaoke";
+function setMode(m){
+  if(MODES.indexOf(m) < 0) return;
+  curMode = m;
+  deck.className = "deck mode-" + m;
+  document.querySelectorAll(".modtab").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-mode") === m ? "true" : "false"); });
+  document.querySelectorAll(".viewBtn").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-mode") === m ? "true" : "false"); });
+  document.querySelectorAll(".mdot").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-mode") === m); });
+  setTimeout(function(){ sizeCanvas(); if(typeof sizeFx === "function") sizeFx(); }, 60);
+}
+document.querySelectorAll("[data-mode]").forEach(function(b){
+  if(b.classList.contains("mdot") || b.classList.contains("modtab") || b.classList.contains("viewBtn")){
+    b.addEventListener("click", function(){ setMode(b.getAttribute("data-mode")); });
+  }
+});
+/* swipe on the deck frame only; horizontal-dominant swipes change beds,
+   vertical gestures still scroll the page, taps still hit the player. */
+(function(){
+  var frame = document.getElementById("deckFrame"), sx = 0, sy = 0, tracking = false;
+  frame.addEventListener("touchstart", function(e){
+    if(e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; tracking = true;
+  }, {passive:true});
+  frame.addEventListener("touchend", function(e){
+    if(!tracking) return; tracking = false;
+    var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+    if(dx < 0) setMode("video");       /* swipe left  -> video bed B1 */
+    else setMode("karaoke");           /* swipe right -> karaoke bed  */
+  }, {passive:true});
+  var mx = 0, my = 0, mdown = false;
+  frame.addEventListener("pointerdown", function(e){ if(e.pointerType === "touch") return; mx = e.clientX; my = e.clientY; mdown = true; });
+  frame.addEventListener("pointerup", function(e){
+    if(!mdown || e.pointerType === "touch") return; mdown = false;
+    var dx = e.clientX - mx, dy = e.clientY - my;
+    if(Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+    /* mouse drags on the video itself are the player's business */
+    if(e.target && e.target.tagName === "IFRAME") return;
+    if(dx < 0) setMode("video"); else setMode("karaoke");
+  });
+})();
+
+/* ---------- consonant-splitter: vowels anchor, consonants strike ---------- */
+function splitWord(word){
+  var m = word.match(/[A-Za-z'’]+/) ;
+  if(!m) return [word];
+  var core = m[0], pre = word.slice(0, m.index), post = word.slice(m.index + core.length);
+  var parts = [], cur = "", i, ch, isV;
+  var vowels = "aeiouyAEIOUY";
+  for(i = 0; i < core.length; i++){
+    ch = core[i]; isV = vowels.indexOf(ch) >= 0;
+    cur += ch;
+    var nxt = core[i+1], nxt2 = core[i+2];
+    if(nxt === undefined) break;
+    var nxtV = vowels.indexOf(nxt) >= 0, nxt2V = nxt2 !== undefined && vowels.indexOf(nxt2) >= 0;
+    /* strike after a consonant that follows a vowel and precedes more word */
+    if(!isV && i > 0 && vowels.indexOf(core[i-1]) >= 0 && cur.length >= 2){ parts.push(cur); cur = ""; }
+    else if(isV && !nxtV && nxt2V && cur.length >= 2){ /* keep one consonant with the vowel */ }
+  }
+  if(cur) parts.push(cur);
+  if(parts.length === 0) parts = [core];
+  parts[0] = pre + parts[0];
+  parts[parts.length-1] = parts[parts.length-1] + post;
+  return parts;
+}
+
+/* ---------- build the main line DOM for a lyric line ---------- */
+var sectionTag = document.getElementById("sectionTag");
+var loreTag = document.getElementById("loreTag");
+var mutNote = document.getElementById("mutNote");
+var builtIdx = -999, segEls = [], segTimes = []; /* per-segment [start,end] */
+var wordEls = []; /* {el, start, emph, fired} */
+
+/* words that always hit harder, wherever they land */
+var EMPH_WORDS = {"shook":1,"unbreakable":1,"meteor":1,"shock":1,"advance":1,"relentless":1,"inconceivable":1,"unbelievable":1,"hollywood":1,"clouds":1};
+
+function buildLine(idx){
+  builtIdx = idx;
+  mainLine.innerHTML = ""; segEls = []; segTimes = []; wordEls = [];
+  if(idx < 0){ mainLine.textContent = "Press play — the words ride the music."; return; }
+  var L = LINES[idx], text = L[2];
+  var words = text.split(/(\s+)/);
+  var totalChars = text.replace(/\s/g,"").length || 1;
+  var dur = Math.max(0.7, L[3] - L[0]);
+  var t = L[0];
+  var wt = WORDS[idx] || null, wIdx = 0;   /* LRCLIB word hits for this line, when present */
+  /* real words only, for last-word detection */
+  var realWords = words.filter(function(w){ return !/^\s+$/.test(w) && w !== ""; });
+  words.forEach(function(w){
+    if(/^\s+$/.test(w) || w === ""){ mainLine.appendChild(document.createTextNode(" ")); return; }
+    var clean = w.toLowerCase().replace(/[^a-z]/g,"");
+    var isLast = (w === realWords[realWords.length - 1]);
+    var emph = !!(EMPH_WORDS[clean] || idx === IMPACT_IDX || /^[A-Z]{3,}[,.'’]?$/.test(w) || isLast);
+    var wspan = document.createElement("span"); wspan.className = "w" + (emph ? " isEmph" : "");
+    var wStart = t, wDur = dur * (w.replace(/\s/g,"").length / totalChars);
+    if(wt && wt[wIdx]){ wStart = wt[wIdx][0]; wDur = Math.max(0.05, wt[wIdx][1] - wt[wIdx][0]); }
+    var segs = splitWord(w);
+    var sTotal = segs.join("").length || 1;
+    var st = wStart;
+    var isPaint = (idx === MUT_IDX && /^paint/i.test(w));
+    segs.forEach(function(sg){
+      var sDur = wDur * (sg.length / sTotal);
+      var s = document.createElement("span"); s.className = "seg";
+      s.appendChild(document.createTextNode(sg));
+      var f = document.createElement("span"); f.className = "fill" + (isPaint ? " gold" : "");
+      f.textContent = sg; s.appendChild(f);
+      wspan.appendChild(s);
+      segEls.push({seg:s, fill:f}); segTimes.push([st, st + sDur]);
+      st += sDur;
+    });
+    mainLine.appendChild(wspan);
+    wordEls.push({el:wspan, start:wStart, emph:emph, fired:false, tier:((idx === IMPACT_IDX || EMPH_WORDS[clean]) ? 2 : 1)});
+    t = wStart + wDur; wIdx++;
+  });
+}
+
+/* fire a word's choreography */
+function fireWord(wd){
+  var el = wd.el;
+  el.classList.remove("pop","emph","shake","slam","goldflash");
+  var ring = el.querySelector(".ring"); if(ring) ring.remove();
+  void el.offsetWidth; /* restart animations */
+  if(reduced) { if(moves.gold && wd.emph) el.classList.add("goldflash"); return; }
+  if(wd.emph){
+    if(moves.jump) el.classList.add(Math.random() < 0.5 && moves.slam ? "slam" : "emph");
+    if(moves.shake && !moves.slam) el.classList.add("shake");
+    else if(moves.shake && moves.slam && Math.random() < 0.4) el.classList.add("shake");
+    if(moves.gold) el.classList.add("goldflash");
+    if(moves.ring){
+      var r = document.createElement("span"); r.className = "ring"; el.appendChild(r);
+      setTimeout(function(){ if(r.parentNode) r.remove(); }, 700);
+    }
+  } else if(moves.jump){
+    el.classList.add("pop");
+  }
+  if(wd.emph && typeof spawnFx === "function") spawnFx(wd);
+}
+
+/* ---------- lyric sheet ---------- */
+var sheetBody = document.getElementById("sheetBody");
+var rowEls = [];
+(function buildSheet(){
+  var lastSection = "";
+  LINES.forEach(function(L, i){
+    if(L[1] !== lastSection){
+      lastSection = L[1];
+      var h = document.createElement("div"); h.className = "verseName"; h.textContent = lastSection;
+      sheetBody.appendChild(h);
+    }
+    var b = document.createElement("button"); b.className = "lrow"; b.type = "button";
+    var txt = L[2];
+    if(i === MUT_IDX) txt = txt.replace("Paintings", "⟦Paintings⟧");
+    var html = '<span class="lt">' + fmt(L[0]) + '</span><span>' +
+      escapeHtml(txt).replace("⟦Paintings⟧", '<span class="paint">Paintings</span>') +
+      (i === IMPACT_IDX ? '<span class="star">★ IMPACT CARD</span>' : '') + '</span>';
+    b.innerHTML = html;
+    b.addEventListener("click", function(){ seekTo(L[0] + 0.05); playVideo(); });
+    sheetBody.appendChild(b); rowEls.push(b);
+  });
+})();
+function escapeHtml(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function fmt(s){ var m = Math.floor(s/60), r = Math.floor(s%60); return m + ":" + (r<10?"0":"") + r; }
+
+/* ---------- YouTube player + the one clock ---------- */
+var player = null, ytReady = false, isPlaying = false;
+var pollValue = 0, pollStamp = 0;
+var offsetMs = 0;
+/* LOCAL SOURCE — a file from this device can drive the same one clock.
+   localMode swaps every transport call from the YouTube player to the
+   <video> element; the karaoke engine never knows the difference. */
+var localMode = false, localName = "";
+var localPlayer = document.getElementById("localPlayer");
+function clockReady(){ return ytReady || localMode; }
+function clockDur(){
+  if(localMode && localPlayer && isFinite(localPlayer.duration) && localPlayer.duration > 0) return localPlayer.duration;
+  return (ytReady && player && player.getDuration) ? (player.getDuration() || VIDEO_LEN) : VIDEO_LEN;
+}
+localPlayer.addEventListener("play", function(){ isPlaying = true; syncPlayBtn(); });
+localPlayer.addEventListener("pause", function(){ isPlaying = false; syncPlayBtn(); });
+localPlayer.addEventListener("ended", function(){ isPlaying = false; syncPlayBtn(); });
+localPlayer.addEventListener("loadedmetadata", function(){
+  var fs = document.getElementById("fileStatus");
+  if(fs && localMode) fs.innerHTML = "Riding your file: <b>" + escapeHtml(localName) + "</b> · " + fmt(localPlayer.duration || 0) + " on the one clock. If the words sit off the vocal, ride the sync fader — then EXPORT the sheet at the bottom of the board.";
+});
+function showFallback(){
+  if(localMode) return;
+  document.getElementById("ytFallback").classList.add("show");
+  document.getElementById("stageFallback").classList.add("show");
+}
+function hideFallback(){
+  document.getElementById("ytFallback").classList.remove("show");
+  document.getElementById("stageFallback").classList.remove("show");
+}
+var apiTimer = setTimeout(function(){ if(!ytReady) showFallback(); }, 9000);
+
+var tag = document.createElement("script");
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady = function(){
+  player = new YT.Player("ytPlayer", {
+    videoId: VIDEO_ID,
+    host: "https://www.youtube-nocookie.com",
+    playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
+    events: {
+      onReady: function(){ ytReady = true; hideFallback(); },
+      onStateChange: function(e){
+        isPlaying = (e.data === YT.PlayerState.PLAYING);
+        if(e.data === YT.PlayerState.ENDED){ isPlaying = false; }
+        syncPlayBtn();
+      },
+      onError: function(){ showFallback(); }
+    }
+  });
+};
+setInterval(function(){
+  if(ytReady && player && player.getCurrentTime){
+    pollValue = player.getCurrentTime();
+    pollStamp = performance.now();
+  }
+}, 100);
+function rawTime(){
+  if(localMode) return localPlayer.currentTime || 0;
+  if(!ytReady) return 0;
+  var el = isPlaying ? (performance.now() - pollStamp) / 1000 : 0;
+  return pollValue + el;
+}
+function songTime(){ return rawTime() + offsetMs / 1000; }
+
+function playVideo(){
+  if(localMode){ var pr = localPlayer.play(); if(pr && pr.catch) pr.catch(function(){}); }
+  else if(ytReady) player.playVideo();
+}
+function pauseVideo(){ if(localMode) localPlayer.pause(); else if(ytReady) player.pauseVideo(); }
+function seekTo(s){
+  s = Math.max(0, Math.min(clockDur(), s));
+  if(localMode){ localPlayer.currentTime = s; return; }
+  if(ytReady){ player.seekTo(s, true); pollValue = s; pollStamp = performance.now(); }
+}
+
+/* ---------- transport controls ---------- */
+var playBtn = document.getElementById("playBtn");
+function syncPlayBtn(){ playBtn.innerHTML = isPlaying ? "❚❚&ensp;Pause" : "▶&ensp;Play"; }
+playBtn.addEventListener("click", function(){ if(!clockReady()) return; if(isPlaying){ pauseVideo(); return; } if(rawTime() < 1 && !introPlayed && !introActive){ startIntro(); return; } playVideo(); });
+document.getElementById("restartBtn").addEventListener("click", function(){ seekTo(0); playVideo(); });
+document.getElementById("backBtn").addEventListener("click", function(){ seekTo(rawTime() - 10); });
+document.getElementById("fwdBtn").addEventListener("click", function(){ seekTo(rawTime() + 10); });
+
+var seek = document.getElementById("seek"), seekLabel = document.getElementById("seekLabel"), seeking = false;
+seek.addEventListener("input", function(){ seeking = true; seekLabel.textContent = fmt(parseFloat(seek.value)) + " / 4:14"; });
+seek.addEventListener("change", function(){ seekTo(parseFloat(seek.value)); seeking = false; });
+
+var offsetRange = document.getElementById("offsetRange"), offsetNum = document.getElementById("offsetNum"),
+    offsetVal = document.getElementById("offsetVal"), readbackVal = document.getElementById("readbackVal");
+function setOffset(ms){
+  offsetMs = Math.max(-2000, Math.min(2000, Math.round(ms)));
+  offsetRange.value = offsetMs; offsetNum.value = offsetMs;
+  var label = (offsetMs >= 0 ? "+" : "−") + Math.abs(offsetMs) + " ms";
+  offsetVal.textContent = label; readbackVal.textContent = label;
+}
+offsetRange.addEventListener("input", function(){ setOffset(parseFloat(offsetRange.value)); });
+offsetNum.addEventListener("change", function(){ setOffset(parseFloat(offsetNum.value) || 0); });
+document.querySelectorAll("[data-nudge]").forEach(function(b){
+  b.addEventListener("click", function(){ setOffset(offsetMs + parseFloat(b.getAttribute("data-nudge"))); });
+});
+document.getElementById("offsetReset").addEventListener("click", function(){ setOffset(0); });
+setOffset(0);
+
+/* ---------- stage canvas: water / fog / smoke / fire ---------- */
+var canvas = document.getElementById("sky"), ctx = canvas.getContext("2d");
+var W = 0, H = 0, DPR = Math.min(2, window.devicePixelRatio || 1);
+var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(reduced){ moves.jump = false; moves.sway = false; moves.fire = false; moves.smoke = false; mainLine.classList.remove("sway");
+  document.querySelectorAll("#toggles .tgl").forEach(function(b){
+    var k = b.getAttribute("data-tgl"); b.setAttribute("aria-pressed", moves[k] ? "true" : "false");
+  });
+}
+var fireLevel = 0, fireTarget = 0;
+var smokes = [], embers = [], fogs = [];
+function sizeCanvas(){
+  var r = canvas.parentElement.getBoundingClientRect();
+  W = Math.max(300, r.width); H = Math.max(300, r.height);
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function seedParticles(){
+  smokes = []; embers = []; fogs = [];
+  var i;
+  for(i = 0; i < 16; i++) smokes.push({x: Math.random(), y: 0.35 + Math.random()*0.65, r: 40 + Math.random()*90, s: 0.008 + Math.random()*0.02, o: 0.05 + Math.random()*0.08});
+  for(i = 0; i < 26; i++) embers.push({x: Math.random(), y: Math.random(), s: 0.05 + Math.random()*0.16, r: 0.8 + Math.random()*1.9, tw: Math.random()*6.28});
+  for(i = 0; i < 5; i++) fogs.push({x: Math.random(), y: 0.12 + Math.random()*0.3, r: 120 + Math.random()*160, s: 0.004 + Math.random()*0.008, o: 0.05 + Math.random()*0.05});
+}
+window.addEventListener("resize", function(){ sizeCanvas(); if(typeof sizeFx === "function") sizeFx(); });
+sizeCanvas(); seedParticles();
+
+function drawSky(now){
+  var t = reduced ? 4.2 : now / 1000;
+  var g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#04070d"); g.addColorStop(0.55, "#071120"); g.addColorStop(1, "#0a1626");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  /* moon-glow */
+  var mg = ctx.createRadialGradient(W*0.78, H*0.16, 4, W*0.78, H*0.16, 130);
+  mg.addColorStop(0, "rgba(216,230,237,.20)"); mg.addColorStop(1, "rgba(216,230,237,0)");
+  ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H);
+  /* fog bands */
+  fogs.forEach(function(f){
+    var x = ((f.x + t * f.s) % 1.3 - 0.15) * W;
+    var fg = ctx.createRadialGradient(x, f.y * H, 4, x, f.y * H, f.r);
+    fg.addColorStop(0, "rgba(170,195,215," + f.o + ")"); fg.addColorStop(1, "rgba(170,195,215,0)");
+    ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+  });
+  /* smoke */
+  smokes.forEach(function(s){
+    var x = ((s.x + t * s.s) % 1.25 - 0.12) * W, y = s.y * H + Math.sin(t * 0.4 + s.r) * 8;
+    var sg = ctx.createRadialGradient(x, y, 4, x, y, s.r);
+    sg.addColorStop(0, "rgba(150,170,195," + s.o + ")"); sg.addColorStop(1, "rgba(150,170,195,0)");
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.29); ctx.fill();
+  });
+  /* water — two parallax wave layers */
+  function wave(baseY, amp, len, speed, color){
+    ctx.beginPath(); ctx.moveTo(0, H);
+    for(var x = 0; x <= W; x += 8){
+      var y = baseY + Math.sin(x / len + t * speed) * amp + Math.sin(x / (len*0.43) - t * speed * 1.4) * amp * 0.45;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+  }
+  wave(H * 0.86, 7, 150, 0.7, "rgba(38,84,112,.5)");
+  wave(H * 0.905, 9, 105, 1.05, "rgba(22,54,78,.78)");
+  /* water glints */
+  ctx.fillStyle = "rgba(140,200,230,.20)";
+  for(var gx = 0; gx < 7; gx++){
+    var gxx = ((gx * 0.17 + 0.06 + Math.sin(t * 0.5 + gx) * 0.008) % 1) * W;
+    ctx.fillRect(gxx, H * (0.885 + (gx % 3) * 0.028), 22 + (gx % 4) * 9, 1.4);
+  }
+  /* fire glow at the base — rises for cards */
+  fireLevel += (fireTarget - fireLevel) * 0.04;
+  if(fireLevel > 0.01){
+    var fg2 = ctx.createRadialGradient(W/2, H * 1.08, 10, W/2, H * 1.08, H * 0.62);
+    fg2.addColorStop(0, "rgba(255,110,30," + (0.5 * fireLevel) + ")");
+    fg2.addColorStop(0.5, "rgba(255,60,0," + (0.20 * fireLevel) + ")");
+    fg2.addColorStop(1, "rgba(255,60,0,0)");
+    ctx.fillStyle = fg2; ctx.fillRect(0, 0, W, H);
+  }
+  /* embers */
+  embers.forEach(function(e){
+    if(!reduced){ e.y -= e.s / H * 8; if(e.y < 0.55){ e.y = 1.02; e.x = Math.random(); } }
+    var a = (0.25 + fireLevel * 0.65) * (0.6 + 0.4 * Math.sin(t * 3 + e.tw));
+    ctx.fillStyle = "rgba(255," + (140 + Math.floor(60 * Math.sin(e.tw))) + ",60," + Math.max(0, a) + ")";
+    ctx.beginPath(); ctx.arc(e.x * W + Math.sin(t + e.tw) * 6, e.y * H, e.r, 0, 6.29); ctx.fill();
+  });
+}
+
+
+/* =====================================================================
+   ELEMENTAL FX — real fire + smoke on emphasis words.
+   One dedicated canvas over the stage; bursts are anchored to the word's
+   own box at the moment it fires. Flames lick up from the baseline
+   (behind/above the glyphs, additive, never a white-out), embers rise
+   and fade, smoke puffs drift up after the flame dies. Tier 1 = line-final
+   stress (small lick), tier 2 = crescendo / impact words (full burn).
+   Phone-safe caps; paused when the tab is hidden or reduced-motion is on.
+   ===================================================================== */
+var stageEl = document.getElementById("stage");
+var fxCanvas = document.getElementById("fxCanvas"), fctx = fxCanvas.getContext("2d");
+var fxParts = [];
+var FX_CAP = 240;
+function sizeFx(){
+  var r = stageEl.getBoundingClientRect();
+  fxCanvas.width = Math.max(300, r.width) * DPR; fxCanvas.height = Math.max(300, r.height) * DPR;
+  fctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+function spawnFx(wd){
+  if(reduced || document.hidden) return;
+  if(!moves.fire && !moves.smoke) return;
+  var sr = stageEl.getBoundingClientRect(), wr = wd.el.getBoundingClientRect();
+  if(wr.width < 2) return;
+  var cx = wr.left - sr.left + wr.width / 2, base = wr.bottom - sr.top - 3, wdt = wr.width;
+  var tier = wd.tier || 1, i;
+  if(moves.fire){
+    var nf = tier === 2 ? 12 : 6;
+    for(i = 0; i < nf && fxParts.length < FX_CAP; i++){
+      fxParts.push({type:"flame", x:cx + (Math.random() - .5) * wdt * .92, base:base,
+        w:6 + Math.random() * (tier === 2 ? 17 : 10), h:(tier === 2 ? 48 : 26) + Math.random() * 22,
+        life:-Math.random() * .08, ttl:.5 + Math.random() * .3, ph:Math.random() * 6.28});
+    }
+    var ne = tier === 2 ? 13 : 5;
+    for(i = 0; i < ne && fxParts.length < FX_CAP; i++){
+      fxParts.push({type:"ember", x:cx + (Math.random() - .5) * wdt, y:base - Math.random() * 8,
+        vx:(Math.random() - .5) * 14, vy:-(26 + Math.random() * 46), r:.8 + Math.random() * 1.8,
+        life:0, ttl:.7 + Math.random() * .8, ph:Math.random() * 6.28});
+    }
+  }
+  if(moves.smoke){
+    var ns = tier === 2 ? 6 : 3;
+    for(i = 0; i < ns && fxParts.length < FX_CAP; i++){
+      fxParts.push({type:"smoke", x:cx + (Math.random() - .5) * wdt * .8, y:base - (tier === 2 ? 34 : 18),
+        vx:6 + Math.random() * 12, vy:-(14 + Math.random() * 16), r:9 + Math.random() * (tier === 2 ? 20 : 12),
+        life:-.22 - Math.random() * .25, ttl:1.5 + Math.random() * .7});
+    }
+  }
+}
+var fxLast = 0;
+function drawFx(now){
+  var W2 = fxCanvas.width / DPR, H2 = fxCanvas.height / DPR;
+  fctx.clearRect(0, 0, W2, H2);
+  if(document.hidden || !fxParts.length){ fxLast = now; return; }
+  var dt = Math.min(.05, (now - fxLast) / 1000 || .016); fxLast = now;
+  var t = now / 1000, keep = [];
+  for(var i = 0; i < fxParts.length; i++){
+    var p = fxParts[i]; p.life += dt;
+    if(p.life < 0){ keep.push(p); continue; }
+    var pr = p.life / p.ttl;
+    if(pr >= 1) continue;
+    keep.push(p);
+    if(p.type === "flame"){
+      var flick = .82 + .28 * Math.sin(t * 34 + p.ph) * Math.sin(t * 23 + p.ph * 2);
+      var hh = p.h * (1 - pr * .55) * flick, ww = p.w * (1 - pr * .4);
+      var topY = p.base - hh;
+      var gr = fctx.createLinearGradient(0, p.base, 0, topY);
+      gr.addColorStop(0, "rgba(255,214,90," + (.85 * (1 - pr)) + ")");
+      gr.addColorStop(.38, "rgba(255,122,47," + (.8 * (1 - pr)) + ")");
+      gr.addColorStop(.75, "rgba(200,30,20," + (.5 * (1 - pr)) + ")");
+      gr.addColorStop(1, "rgba(160,10,10,0)");
+      fctx.globalCompositeOperation = "lighter";
+      fctx.fillStyle = gr;
+      fctx.beginPath();
+      fctx.moveTo(p.x - ww, p.base);
+      fctx.quadraticCurveTo(p.x - ww * .4, p.base - hh * .55, p.x + Math.sin(t * 19 + p.ph) * 3, topY);
+      fctx.quadraticCurveTo(p.x + ww * .4, p.base - hh * .55, p.x + ww, p.base);
+      fctx.closePath(); fctx.fill();
+      fctx.globalCompositeOperation = "source-over";
+    } else if(p.type === "ember"){
+      p.x += p.vx * dt + Math.sin(t * 5 + p.ph) * .3; p.y += p.vy * dt; p.vy -= 6 * dt;
+      var a = (1 - pr) * (.55 + .45 * Math.sin(t * 9 + p.ph));
+      fctx.globalCompositeOperation = "lighter";
+      fctx.fillStyle = "rgba(255," + (150 + Math.floor(70 * Math.sin(p.ph))) + ",60," + Math.max(0, a) + ")";
+      fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, 6.29); fctx.fill();
+      fctx.globalCompositeOperation = "source-over";
+    } else { /* smoke */
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      var rr = p.r * (0.6 + pr * 1.5);
+      var sg = fctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, rr);
+      sg.addColorStop(0, "rgba(168,178,190," + (.34 * Math.sin(Math.PI * Math.min(1, pr))) + ")");
+      sg.addColorStop(1, "rgba(168,178,190,0)");
+      fctx.fillStyle = sg;
+      fctx.beginPath(); fctx.arc(p.x, p.y, rr, 0, 6.29); fctx.fill();
+    }
+  }
+  fxParts = keep;
+}
+
+/* =====================================================================
+   INTRO SEQUENCE — Uncle Eggie's Story Hour frame, before the song.
+   Geoffrey's words verbatim. The kids' "yay" beats are labelled audio
+   CUE SLOTS (no clip embedded — the slot is marked, never faked).
+   Runs on its own intro clock, then hands over to the one song clock.
+   Lives inside the stage, so it performs in Record Mode too.
+   ===================================================================== */
+var SPOKEN_LINE = "Your Uncle Eggie gets asked all the time just exactly what he's doing. Well, hang tight loves, I'm about to explain. Savvy?";
+var introOverlay = document.getElementById("introOverlay"), cueChip = document.getElementById("cueChip"),
+    introText1 = document.getElementById("introText1"), dialogueBox = document.getElementById("dialogueBox"),
+    dialogueText = document.getElementById("dialogueText");
+var introActive = false, introPlayed = false, introStart = 0;
+function startIntro(){
+  introActive = true; introStart = performance.now();
+  introOverlay.classList.add("show");
+  cueChip.classList.remove("show"); introText1.classList.remove("show");
+  dialogueBox.classList.remove("show"); dialogueText.textContent = "";
+}
+function endIntro(){
+  if(!introActive) return;
+  introActive = false; introPlayed = true;
+  introOverlay.classList.remove("show");
+  playVideo();
+}
+document.getElementById("introSkip").addEventListener("click", function(){ endIntro(); });
+document.getElementById("introBtn").addEventListener("click", function(){
+  pauseVideo(); seekTo(0); introPlayed = false; startIntro();
+});
+function tickIntro(now){
+  if(!introActive) return;
+  var e = (now - introStart) / 1000;
+  cueChip.classList.toggle("show", e < 1.8 || (e >= 6.8 && e < 8.4));
+  introText1.classList.toggle("show", e >= 1.8 && e < 6.8);
+  var dlg = e >= 8.4;
+  dialogueBox.classList.toggle("show", dlg);
+  if(dlg){
+    var n = Math.floor((e - 8.4) / .045);
+    dialogueText.textContent = SPOKEN_LINE.slice(0, Math.max(0, Math.min(SPOKEN_LINE.length, n)));
+  }
+  if(e >= 16.6) endIntro();
+}
+
+/* =====================================================================
+   RECORD MODE — hide all chrome, stage full-bleed; the song/clock
+   never stops. A tiny exit dot fades in on movement, out when idle.
+   ===================================================================== */
+var recExit = document.getElementById("recExit"), recFadeTimer = 0;
+function recLit(){
+  recExit.classList.add("lit");
+  clearTimeout(recFadeTimer);
+  recFadeTimer = setTimeout(function(){ recExit.classList.remove("lit"); }, 2400);
+}
+document.getElementById("recordBtn").addEventListener("click", function(){
+  document.body.classList.add("record");
+  recLit();
+  setTimeout(function(){ sizeCanvas(); sizeFx(); }, 80);
+  window.scrollTo(0, 0);
+});
+recExit.addEventListener("click", function(){
+  document.body.classList.remove("record");
+  setTimeout(function(){ sizeCanvas(); sizeFx(); }, 80);
+});
+document.addEventListener("pointermove", function(){ if(document.body.classList.contains("record")) recLit(); }, {passive:true});
+document.addEventListener("touchstart", function(){ if(document.body.classList.contains("record")) recLit(); }, {passive:true});
+
+/* ---------- render loop ---------- */
+var impactCard = document.getElementById("impactCard"), identityCard = document.getElementById("identityCard"),
+    progFill = document.getElementById("progFill"), tCur = document.getElementById("tCur"),
+    tState = document.getElementById("tState"), beatDot = document.getElementById("beatDot");
+var lastIdx = -999, lastHeld = -999, lastActiveRow = -999, lastBeat = -1, cardMode = "", lastT = 0;
+
+function identityStage(t){
+  if(t < 49.23) return "gw";
+  if(t < 139.24) return "eggie";
+  return "bigdaddy";
+}
+function identityCardAt(t){
+  if(t >= 1.0 && t < 7.0) return "GEOFFREY WARD<small>GW — INITIALS, LIKE NF</small>";
+  if(t >= 7.0 && t < 13.5) return "EGGIE BAGELFACE<small>I'M NOT AI, I JUST TALK WEIRD</small>";
+  if(t >= 13.5 && t < 20.0) return "UNCLE EGGIE'S STORY HOUR<small>THE TELLING BEGINS</small>";
+  return "";
+}
+
+function render(){
+  var raw = rawTime();
+  var t = songTime();
+  var dur = clockDur();
+
+  /* a seek (or big offset jump) re-arms the word choreography */
+  if(Math.abs(t - lastT) > 1.5 && builtIdx >= 0){
+    wordEls.forEach(function(wd){
+      wd.fired = false;
+      wd.el.classList.remove("pop","emph","shake","slam","goldflash");
+    });
+  }
+  lastT = t;
+
+  /* progress */
+  progFill.style.width = Math.max(0, Math.min(100, raw / dur * 100)) + "%";
+  tCur.textContent = fmt(raw);
+  tState.textContent = localMode
+    ? (isPlaying ? "playing · your file · words offset " + (offsetMs>=0?"+":"−") + Math.abs(offsetMs) + " ms" : "paused · your file")
+    : (!ytReady ? "loading player…" : (isPlaying ? "playing · words offset " + (offsetMs>=0?"+":"−") + Math.abs(offsetMs) + " ms" : "paused"));
+  if(!seeking){ seek.max = dur; seek.value = raw; seekLabel.textContent = fmt(raw) + " / " + fmt(dur); }
+
+  /* beat dot on the 128 grid */
+  var beat = Math.floor(t / BEAT);
+  if(beat !== lastBeat){
+    lastBeat = beat;
+    beatDot.className = "beatDot on" + (beat % 4 === 0 ? " bar" : "");
+    setTimeout(function(){ beatDot.classList.remove("on"); }, 110);
+  }
+
+  /* identity strip */
+  var stageId = identityStage(t);
+  document.querySelectorAll(".idName").forEach(function(el){
+    el.classList.toggle("on", el.getAttribute("data-id") === stageId);
+  });
+
+  /* cards */
+  var idCard = identityCardAt(t);
+  var impactOn = (t >= LINES[IMPACT_IDX][0] && t < IMPACT_END);
+  var mode = impactOn ? "impact" : (idCard ? "identity" : "");
+  if(mode !== cardMode){
+    cardMode = mode;
+    impactCard.classList.toggle("show", mode === "impact");
+    identityCard.classList.toggle("show", mode === "identity");
+    if(mode === "identity") identityCardText.innerHTML = idCard;
+  } else if(mode === "identity" && identityCardText.innerHTML !== idCard){
+    identityCardText.innerHTML = idCard;
+  }
+  fireTarget = impactOn ? 1 : (mode === "identity" ? 0.45 : 0.16);
+
+  /* current line */
+  var idx = -1;
+  for(var i = 0; i < LINES.length; i++){ if(t >= LINES[i][0]) idx = i; else break; }
+  if(idx !== lastIdx){
+    lastIdx = idx;
+    if(idx >= 0){
+      buildLine(idx);
+      sectionTag.textContent = "— " + LINES[idx][1] + " —";
+      var lore = LORE[idx];
+      if(lore){ loreTag.innerHTML = escapeHtml(lore) + "<small>GEOFFREY'S LINE — LORE, NOT A LYRIC</small>"; loreTag.classList.add("show"); }
+      else { loreTag.classList.remove("show"); loreTag.innerHTML = ""; }
+      if(idx === MUT_IDX){
+        mutNote.innerHTML = "Your version: <span class=\"paint\">Paintings</span> — as sung: <span class=\"orig\">Mixtapes</span>. Aligned as-sung, mutated after. That's the law.";
+        mutNote.classList.add("show");
+      } else mutNote.classList.remove("show");
+      var nx = (idx + 1 < LINES.length) ? LINES[idx+1] : null;
+      nextLineEl.innerHTML = nx ? '<span class="nx">NEXT</span>' + escapeHtml(nx[2]) : "";
+    } else {
+      sectionTag.textContent = "— intro —";
+      nextLineEl.innerHTML = '<span class="nx">FIRST LINE AT 0:20</span>' + escapeHtml(LINES[0][2]);
+      if(builtIdx !== -1) buildLine(-1);
+      mainLine.textContent = (t < 1 && !isPlaying) ? "Press play — the words ride the music." : "♪ ♪ ♪";
+    }
+    /* sheet highlight */
+    if(idx !== lastActiveRow){
+      if(lastActiveRow >= 0 && rowEls[lastActiveRow]) rowEls[lastActiveRow].classList.remove("active");
+      if(idx >= 0 && rowEls[idx]) rowEls[idx].classList.add("active");
+      lastActiveRow = idx;
+    }
+  }
+
+  /* sweep + jumpy choreography */
+  if(idx >= 0 && builtIdx === idx){
+    for(var s = 0; s < segEls.length; s++){
+      var st = segTimes[s], p = (t - st[0]) / Math.max(0.05, st[1] - st[0]);
+      p = Math.max(0, Math.min(1, p));
+      segEls[s].fill.style.width = (p * 100).toFixed(1) + "%";
+      segEls[s].seg.classList.toggle("done", p >= 1);
+    }
+    for(var wi = 0; wi < wordEls.length; wi++){
+      var wd = wordEls[wi];
+      if(!wd.fired && t >= wd.start){ wd.fired = true; fireWord(wd); }
+      if(wd.fired && t < wd.start - 0.3) wd.fired = false;
+    }
+  }
+
+  /* held line: most recent finished line still inside its +3 hold */
+  var held = -1;
+  for(var j = 0; j < LINES.length; j++){
+    if(t >= LINES[j][3] && t < LINES[j][4] && j !== idx) held = j;
+  }
+  if(held !== lastHeld){
+    lastHeld = held;
+    heldLine.textContent = held >= 0 ? LINES[held][2] : "";
+    heldLine.style.opacity = held >= 0 ? "1" : "0";
+  }
+
+  tickIntro(performance.now());
+  tickSprites(performance.now());
+  drawSky(performance.now());
+  drawFx(performance.now());
+  requestAnimationFrame(render);
+}
+document.getElementById("prog").addEventListener("click", function(e){
+  var r = this.getBoundingClientRect();
+  seekTo((e.clientX - r.left) / r.width * clockDur());
+});
+
+/* =====================================================================
+   THE TWO DOORS — a local file comes IN, the sheet goes OUT.
+   IN: the SOURCE section loads a video/audio file from this device
+   into the video bed; the one clock, the transport, the seek bar and
+   the words all ride it exactly as they ride YouTube. Back-to-YouTube
+   restores the official video untouched.
+   OUT: EXPORT writes the whole sheet — lines, word hits, the live
+   channel styles, the moves, the sync offset — as JSON (the master),
+   SQL (the same sheet as tables) or ASS (karaoke, offset baked in).
+   The file goes to the Library; Lum renders from it from there.
+   ===================================================================== */
+var filePick = document.getElementById("filePick");
+document.getElementById("loadFileBtn").addEventListener("click", function(){ filePick.click(); });
+filePick.addEventListener("change", function(){
+  var f = filePick.files && filePick.files[0];
+  filePick.value = "";
+  if(!f) return;
+  if(localPlayer.src && localPlayer.src.indexOf("blob:") === 0) URL.revokeObjectURL(localPlayer.src);
+  localPlayer.src = URL.createObjectURL(f);
+  localName = f.name;
+  localMode = true;
+  localPlayer.classList.add("show");
+  var ytEl = document.getElementById("ytPlayer");
+  if(ytEl) ytEl.style.display = "none";
+  if(ytReady && player && player.pauseVideo) player.pauseVideo();
+  isPlaying = false; syncPlayBtn();
+  hideFallback();
+  document.getElementById("ytBackBtn").style.display = "";
+  document.getElementById("fileStatus").innerHTML = "Loading <b>" + escapeHtml(f.name) + "</b>…";
+});
+document.getElementById("ytBackBtn").addEventListener("click", function(){
+  localMode = false; localName = "";
+  localPlayer.pause();
+  if(localPlayer.src && localPlayer.src.indexOf("blob:") === 0) URL.revokeObjectURL(localPlayer.src);
+  localPlayer.removeAttribute("src"); localPlayer.load();
+  localPlayer.classList.remove("show");
+  var ytEl = document.getElementById("ytPlayer");
+  if(ytEl) ytEl.style.display = "";
+  isPlaying = false; syncPlayBtn();
+  this.style.display = "none";
+  document.getElementById("fileStatus").textContent = "Back on NF's official YouTube video — the one clock is YouTube's again. Load a file any time to ride your own copy instead.";
+});
+
+function sheetData(){
+  var lines = LINES.map(function(L, i){
+    var texts = L[2].split(/\s+/).filter(function(w){ return w !== ""; });
+    var words = (WORDS[i] || []).map(function(wd, j){ return {text: texts[j] || "", start: wd[0], end: wd[1]}; });
+    return {index: i, start: L[0], sweepEnd: L[3], holdEnd: L[4], bbcFloorSec: L[5], section: L[1], text: L[2],
+            impact: i === IMPACT_IDX, mutation: i === MUT_IDX, words: words};
+  });
+  var chans = {};
+  ["karaoke","impact","identity"].forEach(function(k){
+    var f = fontById(styleState[k].font), p = presetById(styleState[k].preset);
+    chans[k] = {font: f.id, fontLabel: f.label, fontCss: f.css, weight: f.weight, preset: p.id, presetLabel: p.label};
+  });
+  return {
+    format: "karaoke-sheet/1",
+    exportedAt: new Date().toISOString(),
+    song: {title: "CLOUDS", artist: "NF", youtubeId: VIDEO_ID, durationSec: VIDEO_LEN, bpm: BPM},
+    source: localMode ? {kind: "local-file", name: localName} : {kind: "youtube", id: VIDEO_ID},
+    timingStatus: "ESTIMATE — LRCLIB video-family word sync; stable-ts on your own audio remains master",
+    syncOffsetMs: offsetMs,
+    channels: chans,
+    moves: moves,
+    fonts: FONTS,
+    presets: PRESETS.concat([LOGO_PRESET]),
+    impactLineIndex: IMPACT_IDX,
+    mutationLineIndex: MUT_IDX,
+    lines: lines
+  };
+}
+function downloadFile(name, text, mime){
+  var blob = new Blob([text], {type: mime});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); if(a.parentNode) a.remove(); }, 500);
+  document.getElementById("exportStatus").innerHTML = "Out the door: <b>" + escapeHtml(name) + "</b> — file it in the Library, and Lum renders from it from there.";
+}
+function sqlEsc(s){ return String(s).replace(/'/g, "''"); }
+function buildSql(d){
+  var o = [];
+  o.push("-- CLOUDS — karaoke sheet · NF · exported from the Clouds Karaoke Stage");
+  o.push("-- Timing status: ESTIMATE (LRCLIB video-family word sync; stable-ts on your own audio is master).");
+  o.push("-- Line/word times are the raw sheet times; the board's sync offset sits in karaoke_meta.");
+  o.push("BEGIN TRANSACTION;");
+  o.push("CREATE TABLE IF NOT EXISTS karaoke_meta (key TEXT PRIMARY KEY, value TEXT);");
+  o.push("CREATE TABLE IF NOT EXISTS karaoke_lines (idx INTEGER PRIMARY KEY, start_sec REAL, sweep_end_sec REAL, hold_end_sec REAL, section TEXT, line_text TEXT, is_impact INTEGER, is_mutation INTEGER);");
+  o.push("CREATE TABLE IF NOT EXISTS karaoke_words (line_idx INTEGER NOT NULL, word_idx INTEGER NOT NULL, word_text TEXT, start_sec REAL, end_sec REAL, PRIMARY KEY (line_idx, word_idx));");
+  o.push("CREATE TABLE IF NOT EXISTS karaoke_channels (channel TEXT PRIMARY KEY, font_id TEXT, preset_id TEXT);");
+  var meta = {
+    format: d.format, song_title: d.song.title, song_artist: d.song.artist,
+    youtube_id: d.song.youtubeId, duration_sec: String(d.song.durationSec), bpm: String(d.song.bpm),
+    timing_status: d.timingStatus, sync_offset_ms: String(d.syncOffsetMs),
+    source_kind: d.source.kind, source_name: d.source.name || d.source.id || "",
+    exported_at: d.exportedAt
+  };
+  Object.keys(meta).forEach(function(k){
+    o.push("INSERT OR REPLACE INTO karaoke_meta (key, value) VALUES ('" + sqlEsc(k) + "', '" + sqlEsc(meta[k]) + "');");
+  });
+  ["karaoke","impact","identity"].forEach(function(k){
+    o.push("INSERT OR REPLACE INTO karaoke_channels (channel, font_id, preset_id) VALUES ('" + k + "', '" + sqlEsc(d.channels[k].font) + "', '" + sqlEsc(d.channels[k].preset) + "');");
+  });
+  d.lines.forEach(function(L){
+    o.push("INSERT OR REPLACE INTO karaoke_lines (idx, start_sec, sweep_end_sec, hold_end_sec, section, line_text, is_impact, is_mutation) VALUES (" +
+      L.index + ", " + L.start + ", " + L.sweepEnd + ", " + L.holdEnd + ", '" + sqlEsc(L.section) + "', '" + sqlEsc(L.text) + "', " +
+      (L.impact ? 1 : 0) + ", " + (L.mutation ? 1 : 0) + ");");
+    L.words.forEach(function(w, j){
+      o.push("INSERT OR REPLACE INTO karaoke_words (line_idx, word_idx, word_text, start_sec, end_sec) VALUES (" +
+        L.index + ", " + j + ", '" + sqlEsc(w.text) + "', " + w.start + ", " + w.end + ");");
+    });
+  });
+  o.push("COMMIT;");
+  return o.join("\n") + "\n";
+}
+function assTime(sec){
+  sec = Math.max(0, sec);
+  var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  var si = Math.floor(s), cs = Math.round((s - si) * 100);
+  if(cs === 100){ cs = 0; si += 1; }
+  return h + ":" + (m < 10 ? "0" : "") + m + ":" + (si < 10 ? "0" : "") + si + "." + (cs < 10 ? "0" : "") + cs;
+}
+function buildAss(d){
+  var off = d.syncOffsetMs / 1000;
+  var fontName = fontById(styleState.karaoke.font).css.split(",")[0].replace(/['"]/g, "");
+  var o = [];
+  o.push("[Script Info]");
+  o.push("Title: CLOUDS — karaoke sheet (NF) · offset " + (d.syncOffsetMs >= 0 ? "+" : "") + d.syncOffsetMs + " ms baked in");
+  o.push("ScriptType: v4.00+");
+  o.push("PlayResX: 1080");
+  o.push("PlayResY: 1920");
+  o.push("WrapStyle: 2");
+  o.push("");
+  o.push("[V4+ Styles]");
+  o.push("Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding");
+  o.push("Style: Karaoke," + fontName + ",64,&H00F2EDE8,&H0000FFFF,&H00060A10,&H00000000,-1,0,0,0,100,100,0,0,1,2,2,2,40,40,120,1");
+  o.push("");
+  o.push("[Events]");
+  o.push("Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text");
+  d.lines.forEach(function(L){
+    var parts = L.words.map(function(w){
+      var cs = Math.max(1, Math.round((w.end - w.start) * 100));
+      return "{\\k" + cs + "}" + String(w.text).replace(/[{}]/g, "");
+    });
+    o.push("Dialogue: 0," + assTime(L.start + off) + "," + assTime(L.sweepEnd + off) + ",Karaoke,,0,0,0,," + parts.join(" "));
+  });
+  return o.join("\n") + "\n";
+}
+document.getElementById("expJson").addEventListener("click", function(){
+  downloadFile("clouds-karaoke-sheet.json", JSON.stringify(sheetData(), null, 2), "application/json");
+});
+document.getElementById("expSql").addEventListener("click", function(){
+  downloadFile("clouds-karaoke-sheet.sql", buildSql(sheetData()), "application/sql");
+});
+document.getElementById("expAss").addEventListener("click", function(){
+  downloadFile("clouds-karaoke-sheet.ass", buildAss(sheetData()), "text/plain");
+});
+
+/* =====================================================================
+   BOSS BITCH — HIME'S CUT. A second, self-contained karaoke engine:
+   its own 46-second clock for the opening of Doja Cat's "Boss Bitch"
+   (intro → verse → pre-chorus → first chorus), staged for Geoffrey's
+   36-second Hime clip and the chorus that pays the ad off. Baloo 2
+   chunky kawaii bold throughout. BITCH slams pink, BOSS slams gold —
+   always on Hime. Big Daddy never gets a karaoke word: his lines
+   rotate in the Pokémon-style dialogue box under the line. Subtitles
+   follow the BBC law used on the main stage: short lines, and a
+   finished line holds in the "just sung" slot for its full hold.
+   Timings are ESTIMATE until the scrub of his clip seals them.
+   ===================================================================== */
+var BOSS_LINES = [
+[0.5,"Intro","Mmm — I ain't tryna"],
+[2.2,"Intro","I ain't tryna"],
+[3.9,"Intro","I ain't tryna"],
+[5.6,"Verse 1","Yeah, ain't tryna be cool like you"],
+[7.4,"Verse 1","Wobblin' around in your high-heeled shoes"],
+[9.2,"Verse 1","I'm clumsy, made friends with the floor"],
+[11.0,"Verse 1","Two for one, you know a bitch buy four"],
+[12.8,"Verse 1","And two left feet, you know I always drop"],
+[14.6,"Verse 1","First thing a girl did was a bop"],
+[16.4,"Verse 1","I'm the whole damn cake and the cherry on top"],
+[18.2,"Verse 1","Shook up the bottom, made a good girl pop"],
+[20.0,"Pre-Chorus","You ain't even here to party"],
+[21.8,"Pre-Chorus","Ken in the club tryna pipe a Barbie"],
+[23.6,"Pre-Chorus","I don't wanna go, go, go with the flow"],
+[25.4,"Pre-Chorus","Backbend 'til I touch my toes"],
+[27.2,"Pre-Chorus","I don't wanna row, row, row the boat"],
+[29.0,"Pre-Chorus","Wrist full of rocks and I hope I float"],
+[30.8,"Pre-Chorus","Big up yourself 'cause you know they don't"],
+[32.6,"Pre-Chorus","I chew, chew, chew 'cause they hope I choke"],
+[34.4,"Chorus","I'm a bitch, I'm a boss"],
+[36.4,"Chorus","I'm a bitch and a boss, I'ma shine like gloss"],
+[39.0,"Chorus","I'm a bitch, I'm a boss"],
+[41.0,"Chorus","I'm a bitch and a boss, I'ma shine like gloss"]
+];
+var BOSS_LEN = 46;
+var BOSS_EMPH = {"cake":1,"pop":1,"choke":1,"shine":1,"gloss":1,"barbie":1};
+var BOSS_DLG = {
+  "Intro":"That's Hime. Princess. A-list. I'm just… staff.",
+  "Verse 1":"She never signed up for Pirate Daddy Studios. Her publicist has already called me once today.",
+  "Pre-Chorus":"She's making me take her to fancy places in downtown Detroit. Pictures. For the Gram. I ain't got time for this.",
+  "Chorus":"She's the boss. She's the bitch. I'm just the low-budget indie director trying to deal — but god damn, she's my baby.",
+  "End":"Sweetie, come back. Big Daddy didn't mean it. He needs his baby. He needs his therapy cat. He'll find other people — come back."
+};
+var bossEls = { line:document.getElementById("bossLine"), held:document.getElementById("bossHeld"),
+  next:document.getElementById("bossNext"), tag:document.getElementById("bossSectionTag"),
+  dlg:document.getElementById("bossDlgText"), fill:document.getElementById("bossProgFill"),
+  time:document.getElementById("bossTime"), play:document.getElementById("bossPlayBtn") };
+var bossPlaying = false, bossBase = 0, bossStartStamp = 0, bossBuilt = -999, bossSegs = [], bossWords = [], bossRows = [];
+function bossNow(){ return bossPlaying ? bossBase + (performance.now() - bossStartStamp) / 1000 : bossBase; }
+function bossSeek(s){
+  bossBase = Math.max(0, Math.min(BOSS_LEN, s)); bossStartStamp = performance.now(); bossBuilt = -999;
+  bossEls.line.innerHTML = ""; bossSegs = []; bossWords = [];
+}
+function bossSetPlay(on){
+  if(on && bossNow() >= BOSS_LEN - 0.05) bossSeek(0);
+  bossBase = bossNow(); bossStartStamp = performance.now(); bossPlaying = on;
+  bossEls.play.innerHTML = on ? "❚❚&ensp;Pause" : "▶&ensp;Play Hime's Cut";
+}
+bossEls.play.addEventListener("click", function(){ bossSetPlay(!bossPlaying); });
+document.getElementById("bossRestartBtn").addEventListener("click", function(){ bossSeek(0); bossSetPlay(true); });
+document.getElementById("bossProg").addEventListener("click", function(e){
+  var r = this.getBoundingClientRect(); bossSeek((e.clientX - r.left) / r.width * BOSS_LEN);
+});
+function bossBuild(idx){
+  bossBuilt = idx; bossEls.line.innerHTML = ""; bossSegs = []; bossWords = [];
+  if(idx < 0){ bossEls.line.textContent = "Press play — Hime takes the stage. ♡"; return; }
+  var L = BOSS_LINES[idx], words = L[2].split(/(\s+)/);
+  var end = (idx + 1 < BOSS_LINES.length) ? BOSS_LINES[idx+1][0] : BOSS_LEN - 1;
+  var total = L[2].replace(/\s/g,"").length || 1, t = L[0];
+  words.forEach(function(w){
+    if(/^\s+$/.test(w) || w === ""){ bossEls.line.appendChild(document.createTextNode(" ")); return; }
+    var clean = w.toLowerCase().replace(/[^a-z]/g,"");
+    var cls = clean === "boss" ? "isBoss" : (clean === "bitch" ? "isBitch" : (BOSS_EMPH[clean] ? "isEmph" : ""));
+    var dur = Math.max(0.12, (end - L[0]) * (w.length / total));
+    var ws = document.createElement("span"); ws.className = "bw " + cls;
+    splitWord(w).forEach(function(sg){
+      var s = document.createElement("span"); s.className = "bseg"; s.appendChild(document.createTextNode(sg));
+      var f = document.createElement("span"); f.className = "bfill"; f.textContent = sg; s.appendChild(f);
+      ws.appendChild(s);
+      var sd = dur * (sg.length / (w.length || 1));
+      bossSegs.push({fill:f, seg:s, start:t, end:t + sd}); t += sd;
+    });
+    bossEls.line.appendChild(ws);
+    bossWords.push({el:ws, start:t - dur, big:!!cls, fired:false});
+  });
+}
+(function buildBossSheet(){
+  var host = document.getElementById("bossSheetBody"), lastSec = "";
+  BOSS_LINES.forEach(function(L, i){
+    if(L[1] !== lastSec){ lastSec = L[1]; var h = document.createElement("div"); h.className = "bossVerse"; h.textContent = lastSec; host.appendChild(h); }
+    var b = document.createElement("button"); b.className = "brow"; b.type = "button";
+    var html = escapeHtml(L[2])
+      .replace(/\bbitch\b/gi, '<span class="hlB">bitch</span>')
+      .replace(/\bBitch\b/g, '<span class="hlB">Bitch</span>')
+      .replace(/\bboss\b/gi, '<span class="hlO">boss</span>')
+      .replace(/\b(cake|pop|choke|shine|gloss)\b/gi, '<span class="hlE">$1</span>');
+    b.innerHTML = '<span class="bt">' + fmt(L[0]) + '</span><span>' + html + '</span>';
+    b.addEventListener("click", function(){ bossSeek(L[0] + 0.03); bossSetPlay(true); });
+    host.appendChild(b); bossRows.push(b);
+  });
+})();
+var bossLastIdx = -999, bossLastDlg = "";
+function bossRender(){
+  var t = bossNow();
+  if(bossPlaying && t >= BOSS_LEN){ bossBase = BOSS_LEN; bossPlaying = false; bossEls.play.innerHTML = "▶&ensp;Play Hime's Cut"; t = BOSS_LEN; }
+  bossEls.fill.style.width = Math.max(0, Math.min(100, t / BOSS_LEN * 100)) + "%";
+  bossEls.time.textContent = fmt(t) + " / " + fmt(BOSS_LEN);
+  var idx = -1;
+  for(var i = 0; i < BOSS_LINES.length; i++){ if(t >= BOSS_LINES[i][0]) idx = i; else break; }
+  if(idx !== bossLastIdx){
+    bossLastIdx = idx;
+    if(idx >= 0){
+      bossBuild(idx);
+      bossEls.tag.textContent = "— " + BOSS_LINES[idx][1] + " · Hime —";
+      var nx = (idx + 1 < BOSS_LINES.length) ? BOSS_LINES[idx+1] : null;
+      bossEls.next.innerHTML = nx ? '<span class="nx">NEXT</span>' + escapeHtml(nx[2]) : "";
+      bossEls.held.textContent = idx > 0 ? BOSS_LINES[idx-1][2] : "";
+    } else {
+      bossEls.tag.textContent = "— ready —";
+      bossEls.next.innerHTML = '<span class="nx">FIRST LINE AT 0:01</span>' + escapeHtml(BOSS_LINES[0][2]);
+      if(bossBuilt !== -1) bossBuild(-1);
+      bossEls.held.textContent = "";
+    }
+    bossRows.forEach(function(r, j){ r.classList.toggle("active", j === idx); });
+    var dlgKey = t >= BOSS_LEN - 0.05 && !bossPlaying && bossBase >= BOSS_LEN - 0.05 ? "End" : (idx >= 0 ? BOSS_LINES[idx][1] : "Intro");
+    var dlgText = BOSS_DLG[dlgKey] || BOSS_DLG["Intro"];
+    if(dlgText !== bossLastDlg){ bossLastDlg = dlgText; bossEls.dlg.textContent = dlgText; }
+  }
+  if(idx >= 0 && bossBuilt === idx){
+    for(var s = 0; s < bossSegs.length; s++){
+      var sg = bossSegs[s], p = Math.max(0, Math.min(1, (t - sg.start) / Math.max(0.05, sg.end - sg.start)));
+      sg.fill.style.width = (p * 100).toFixed(1) + "%";
+    }
+    for(var wi = 0; wi < bossWords.length; wi++){
+      var wd = bossWords[wi];
+      if(!wd.fired && t >= wd.start){
+        wd.fired = true;
+        if(!reduced){ wd.el.classList.remove("pop","slam"); void wd.el.offsetWidth; wd.el.classList.add(wd.big ? "slam" : "pop"); }
+      }
+      if(wd.fired && t < wd.start - 0.3){ wd.fired = false; wd.el.classList.remove("pop","slam"); }
+    }
+  }
+  requestAnimationFrame(bossRender);
+}
+requestAnimationFrame(bossRender);
+
+applyAllStyles();
+sizeFx();
+setMode("karaoke");
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

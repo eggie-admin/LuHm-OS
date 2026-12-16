@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>VM Browser Hardening Recipe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+  *{box-sizing:border-box}
+  :root{
+    --bg:#fbfbf9; --surface:#ffffff; --surface2:#f1f2ef; --ink:#171a1e; --muted:#5b636e; --line:#dde0d9;
+    --teal:#0b6b5e; --teal-bg:#e6f2ef; --amber:#9a5b00; --amber-bg:#fdf3e0; --red:#9b2c2c; --red-bg:#fdecec;
+    --code-bg:#14181d; --code-ink:#e8edf2; --code-muted:#9aa7b5;
+    --radius:10px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#101214; --surface:#171a1e; --surface2:#1e2227; --ink:#eceee9; --muted:#a7adb5; --line:#2c3238;
+      --teal:#4cc9b0; --teal-bg:#12332d; --amber:#f0b35c; --amber-bg:#3a2c12; --red:#ff9a9a; --red-bg:#3d1f1f;
+      --code-bg:#0b0e11; --code-ink:#e8edf2; }
+  }
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16.5px;line-height:1.65}
+  a{color:var(--teal);text-underline-offset:3px}
+  code,pre,kbd{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  code.inline{background:var(--surface2);border:1px solid var(--line);border-radius:5px;padding:.08em .35em;font-size:.86em;overflow-wrap:anywhere;word-break:break-word}
+  p,li,td{overflow-wrap:break-word}
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px 72px}
+  /* Header */
+  header.top{padding:36px 0 8px;border-bottom:3px solid var(--ink);margin-bottom:28px}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);font-weight:600;margin:0 0 10px}
+  h1{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:clamp(2rem,6vw,3.1rem);line-height:1.05;margin:0 0 14px;letter-spacing:-.01em}
+  .lede{font-size:1.12rem;line-height:1.6;color:var(--ink);max-width:68ch;margin:0 0 16px}
+  .meta{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 22px}
+  h2{font-size:1.55rem;line-height:1.2;margin:52px 0 6px;padding-top:28px;border-top:1px solid var(--line);letter-spacing:-.01em}
+  h2 .num{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--teal);display:block;letter-spacing:.1em;margin-bottom:6px}
+  h3{font-size:1.08rem;margin:26px 0 8px}
+  p{margin:10px 0} ul,ol{margin:10px 0 10px 20px;padding:0} li{margin:6px 0}
+  .callout{border-radius:var(--radius);padding:16px 18px;margin:18px 0;border:1px solid var(--line)}
+  .callout strong:first-child{display:block;margin-bottom:4px}
+  .callout.teal{background:var(--teal-bg);border-color:transparent}
+  .callout.amber{background:var(--amber-bg);border-color:transparent}
+  .callout.red{background:var(--red-bg);border-color:transparent}
+  .callout.plain{background:var(--surface);border:1px solid var(--line)}
+  .notpossible{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;letter-spacing:.08em;background:var(--red);color:#fff;border-radius:4px;padding:2px 7px;vertical-align:2px;margin-right:6px}
+  @media (prefers-color-scheme: dark){ .notpossible{background:#7a2a2a;color:#ffd9d9} }
+  /* TOC */
+  nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:22px 0}
+  nav.toc p{margin:0 0 8px;font-weight:700;font-size:.92rem}
+  nav.toc ol{margin:0 0 0 20px;columns:2;column-gap:28px}
+  nav.toc li{margin:4px 0;font-size:.94rem;break-inside:avoid}
+  @media (max-width:640px){ nav.toc ol{columns:1} }
+  /* Code blocks */
+  .codeblock{position:relative;margin:16px 0}
+  .codeblock pre{background:var(--code-bg);color:var(--code-ink);border-radius:var(--radius);padding:16px;overflow-x:auto;font-size:.8rem;line-height:1.55;margin:0}
+  .codeblock .copybtn{position:absolute;top:8px;right:8px;background:#2a323c;color:#e8edf2;border:1px solid #3d4854;border-radius:7px;font-family:"IBM Plex Sans",sans-serif;font-size:.8rem;font-weight:600;padding:6px 12px;cursor:pointer;min-height:36px}
+  .codeblock .copybtn:active{transform:translateY(1px)}
+  .codelabel{font-family:"IBM Plex Mono",monospace;font-size:.76rem;color:var(--muted);margin:0 0 6px}
+  /* Tables -> stacked cards on mobile */
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.94rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{background:var(--surface2);font-size:.82rem;letter-spacing:.02em}
+  tr:last-child td{border-bottom:none}
+  @media (max-width:640px){
+    table,thead,tbody,tr,td{display:block;width:100%}
+    thead{display:none}
+    tr{border-bottom:2px solid var(--line);padding:8px 0}
+    tr:last-child{border-bottom:none}
+    td{border-bottom:none;padding:5px 12px}
+    td::before{content:attr(data-l);display:block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+    td.no-label::before{content:none}
+  }
+  /* Cards */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  @media (max-width:640px){ .grid{grid-template-columns:1fr} }
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .card h3{margin-top:0}
+  .card p:last-child,.card ul:last-child{margin-bottom:0}
+  .device-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+  @media (max-width:640px){ .device-row{grid-template-columns:1fr} }
+  .device{background:var(--teal-bg);border-radius:var(--radius);padding:14px 16px}
+  .device b{display:block;font-size:1rem}
+  .device span{font-size:.9rem;color:var(--muted)}
+  @media (prefers-color-scheme: dark){ .device span{color:var(--ink);opacity:.75} }
+  /* Checklist as styled list (not interactive checkboxes) */
+  ol.steps{list-style:none;margin:16px 0;padding:0;counter-reset:step}
+  ol.steps li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px 14px 52px;position:relative;margin:10px 0}
+  ol.steps li::before{counter-increment:step;content:counter(step);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+  @media (prefers-color-scheme: dark){ ol.steps li::before{color:#0b1512} }
+  ol.steps b{display:block}
+  /* Chart */
+  figure.chart{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:18px 0}
+  figure.chart figcaption{font-weight:700;margin-bottom:4px}
+  figure.chart .sub{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+  .src{font-size:.82rem;color:var(--muted)}
+  .src a{color:var(--muted)}
+  footer{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;font-size:.88rem;color:var(--muted)}
+  .verdict{font-size:1.05rem;font-weight:600}
+  details{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:4px 16px;margin:12px 0}
+  summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="kicker">Operating recipe · Remote VM only</p>
+  <h1>VM Browser Hardening Recipe</h1>
+  <p class="lede">One managed-policy file + two throwaway profiles. The VM browser exists for one job — fill a login form, then get out of the way so the work can move to APIs. Nothing it touches is allowed to persist.</p>
+  <div class="meta"><span>Researched 4 Dec 2026 · America/Detroit</span><span>Browser: Chromium / Chrome on Linux</span><span>Home ground: Canton / Van Buren Township, MI</span></div>
+</header>
+
+<div class="callout teal">
+  <strong>The recipe in one paragraph</strong>
+  Put a mandatory policy JSON in <code class="inline">/etc/chromium/policies/managed/</code> (Chromium) or <code class="inline">/etc/opt/chrome/policies/managed/</code> (Chrome) enforcing images off, session-only cookies, clear-on-exit, no password manager, no sync, no prefetch, no component-update noise. Always launch through a wrapper that creates a fresh <code class="inline">--user-data-dir</code> on tmpfs (<code class="inline">mktemp -d</code>), adds the lean flags, and deletes the profile on exit — <em>that deletion, not any setting, is what guarantees nothing persists.</em> Two wrappers: <strong>phone</strong> (mobile user-agent + device metrics + <code class="inline">--start-fullscreen</code>) and <strong>tablet</strong> (desktop user-agent, large window, no fullscreen lock). TOTP — Google Authenticator — is the second factor on every service that offers it, with one researched exception: TikTok cannot run TOTP-only and needs Authenticator + Email (§5).
+</div>
+
+<div class="callout amber">
+  <strong>The price of the design — read this first</strong>
+  Because no cookie ever survives, <strong>every VM login needs a fresh Authenticator code Geoffrey reads aloud, forever</strong> — Lum enters the saved vault password, Geoffrey supplies the code, Lum enters it. (Google/Meta may <em>additionally</em> demand an approval tap on the still-signed-in phone as a location challenge — that is a challenge on top of the code, not a substitute for it; see §5/§7.) That is not a bug to fix later. It is what “no persistence” costs, and every login should be planned with the phone in hand.
+</div>
+
+<p><strong>Operating picture.</strong> Only three logins anywhere are allowed to stay live: the Raspberry Pi desktop in Canton, the main Android tablet, and the Android phone. A fourth live session may be needed. The second tablet is tether-only and never logs in. The VM browser must never be a persistent session — it starts logged out, and it ends logged out.</p>
+
+<nav class="toc" aria-label="Contents">
+  <p>On this page</p>
+  <ol>
+    <li><a href="#images">Images off on every site</a></li>
+    <li><a href="#clean">Clear cookies, cache &amp; logins on close</a></li>
+    <li><a href="#viewport">Phone vs tablet viewport</a></li>
+    <li><a href="#lean">Text / HTML-only lean browsing</a></li>
+    <li><a href="#totp">Authenticator (TOTP) setup, service by service</a></li>
+    <li><a href="#bandwidth">Bandwidth minimisation</a></li>
+    <li><a href="#sessions">Session inventory — only three lives</a></li>
+    <li><a href="#google">The Google admin / agent-identity route</a></li>
+    <li><a href="#checklist">Implementation checklist</a></li>
+    <li><a href="#caveats">Caveats &amp; what could not be verified</a></li>
+  </ol>
+</nav>
+
+<h2 id="images"><span class="num">01</span>Images off on every site</h2>
+<p>Images are the single biggest page-weight win (see §6) and the core of the “just the HTML inputs” brief. Use the managed policy — it survives restart and the user cannot override it.</p>
+<table>
+  <thead><tr><th>Method</th><th>How</th><th>Survives restart?</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td data-l="Method"><strong>Managed policy (recommended)</strong></td><td data-l="How"><code class="inline">"DefaultImagesSetting": 2</code> in the managed policy JSON (1 = allow, 2 = block)</td><td data-l="Survives restart?">Yes — locked</td><td data-l="Notes">Exceptions only via policy: <code class="inline">"ImagesAllowedForUrls": ["https://example.com"]</code></td></tr>
+    <tr><td data-l="Method">Settings UI</td><td data-l="How"><code class="inline">chrome://settings/content/images</code> → “Don’t allow sites to show images”</td><td data-l="Survives restart?">Yes, per profile</td><td data-l="Notes">User-changeable; use as a fallback check only</td></tr>
+    <tr><td data-l="Method">Preferences file</td><td data-l="How">In profile <code class="inline">Preferences</code>: <code class="inline">"profile": {"default_content_setting_values": {"images": 2}}</code></td><td data-l="Survives restart?">Yes</td><td data-l="Notes">Edit only while the browser is closed; policy overrides it</td></tr>
+    <tr><td data-l="Method">Command line</td><td data-l="How"><code class="inline">--blink-settings=imagesEnabled=false</code></td><td data-l="Survives restart?">That launch only</td><td data-l="Notes">Belt-and-braces — put it in both wrappers (§3)</td></tr>
+  </tbody>
+</table>
+<p><strong>Verify:</strong> <code class="inline">chrome://policy</code> shows <code class="inline">DefaultImagesSetting = 2</code>, Status OK; <code class="inline">chrome://settings/content/images</code> is greyed out (greyed out = policy is in force).</p>
+<div class="callout plain">
+  <strong>Downsides — real, plan for them</strong>
+  Image CAPTCHAs become unsolvable — with images off you often can’t even see the challenge. Allowlist that one site in <code class="inline">ImagesAllowedForUrls</code> temporarily, or complete that login on the phone. Image-only buttons and navigation lose their labels (alt text usually remains, and that is what a DOM-driven agent reads anyway). QR codes shown in the VM browser can’t be scanned <em>by</em> the VM — Geoffrey scans them with the phone, which is the normal TOTP enrolment flow anyway.
+</div>
+<p class="src">Sources: Chrome Enterprise policy docs via <a href="https://chromeenterprise.google/intl/en_uk/policies/images-allowed-for-urls/">chromeenterprise.google — ImagesAllowedForUrls</a>; values 1/2 and policy UI lock via <a href="https://www.w3reference.com/blog/disable-images-in-google-chrome/">w3reference.com</a>.</p>
+
+<h2 id="clean"><span class="num">02</span>Clear cookies, cache &amp; logins on every close</h2>
+<p>Layer these — no single mechanism is sufficient alone. The key line is <code class="inline">DefaultCookiesSetting: 4</code> = <strong>session-only cookies for all sites</strong>. That is the direct answer to “disable stay-signed-in”: a site can set whatever it wants, it dies with the session. Do <em>not</em> set it to 2 (block all) — that breaks most logins.</p>
+
+<p class="codelabel">Managed policy — save as hardening.json in the managed policy directory</p>
+<div class="codeblock">
+  <button class="copybtn" type="button" data-copy="policy">Copy</button>
+<pre id="policy">{
+  "DefaultImagesSetting": 2,
+  "DefaultCookiesSetting": 4,
+  "BlockThirdPartyCookies": true,
+  "ClearBrowsingDataOnExitList": ["browsing_history","download_history","cookies_and_other_site_data","cached_images_and_files","password_signin","autofill","site_settings","hosted_app_data"],
+  "ForceEphemeralProfiles": true,
+  "SyncDisabled": true,
+  "PasswordManagerEnabled": false,
+  "AutofillAddressEnabled": false,
+  "AutofillCreditCardEnabled": false,
+  "BackgroundModeEnabled": false,
+  "BrowserSignin": 0,
+  "DefaultJavaScriptSetting": 1,
+  "DefaultPopupsSetting": 2,
+  "DefaultNotificationsSetting": 2,
+  "AutoplayAllowed": false,
+  "NetworkPredictionOptions": 2,
+  "DnsPrefetchingEnabled": false,
+  "ComponentUpdatesEnabled": false,
+  "SearchSuggestEnabled": false,
+  "TranslateEnabled": false,
+  "SavingBrowserHistoryDisabled": true,
+  "IncognitoModeAvailability": 0
+}</pre>
+</div>
+<ul>
+  <li><strong><code class="inline">ClearBrowsingDataOnExitList</code></strong> — the eight strings above are Google’s documented list. It <strong>requires Sync to be off</strong> (<code class="inline">SyncDisabled: true</code>) to be fully effective, per Google’s admin help.</li>
+  <li><strong><code class="inline">ForceEphemeralProfiles: true</code></strong> — Google’s ephemeral mode: profile data exists only for the session and is deleted on exit / sign-out.</li>
+  <li><strong><code class="inline">BackgroundModeEnabled: false</code></strong> is critical and easy to miss: if Chrome keeps running in the background after the last window closes, “on exit” never happens and nothing is cleared.</li>
+  <li>Per-URL cookie exceptions, if ever needed: <code class="inline">CookiesSessionOnlyForUrls</code> / <code class="inline">CookiesAllowedForUrls</code> / <code class="inline">CookiesBlockedForUrls</code>. Chromium cookie values: 1 allow, 2 block, 4 session-only.</li>
+  <li>UI equivalents, for checking rather than enforcing: <code class="inline">chrome://settings/content/siteData</code> → “Delete data sites have saved to your device when you close all windows”; <code class="inline">chrome://settings/cookies</code>; <code class="inline">chrome://settings/passwords</code>.</li>
+  <li>Policy locations on Linux: Chromium <code class="inline">/etc/chromium/policies/managed/</code> (some distros <code class="inline">/etc/chromium-browser/policies/</code>); Chrome <code class="inline">/etc/opt/chrome/policies/managed/*.json</code> — make the <code class="inline">managed/</code> directory non-writable by non-admins.</li>
+</ul>
+
+<h3>Which clean-slate mechanism actually guarantees it?</h3>
+<table>
+  <thead><tr><th>Approach</th><th>Guarantee</th><th>Downsides</th></tr></thead>
+  <tbody>
+    <tr><td data-l="Approach"><strong>Fresh tmpfs <code class="inline">--user-data-dir</code> + wrapper deletes it (RECOMMENDED, primary)</strong></td><td data-l="Guarantee">Absolute — the files cease to exist; a reboot clears tmpfs even after a kill</td><td data-l="Downsides">Every launch is a first run (see the fresh-profile download cost in §6); no bookmarks/extensions unless the wrapper seeds them</td></tr>
+    <tr><td data-l="Approach"><code class="inline">ForceEphemeralProfiles</code> policy</td><td data-l="Guarantee">Strong, Google-supported</td><td data-l="Downsides">Still writes to disk during the session; relies on a clean exit</td></tr>
+    <tr><td data-l="Approach"><code class="inline">ClearBrowsingDataOnExitList</code> + session-only cookies</td><td data-l="Guarantee">Good for the listed data types</td><td data-l="Downsides">Only fires on a clean, complete exit; a crash/kill can leave residue</td></tr>
+    <tr><td data-l="Approach"><code class="inline">--incognito</code> every launch</td><td data-l="Guarantee">Nothing written for history/cookies</td><td data-l="Downsides">Detectable by sites, some logins behave differently, extensions off by default; a window left open = session alive</td></tr>
+    <tr><td data-l="Approach"><code class="inline">--guest</code></td><td data-l="Guarantee">Nothing saved, no profile at all</td><td data-l="Downsides">No extensions, no settings carry-over; some sites treat it oddly. Can be forced with <code class="inline">BrowserGuestModeEnforced: true</code></td></tr>
+    <tr><td data-l="Approach">Persistent profile + settings only</td><td data-l="Guarantee">Weakest</td><td data-l="Downsides">One missed setting = silent persistence. Do not use.</td></tr>
+  </tbody>
+</table>
+<p><strong>Recommended stack:</strong> tmpfs wrapper (the guarantee) + the policy file above (defence in depth — it also governs any accidental non-wrapper launch).</p>
+<p class="src">Sources: <a href="https://support.google.com/chrome/a/answer/10686330">support.google.com — ClearBrowsingDataOnExitList</a>; <a href="https://support.google.com/chrome/a/answer/9302896">support.google.com — ephemeral profiles</a>; <a href="https://support.google.com/chrome/a/answer/9025927">support.google.com — Linux policy locations</a>.</p>
+
+<h2 id="viewport"><span class="num">03</span>Phone vs tablet viewport — full screen on phone</h2>
+<div class="callout amber">
+  <strong>Key technical fact — don’t be fooled by a narrow window</strong>
+  There is <strong>no Chromium command-line flag that sets the layout viewport + mobile rendering</strong>. <code class="inline">--window-size</code> sizes the <em>window</em>; <code class="inline">--user-agent</code> changes only the UA string (and, in current Chrome, not the <code class="inline">Sec-CH-UA-*</code> client hints by itself). True mobile emulation — viewport, <code class="inline">mobile: true</code> (meta-viewport honoured, overlay scrollbars), touch, device pixel ratio, UA + client hints — is a DevTools/CDP operation: <code class="inline">Emulation.setDeviceMetricsOverride</code> + <code class="inline">Emulation.setTouchEmulationEnabled</code> + <code class="inline">Emulation.setUserAgentOverride</code>, or DevTools Device Mode (F12 → Ctrl+Shift+M) interactively. Any recipe claiming <code class="inline">--window-size</code> alone gives a “phone view” is wrong.
+</div>
+<p>The sanest mechanism is exactly two preconfigured wrappers. The phone wrapper follows Geoffrey’s device: when he is on his phone, the browser is phone-sized, <strong>full screen</strong>, aligned to the harness display, and never in desktop mode. When he is on his tablet, desktop mode by default.</p>
+
+<p class="codelabel">browse-phone — owner on his phone: phone-sized, FULL SCREEN</p>
+<div class="codeblock">
+  <button class="copybtn" type="button" data-copy="phone">Copy</button>
+<pre id="phone">#!/usr/bin/env bash
+# browse-phone — owner is on his phone: phone-sized, FULL SCREEN
+PROFILE=$(mktemp -d /dev/shm/vmphone.XXXXXX)   # or /tmp if /dev/shm is small
+chromium --user-data-dir="$PROFILE" --no-first-run \
+  --start-fullscreen \
+  --window-size=412,915 --force-device-scale-factor=2.625 \
+  --user-agent="Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36" \
+  --blink-settings=imagesEnabled=false --disable-background-networking --disable-component-update \
+  "$@"
+rm -rf "$PROFILE"
+# If the session is CDP-driven, also send:
+#   Emulation.setDeviceMetricsOverride {width:412, height:915, deviceScaleFactor:2.625, mobile:true}
+#   Emulation.setUserAgentOverride with the matching UA + client hints.
+# Substitute Geoffrey's actual phone model / Android / Chrome version.</pre>
+</div>
+<ul>
+  <li><strong><code class="inline">--start-fullscreen</code>, not <code class="inline">--kiosk</code>.</strong> <code class="inline">--start-fullscreen</code> is F11 pressed at startup — <strong>exitable</strong> with F11/Esc, right for an agent that may need the UI back. <code class="inline">--kiosk</code> is locked fullscreen with no tabs/address bar and no F11 exit, designed for unattended displays, and it fights multi-tab work. Use kiosk only if the VM is ever turned into a true single-page display.</li>
+  <li>Fullscreen does not change the viewport the page sees — the CDP metrics override (or a window actually sized 412×915) does. Do both.</li>
+</ul>
+
+<p class="codelabel">browse-tablet — owner on his tablet: desktop-class</p>
+<div class="codeblock">
+  <button class="copybtn" type="button" data-copy="tablet">Copy</button>
+<pre id="tablet">#!/usr/bin/env bash
+# browse-tablet — owner is on his tablet: desktop-class
+PROFILE=$(mktemp -d /dev/shm/vmtablet.XXXXXX)
+chromium --user-data-dir="$PROFILE" --no-first-run \
+  --window-size=1280,800 \
+  --blink-settings=imagesEnabled=false --disable-background-networking --disable-component-update \
+  "$@"
+rm -rf "$PROFILE"</pre>
+</div>
+<p>Tablet = default desktop UA (no <code class="inline">--user-agent</code> override), no fullscreen, no mobile emulation. If a specific tablet site misbehaves, the fallback is CDP metrics with <code class="inline">mobile:false</code> at the tablet’s CSS resolution — not a mobile UA. Check effective switches any time at <code class="inline">chrome://version</code>.</p>
+<p class="src">Sources: <a href="https://developer.chrome.com/docs/devtools/device-mode/">developer.chrome.com — Device Mode</a> (“first-order approximation”); <a href="https://www.chromium.org/developers/how-tos/run-chromium-with-flags/">chromium.org — running with flags</a>.</p>
+
+<h2 id="lean"><span class="num">04</span>Text / HTML-only lean browsing — and its trade-offs for forms</h2>
+<p>On top of images-off, in the policy file and wrappers. The goal is the smallest possible page: HTML and its form inputs, nothing decorative.</p>
+<table>
+  <thead><tr><th>Lever</th><th>Setting</th><th>Trade-off</th></tr></thead>
+  <tbody>
+    <tr><td data-l="Lever">Autoplay / media</td><td data-l="Setting"><code class="inline">AutoplayAllowed: false</code>; flag <code class="inline">--autoplay-policy=document-user-activation-required</code></td><td data-l="Trade-off"><span class="notpossible">Not possible</span> to block <code class="inline">&lt;video&gt;</code>/media <em>loading</em> globally by policy — there is no <code class="inline">DefaultMediaSetting</code>. Closest: autoplay off + CDP Fetch/request interception aborting <code class="inline">media</code>/<code class="inline">image</code>/<code class="inline">font</code> resource types, or a blocklist extension</td></tr>
+    <tr><td data-l="Lever">Popups / notifications</td><td data-l="Setting"><code class="inline">DefaultPopupsSetting: 2</code>, <code class="inline">DefaultNotificationsSetting: 2</code></td><td data-l="Trade-off">Some SSO/2FA flows open popups — allowlist per URL if one breaks</td></tr>
+    <tr><td data-l="Lever">JavaScript</td><td data-l="Setting"><strong>Leave ON</strong> — <code class="inline">DefaultJavaScriptSetting: 1</code></td><td data-l="Trade-off"><strong>Do not disable JS globally.</strong> Modern login forms, TOTP entry, CAPTCHAs and most form validation are JS. <code class="inline">--disable-javascript</code> / setting 2 is only viable for known static pages. This is the single most common way people break this use-case</td></tr>
+    <tr><td data-l="Lever">Remote fonts</td><td data-l="Setting">Flag <code class="inline">--disable-remote-fonts</code></td><td data-l="Trade-off">Falls back to system fonts; harmless for forms, tiny layout shifts. <span class="notpossible">Not possible</span> as a policy — no <code class="inline">DefaultWebFontsSetting</code> exists</td></tr>
+    <tr><td data-l="Lever">GPU</td><td data-l="Setting"><code class="inline">--disable-gpu</code> (+ optionally <code class="inline">--disable-3d-apis</code>)</td><td data-l="Trade-off">In a VM with no real GPU this usually <em>helps</em> stability and changes nothing for DOM work; canvas/WebGL-heavy pages and some CAPTCHAs degrade</td></tr>
+    <tr><td data-l="Lever">Preload / prefetch</td><td data-l="Setting">See §6</td><td data-l="Trade-off">None for forms</td></tr>
+    <tr><td data-l="Lever">Service workers / background sync</td><td data-l="Setting">No global policy/switch exists (see §6)</td><td data-l="Trade-off">The ephemeral profile makes them moot across sessions</td></tr>
+  </tbody>
+</table>
+<p class="src">Sources: Chromium switches source (<code class="inline">content_switches.cc</code> — <code class="inline">disable-gpu</code>, <code class="inline">disable-remote-fonts</code>); autoplay policy at <a href="https://www.chromium.org/audio-video/autoplay/">chromium.org/audio-video/autoplay</a>.</p>
+
+<h2 id="totp"><span class="num">05</span>Google Authenticator (TOTP) — the sole second factor</h2>
+<p>The sign-in choreography Geoffrey set: Lum enters the saved vault password first, Geoffrey reads the current Authenticator code aloud, Lum enters it. Codes are never stored. For that to hold up, four rules apply on every service:</p>
+<ol>
+  <li><strong>Enrol TOTP, then remove weaker fallbacks where the service allows it</strong> (SMS especially) — otherwise “TOTP-only” is fiction; the account still accepts SMS.</li>
+  <li><strong>Generate recovery/backup codes at enrolment and store them in a password manager / secure vault — never in the browser, never in the VM.</strong> Google’s are 10 single-use 8-digit codes; regenerating invalidates the old set. GitHub’s are 16 single-use codes, and GitHub states support cannot restore access if TOTP + recovery are both lost.</li>
+  <li><strong>Also save the TOTP secret/seed</strong> (the “can’t scan it?” key) into the password manager at enrolment — that is what makes a lost phone a non-event.</li>
+  <li>Google Authenticator’s own cloud sync is optional (“Use without an account” exists) — syncing seeds to the Google account is convenient but ties 2FA recovery to that account’s security.</li>
+</ol>
+
+<div class="grid">
+  <div class="card">
+    <h3>Google</h3>
+    <p><strong>Where:</strong> myaccount.google.com → Security &amp; sign-in → 2-Step Verification → <strong>Authenticator app / Set up authenticator</strong>. TOTP supported: <strong>yes</strong>.</p>
+    <p>Google will still offer Google Prompt / passkey / SMS if configured — remove SMS and don’t enrol passkeys if TOTP-only is strict. Google notes the authenticator option can take up to 7 days to appear on some accounts. Risk challenges are separate from 2-Step Verification — see §7/§8. Keep Google Prompt available on the phone as the <em>approval</em> path even in a TOTP-primary setup.</p>
+  </div>
+  <div class="card">
+    <h3>GitHub</h3>
+    <p><strong>Where:</strong> Profile → Settings → <strong>Password and authentication</strong> → Enable two-factor authentication → TOTP app (QR or setup key). TOTP supported: <strong>yes — GitHub’s recommended primary method</strong>.</p>
+    <p>SMS exists but GitHub itself recommends against it; security keys/passkeys can only be added <em>after</em> TOTP. Expect a 28-day 2FA check-up after enrolment. GitHub has <strong>no “remember this device” 2FA skip</strong> — trust is just the session cookie, so the §2 wipe = TOTP at every login, cleanly.</p>
+  </div>
+  <div class="card">
+    <h3>Facebook</h3>
+    <p><strong>Where:</strong> Accounts Center → Password and security → Two-factor authentication → pick the Facebook account → <strong>Authentication app</strong>. TOTP supported: <strong>yes</strong>.</p>
+    <p>Recovery codes: … → Additional methods → Recovery codes (8-digit, 10 codes). See the Meta warning below.</p>
+  </div>
+  <div class="card">
+    <h3>Instagram</h3>
+    <p><strong>Where:</strong> Same Accounts Center path, pick the Instagram account → Authentication app (SMS/WhatsApp are the alternatives offered). TOTP supported: <strong>yes</strong>.</p>
+    <p>2FA is <strong>per account</strong> — setting up Facebook does <em>not</em> set up Instagram. Do each linked account.</p>
+  </div>
+  <div class="card">
+    <h3>Threads</h3>
+    <p><strong>Where:</strong> No separate 2FA for Instagram-based profiles: Threads → Accounts Center → Password and security → Two-factor authentication → select account. TOTP: <strong>via the Instagram/Meta account</strong>.</p>
+    <p>Enrolling Instagram TOTP covers Threads sign-in for Instagram-linked profiles. Threads profiles created with an email/phone instead have their own Meta-account 2FA.</p>
+  </div>
+  <div class="card">
+    <h3>Meta Business / Business Suite</h3>
+    <p>Business accounts ride on the <em>personal</em> account’s Accounts Center 2FA; business settings may additionally require 2FA for all admins. TOTP: <strong>via the personal account</strong>.</p>
+    <p>If the business enforces 2FA, a personal account without it gets blocked from the business — enrol the personal account first.</p>
+  </div>
+  <div class="card">
+    <h3>TikTok</h3>
+    <p><strong>Where (app):</strong> Profile → ☰ → Settings and privacy → <strong>Security &amp; permissions → 2-step verification</strong> → Authenticator app. Ads Manager/Business also offers authenticator under User settings → Account security → 2-step verification.</p>
+    <p><span class="notpossible">Not possible</span> <strong>TOTP as the sole method on TikTok.</strong> TikTok requires <strong>at least two</strong> verification methods to turn 2-step verification on. Closest compliant setup: <strong>Authenticator + Email</strong> — avoid SMS as the second method.</p>
+  </div>
+</div>
+
+<div class="callout red">
+  <strong>Meta is the worst of the set — expect checkpoints, not just codes</strong>
+  Meta demands 2FA when a login comes from a browser/device it doesn’t recognise, and it needs to <em>remember</em> the browser to recognise it. Clearing on close therefore means a code at every login — and VM logins may additionally be pushed into “approve from another device” / login-approval loops or checkpoints rather than a plain TOTP prompt, especially when the VM’s IP geolocation is far from Geoffrey’s. Keeping the phone signed into Facebook/Instagram is the pressure valve: approvals can be confirmed there. <strong>Do not repeatedly retry a checkpointed login — that escalates it.</strong>
+</div>
+
+<h3>Why “remember this device” can never be the middle ground</h3>
+<p>“Remember / trust this device” <em>is</em> a persistent cookie/token — that is the whole mechanism (Microsoft documents it literally as a persistent cookie; clearing cookies, a new profile, or incognito silently ends it). It is therefore fundamentally incompatible with §2’s no-persistence rule. The only middle grounds live <em>outside</em> the VM browser: (1) approve the VM login from a device that <em>is</em> allowed to persist — Google prompt / Meta login approval on the phone, so the trust lives on the phone, not the VM; (2) don’t log in via the browser at all — use APIs (§8).</p>
+<p class="src">Sources: <a href="https://support.google.com/accounts/answer/1066447">support.google.com — Authenticator setup</a>; <a href="https://support.google.com/accounts/answer/1187538">support.google.com — backup codes</a>; <a href="https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication">docs.github.com — configuring 2FA</a>; TikTok two-method requirement via <a href="https://informationsecurityasia.com/tiktok-two-factor-authentication/">informationsecurityasia.com</a>; Threads via <a href="https://www.mosaicbrowser.com/guides/set-up-two-factor-authentication-on-threads">mosaicbrowser.com</a>.</p>
+
+<h2 id="bandwidth"><span class="num">06</span>Bandwidth minimisation — the overriding goal</h2>
+<p>Minimum bandwidth is the point: the browser only fills forms, then hands off to APIs. One honest caveat first — the <em>remote-display stream</em> to Geoffrey’s phone/tablet may cost more than the page traffic itself. A phone-sized, fullscreen, mostly-static text page (§3) is also the cheapest thing to stream.</p>
+
+<figure class="chart">
+  <figcaption>What a typical page actually weighs</figcaption>
+  <p class="sub">Median page weight, HTTP Archive Web Almanac 2024. Images are roughly a third to two-fifths of every page — which is why §1 is the biggest single win.</p>
+  <svg viewBox="0 0 780 252" width="100%" role="img" aria-label="Bar chart of median page weight components in kilobytes: mobile total 2311, desktop total 2652, images 900 mobile and 1054 desktop, JavaScript 558 mobile and 613 desktop, fonts 111, HTML 18">
+    <style>
+      .bar-m{fill:#0b6b5e}.bar-d{fill:#8aa39d}.bar-h{fill:#c98a1b}
+      .lbl{font:600 13px "IBM Plex Sans",sans-serif;fill:currentColor}
+      .val{font:500 13px "IBM Plex Mono",monospace;fill:currentColor}
+      @media (prefers-color-scheme: dark){ .bar-d{fill:#5d7a73} }
+    </style>
+    <text x="0" y="18" class="lbl">Total page</text>
+    <rect x="150" y="4" width="436" height="16" rx="3" class="bar-m"/><text x="592" y="18" class="val">2,311 KB mobile</text>
+    <rect x="150" y="24" width="500" height="16" rx="3" class="bar-d"/><text x="592" y="38" class="val"></text>
+    <text x="652" y="38" class="val">2,652 KB desktop</text>
+    <text x="0" y="66" class="lbl">Images</text>
+    <rect x="150" y="52" width="170" height="16" rx="3" class="bar-m"/><text x="326" y="66" class="val">900 KB mobile · ~36–40%</text>
+    <rect x="150" y="72" width="199" height="16" rx="3" class="bar-d"/><text x="355" y="86" class="val">1,054 KB desktop</text>
+    <text x="0" y="114" class="lbl">JavaScript</text>
+    <rect x="150" y="100" width="105" height="16" rx="3" class="bar-m"/><text x="261" y="114" class="val">558 KB mobile · ~24%</text>
+    <rect x="150" y="120" width="116" height="16" rx="3" class="bar-d"/><text x="272" y="134" class="val">613 KB desktop</text>
+    <text x="0" y="162" class="lbl">Fonts</text>
+    <rect x="150" y="148" width="21" height="16" rx="3" class="bar-m"/><text x="177" y="162" class="val">≈111 KB</text>
+    <text x="0" y="196" class="lbl">HTML itself</text>
+    <rect x="150" y="182" width="6" height="16" rx="3" class="bar-h"/><text x="162" y="196" class="val">≈18 KB — the part this browser actually needs</text>
+    <text x="0" y="232" class="val">Shifter (Nov 2026): full load 2.0 MB vs 65 KB HTML-only (~28×).</text>
+  </svg>
+  <p class="src" style="margin-top:10px">Same measurements: blocking images+video+fonts saved a median ~30% (range 3–77% by site); blocking third-party domains as well saved ~78%. Sources: <a href="https://almanac.httparchive.org/en/2024/page-weight">almanac.httparchive.org — Page Weight 2024</a>; <a href="https://shifter.io/blog/how-much-bandwidth-does-a-web-page-cost">shifter.io — page bandwidth cost</a>.</p>
+</figure>
+
+<table>
+  <thead><tr><th>Lever</th><th>Mechanism</th><th>Saving / note</th></tr></thead>
+  <tbody>
+    <tr><td data-l="Lever">Images off</td><td data-l="Mechanism">§1 policy</td><td data-l="Saving / note">The single biggest page-level win: ~⅓–⅖ of a typical page</td></tr>
+    <tr><td data-l="Lever">Prefetch / prerender / preload</td><td data-l="Mechanism">Policy <code class="inline">NetworkPredictionOptions: 2</code> (0 = always, 1 = non-cellular only, 2 = never) + <code class="inline">DnsPrefetchingEnabled: false</code> + UI off at <code class="inline">chrome://settings/performance</code></td><td data-l="Saving / note">Stops paying for pages never visited</td></tr>
+    <tr><td data-l="Lever">Background networking</td><td data-l="Mechanism">Flag <code class="inline">--disable-background-networking</code> (extension updates, Safe Browsing service traffic, upgrade detector, translate, UMA)</td><td data-l="Saving / note">Part of the fresh-profile fix below</td></tr>
+    <tr><td data-l="Lever">Component updates</td><td data-l="Mechanism">Policy <code class="inline">ComponentUpdatesEnabled: false</code> and/or flag <code class="inline">--disable-component-update</code>; plus <code class="inline">--disable-features=OptimizationHints</code> and <code class="inline">--disable-optimization-guide-model-downloads-for-benchmarking</code></td><td data-l="Saving / note"><strong>Critical with ephemeral profiles:</strong> two independent Dec-2026 measurements found a <em>fresh</em> Chrome profile downloads ~43–92 MB in the background on first run (components + on-device ML models); the flag combination cut that to ~0.5 MB. Without these flags, a fresh tmpfs profile pays it <em>every launch</em>. Trade-off: schedule a periodic non-ephemeral run (or OS package updates) so components/browser still get security updates — do not disable updates permanently and forget</td></tr>
+    <tr><td data-l="Lever">Safe Browsing</td><td data-l="Mechanism"><code class="inline">--disable-background-networking</code> already quiets its list traffic</td><td data-l="Saving / note"><strong>Do not</strong> fully disable Safe Browsing (<code class="inline">SafeBrowsingEnabled: false</code>) for a bandwidth saving — the saving is small and it is a real phishing control on login pages, exactly this browser’s job</td></tr>
+    <tr><td data-l="Lever">Fonts</td><td data-l="Mechanism"><code class="inline">--disable-remote-fonts</code> (§4)</td><td data-l="Saving / note">~5% of a typical page</td></tr>
+    <tr><td data-l="Lever">Media / video</td><td data-l="Mechanism"><code class="inline">AutoplayAllowed: false</code> + <code class="inline">--autoplay-policy=document-user-activation-required</code>; true media <em>blocking</em> needs CDP request interception (abort <code class="inline">media</code>)</td><td data-l="Saving / note">Autoplay-off stops most accidental video bytes; a page can still download media on interaction. CDP blocking is worth it only if the agent drives via CDP anyway</td></tr>
+    <tr><td data-l="Lever">Service workers / background sync</td><td data-l="Mechanism"><span class="notpossible">Not possible</span> to disable globally by policy or UI in Chrome (no <code class="inline">DefaultServiceWorkersSetting</code>; no global off switch). Per-site background sync can be blocked at <code class="inline">chrome://settings/content/backgroundSync</code></td><td data-l="Saving / note">In practice the ephemeral profile deletes all service workers on exit, so their cost is bounded to one session</td></tr>
+    <tr><td data-l="Lever">Sync / sign-in</td><td data-l="Mechanism"><code class="inline">SyncDisabled: true</code>, <code class="inline">BrowserSignin: 0</code> (§2)</td><td data-l="Saving / note">No sync traffic, no profile download</td></tr>
+    <tr><td data-l="Lever">Cache</td><td data-l="Mechanism">Point <code class="inline">--disk-cache-dir</code> inside the tmpfs profile (the default)</td><td data-l="Saving / note">Cache dies with the profile; do <strong>not</strong> add a persistent cache to “save bandwidth” — it violates §2. Repeat visits within one session still benefit</td></tr>
+    <tr><td data-l="Lever">Data Saver / Lite Mode</td><td data-l="Mechanism"><strong>Does not exist any more.</strong> Chrome Lite Mode/Data Saver was removed in Chrome 100 (29 Mar 2022) and was Android-only</td><td data-l="Saving / note">There is no desktop/Chromium data-saver policy — <code class="inline">DataSaverEnabled</code> snippets circulating online are for a dead feature; do not use them. The policy+flags stack above is its replacement</td></tr>
+  </tbody>
+</table>
+
+<h3>Could a text/CLI approach replace the browser? Partially — and it’s the cheapest option where it works</h3>
+<ul>
+  <li><strong>Where it works:</strong> <code class="inline">curl</code>/<code class="inline">httpx</code> against a site’s own API/JSON endpoints, or plain server-rendered HTML forms; terminal browsers <strong>w3m / Lynx</strong> (both support forms and cookies) for simple login+form sites. Cost is the HTML-only figure above (~65 KB vs ~2 MB, and no remote-display stream at all if run in a terminal).</li>
+  <li><strong>Where it cannot work:</strong> w3m/Lynx execute <strong>no JavaScript at all</strong> — Google, Meta, GitHub and TikTok login flows (JS-heavy, risk-scored, CAPTCHA/device checks, TOTP screens rendered by JS) will not complete. <code class="inline">curl</code> form replay breaks on CSRF/JS tokens, fingerprinting and any 2FA step-up.</li>
+  <li><strong>Rule: browser (this recipe) for authentication and any JS login; CLI/API for everything after authentication</strong> — which is already Geoffrey’s stated workflow. Browsh (Firefox-rendered terminal UI) is a middle option but reintroduces a full browser’s weight server-side.</li>
+</ul>
+<p class="src">Sources: fresh-profile measurements via <a href="https://www.neerajbhatt.com/blog/what-a-fresh-chrome-profile-downloads">neerajbhatt.com</a> and <a href="https://nodemaven.com/blog/chrome-data-usage/">nodemaven.com</a>; w3m limits via <a href="https://maketecheasier.com/w3m-terminal-based-browser/">maketecheasier.com</a>.</p>
+
+<h2 id="sessions"><span class="num">07</span>Session inventory — only three lives</h2>
+<p><strong>Target state:</strong> persistent sessions exist only on these three. A fourth live session may be needed. Muse itself must be signed in with the same account on phone and tablet so chats and memory sync — that account sign-in is part of the tablet/phone lives, not an extra one.</p>
+<div class="device-row">
+  <div class="device"><b>Raspberry Pi desktop</b><span>Canton, MI — 1715 Whittier Drive. Will flag as a Linux environment from Canton.</span></div>
+  <div class="device"><b>Main tablet</b><span>Kept live. Muse signed in here too, same account as the phone.</span></div>
+  <div class="device"><b>Phone</b><span>Kept live. Carries Authenticator and all prompt approvals.</span></div>
+</div>
+<p>The tether-only second tablet must show <strong>no</strong> sessions — never log it in; if it ever appears in a list below, revoke it. The VM browser will appear transiently after a login and must be gone after the wrapper deletes the profile — verify it does not linger as a listed session; if a service keeps listing it, revoke it manually. The lists show device/browser + approximate location, and a single device can appear as multiple sessions (Google says so explicitly) — audit by “do I recognise every entry?”, not by counting to exactly three. Periodically confirm no other sessions are live, and that plugins/connectors are healthy.</p>
+<table>
+  <thead><tr><th>Service</th><th>View &amp; revoke</th><th>Audit notes</th></tr></thead>
+  <tbody>
+    <tr><td data-l="Service"><strong>Google</strong></td><td data-l="View & revoke">google.com/devices or myaccount.google.com → <strong>Security &amp; sign-in → Your devices → Manage all devices</strong> → select device/session → <strong>Sign out</strong>. Sign out <em>all</em> sessions sharing a device name if unsure</td><td data-l="Audit notes">Also audit third-party/API access separately at myaccount.google.com/permissions — a signed-out device list does not show OAuth grants (§8)</td></tr>
+    <tr><td data-l="Service"><strong>GitHub</strong></td><td data-l="View & revoke">Profile → Settings → <strong>Access → Sessions</strong> (github.com/settings/sessions): Web sessions → See more → <strong>Revoke session</strong>; GitHub Mobile sessions → <strong>Revoke</strong> (also removes that device as a 2FA option)</td><td data-l="Audit notes">Sessions page does <strong>not</strong> cover PATs, SSH keys or OAuth apps — audit Settings → Developer settings → Personal access tokens, SSH and GPG keys, and Applications → Authorized OAuth Apps separately</td></tr>
+    <tr><td data-l="Service"><strong>Meta (Facebook / Instagram / Threads)</strong></td><td data-l="View & revoke">Accounts Center → <strong>Password and security → Where you’re logged in</strong> → pick the Facebook or Instagram profile → <strong>Select devices to log out</strong> (direct: accountscenter.facebook.com/password_and_security/login_activity)</td><td data-l="Audit notes">One list per profile — check Facebook <em>and</em> Instagram profiles; Threads rides on the Instagram entry. Location shown is approximate (mobile/VPN can misplace it) — judge by device + time + location together</td></tr>
+    <tr><td data-l="Service"><strong>TikTok</strong></td><td data-l="View & revoke"><strong>App only:</strong> Profile → ☰ → Settings and privacy → <strong>Security (&amp; permissions) → Manage devices</strong> → trash/Remove per device</td><td data-l="Audit notes"><strong>No “log out all” button</strong> — remove one by one. The VM browser session, if it registers, must be removed here by hand</td></tr>
+  </tbody>
+</table>
+
+<h3>Does TOTP reduce location challenges? No.</h3>
+<p>Not directly, on any of these services. TOTP proves “someone with the seed”, once, at that login. Location/device challenges are a separate <em>risk</em> decision — IP, IP geolocation vs the Canton/Van Buren history, datacenter-vs-residential IP reputation, device/browser fingerprint, cookie history. No service documents TOTP enrolment as lowering that risk score, and a correct TOTP code can still be followed by a further challenge or an outright block: Google can present a login challenge or a “Sensitive action blocked — try from a device/location you normally use” verify-it’s-you challenge (and a newly-added device/key may need ~7 days’ association before it can satisfy sensitive-action checks); Meta can demand approval from an already-logged-in device. What TOTP <em>does</em> do: it satisfies the 2FA step deterministically, offline, without SMS deliverability or a prompt having to arrive — it removes one failure mode, not the location check.</p>
+<h3>What actually reduces false location flags</h3>
+<ol>
+  <li><strong>Consistent egress IP</strong> — same VM, same provider, same region, ideally a static/reserved IP; never hop regions or providers.</li>
+  <li><strong>Not a VPN/shared IP, and ideally not an obvious datacenter IP</strong> — datacenter ranges are recognisably non-residential and get elevated scrutiny from Meta/Google alike.</li>
+  <li><strong>Keep the three allowed devices signed in</strong> — they are the approval path (Google prompts go only to phones already signed in to the account) and living proof of the “usual location” pattern.</li>
+  <li><strong>Do sensitive actions (password/2FA changes, recovery-info changes) from the Pi at home</strong>, never from the VM.</li>
+  <li><strong>Don’t retry-storm a challenge</strong> — repeated failures escalate risk scoring on Google and Meta.</li>
+</ol>
+<div class="callout amber">
+  <strong>The datacenter-VM problem, plainly</strong>
+  If the VM’s egress IP geolocates outside Michigan (many providers’ nearest region is Chicago — usually tolerable — but some route via Virginia or further), every VM login will <em>always</em> look like a brand-new device in a new place, because §2 guarantees no cookie ever survives to say otherwise. TOTP does not fix this. <strong>Sanest mitigations, in order:</strong> (1) <strong>Route the VM’s egress through the home connection</strong> — the Pi in Canton is already there and always on: run it as a WireGuard server or Tailscale exit node (<code class="inline">sudo tailscale up --advertise-exit-node</code> on the Pi, approve in the Tailscale admin console, select it as exit node on the VM) so services see Geoffrey’s residential Canton IP. This is the only mitigation that removes the cause rather than softening it. Costs: home upload bandwidth/latency, the Pi must stay up, the home IP is dynamic (it will drift within the ISP’s local pool — still “Canton/Detroit metro, residential”, which is what risk engines reward). (2) If that’s not wanted: pin the VM to the geographically closest region (Chicago/Detroit-area if offered), get a static IP, and never change either — consistency partially rehabilitates even a datacenter IP over weeks. (3) Accept and choreograph the challenge: do VM logins with the phone in hand, approve Google prompts / Meta login approvals there, enter TOTP, finish, close the browser. Never schedule an unattended VM login to Google or Meta expecting it to just work.
+</div>
+<p class="src">Sources: <a href="https://support.google.com/accounts/answer/3067630">support.google.com — your devices</a>; <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/viewing-and-managing-your-sessions">docs.github.com — viewing and managing sessions</a>; <a href="https://support.google.com/accounts/answer/7026266">support.google.com — Google prompts</a>; exit node via <a href="https://techzei.com/tailscale-exit-node-subnet-router-home/">techzei.com</a>.</p>
+
+<h2 id="google"><span class="num">08</span>The Google admin / agent-identity route</h2>
+<p class="verdict">Short answer: no “known agent” shortcut exists for browser sign-ins. The API route is the real answer — and it is a good one.</p>
+<p>Geoffrey’s instinct was aimed at the right layer: the browser login is what Google location-locks; API access barely cares about location at all. Geoffrey also set Lum up with her own address — <strong>lum@eggiebagelface.art</strong>, redirecting to Lum’s current Muse mailbox — which fits the “assistant has her own identity” direction below. What follows is what the research actually found.</p>
+
+<h3>8.1 Workspace Admin console — what it requires, what it can and can’t do</h3>
+<ul>
+  <li><strong>A personal @gmail.com account has no Admin console, full stop.</strong> Google: “You must use an @yourdomain account to log into the Admin console. An @gmail.com address will not work.” Workspace requires a <strong>custom domain you own, verified via DNS</strong>, and it creates a <em>new organisation with new accounts</em> — you cannot bolt a domain/Admin console onto the existing personal Gmail account or migrate its identity into one. (Workspace Individual / Essentials keep a Gmail address but provide no full Admin console / no domain-wide delegation.)</li>
+  <li><strong>Geoffrey’s studio domains change the calculus:</strong> standing up Workspace on a studio domain is entirely feasible (he is super-admin), creating e.g. <code class="inline">owner@studio…</code> and — the useful part — <code class="inline">assistant@studio…</code> <strong>as the AI’s own user</strong>. That gives the assistant its own identity, mailbox and Drive, with access to Geoffrey’s resources granted by <em>sharing and delegation</em> instead of by impersonating him in a browser.</li>
+  <li><strong>Admin controls that do exist</strong> (Admin console → Security): enforce 2-Step Verification for the org; the 2SV device-trust toggle (“allow user to trust the device” vs force 2SV at every sign-in); web <strong>session length</strong> (default 14 days; custom durations need higher editions; Admin console itself is fixed at 1 hour); reset a user’s sign-in cookies / sign a user out; manage devices and OAuth app access (API controls — allow/block third-party apps, manage domain-wide delegation); and, reactively, <strong>temporarily turn off a stuck user’s login challenge for 10 minutes</strong> (Users → user → Security — Google stresses: only after credibly verifying the person).</li>
+  <li><strong>What no admin setting does:</strong> whitelist an IP, device or “agent” so Google’s risk engine stops issuing location challenges. Challenges remain Google-side and risk-based even for Workspace. <strong>Context-Aware Access</strong> (higher editions only — Enterprise/Frontline/Cloud Identity Premium class, not Business Starter/Standard) can <em>gate</em> app access on IP subnet / managed-device status / geography — it can only ever <strong>add blocks</strong>, never grant trust that softens a login challenge; and Google notes CAA does not restrict service-account API access at all. <strong>Verified Access / Endpoint Verification</strong> similarly attest a <em>managed Chrome device</em> to <em>enterprise apps</em> — not a consumer-login trust flag. Passkeys/security keys <em>satisfy</em> challenges strongly but don’t prevent them being issued; trusted devices are persistent cookies, which §2 forbids on the VM.</li>
+</ul>
+
+<h3>8.2 Service accounts + domain-wide delegation (Workspace only) — the agent done properly</h3>
+<ul>
+  <li>A <strong>service account</strong> is an identity belonging to an application/Google Cloud project (<code class="inline">name@project.iam.gserviceaccount.com</code>), authenticating with a key or attached credentials — <strong>no browser, no password, no location, ever.</strong> On its own it can only access its own data or resources explicitly shared with it.</li>
+  <li><strong>Domain-wide delegation (DWD):</strong> a Workspace <strong>super admin</strong> authorises the service account’s client ID + OAuth scopes in Admin console → Security → Access and data control → API controls → Manage Domain Wide Delegation; the service account can then <strong>impersonate any user in that domain</strong> for those scopes and call Gmail / Drive / Calendar APIs as them — completely outside the interactive sign-in risk system.</li>
+  <li><strong>Limits, plainly:</strong> Workspace domains only — a service account <strong>cannot</strong> be delegated into a personal @gmail.com account; the blast radius is large (any user, granted scopes) so grant minimal scopes (e.g. <code class="inline">gmail.modify</code>, not full <code class="inline">mail.google.com</code>, unless needed); a downloaded JSON key is a password-grade secret — store it in a vault, or better run the agent on GCP with the service account attached / workload identity so there is no key file at all.</li>
+  <li><strong>Often better than DWD for a one-person studio:</strong> give the assistant its <strong>own Workspace user</strong> (<code class="inline">assistant@studio…</code>) and share <em>to</em> it — Gmail <strong>delegation</strong> (Geoffrey grants the assistant user delegate access: read/send/delete mail as him, without his password; Workspace admin first enables Mail delegation under Apps → Gmail → User settings; personal Gmail also supports delegation, up to 10 delegates, via Gmail Settings → Accounts and Import → “Grant access to your account”), Drive folder sharing, Calendar sharing. The assistant then authenticates <em>as itself</em> via OAuth (§8.3) and never touches Geoffrey’s credentials or sessions. Delegation covers Gmail only — Drive/Calendar use their own sharing, which is fine.</li>
+</ul>
+
+<h3>8.3 OAuth API access for the personal Gmail — durable tokens, no browser logins</h3>
+<p>This is how every legitimate connector/automation gets durable access to a personal account, and it is available today:</p>
+<ol>
+  <li>Create a Google Cloud project (as the personal account), enable Gmail/Drive/Calendar APIs, create an <strong>OAuth client</strong>, configure the consent screen as <strong>External</strong>.</li>
+  <li><strong>Do the consent flow exactly once</strong>, from a trusted, persistent device (the Pi or the phone at home) — password + TOTP there, once.</li>
+  <li>The app receives a short-lived access token (~1 h) plus a <strong>refresh token</strong>. The agent/VM stores <em>only the refresh token</em> (in a vault/secret store, not the browser profile) and mints access tokens server-side forever after. <strong>API calls carry no browser session, no cookies and no device fingerprint — the interactive location-challenge system is simply not in this path.</strong> The VM’s datacenter IP does not trigger sign-in challenges for token-based API calls.</li>
+  <li><strong>Traps:</strong> an External app left in <strong>Testing</strong> status issues refresh tokens that <strong>expire after 7 days</strong> — click <strong>Publish app → In production</strong> before minting the token you keep (unverified is fine for personal use: expect the “unverified app” warning screen at consent and a 100-user cap, both irrelevant for one user; Gmail read/modify scopes are <em>restricted</em> scopes that would require verification + a CASA security assessment for a <em>public</em> app — personal/single-user use is the recognised exception). A <strong>Personal-mode</strong> app (only-user = creator) avoids the cap/warning/expiry entirely where offered.</li>
+  <li><strong>Revocation &amp; audit:</strong> myaccount.google.com/permissions (and Security → Your connections to third-party apps) → select the app → <strong>Remove Access</strong> — immediate; note that changing the password or signing out devices does <strong>not</strong> reliably revoke OAuth grants, so this page is the audit that matters, and it belongs in the §7 inventory routine. Refresh tokens also die if unused ~6 months.</li>
+</ol>
+
+<h3>8.4 Verdict</h3>
+<table>
+  <thead><tr><th>Account</th><th>Recommended agent route</th></tr></thead>
+  <tbody>
+    <tr><td data-l="Account"><strong>Personal @gmail.com (main account)</strong></td><td data-l="Recommended route"><strong>OAuth (§8.3)</strong> for Gmail/Drive/Calendar via APIs; browser logins from the VM only for the rare thing APIs can’t do, with TOTP + phone prompt approval, ideally over the home exit node (§7)</td></tr>
+    <tr><td data-l="Account"><strong>Studio domain(s)</strong></td><td data-l="Recommended route"><strong>Worth standing up Workspace</strong> — not for Admin-console magic over sign-ins (there is none), but to give the assistant <strong>its own user</strong> (<code class="inline">assistant@…</code>) + Gmail delegation / Drive &amp; Calendar sharing, or, for unattended server automation, a <strong>service account with narrowly-scoped DWD</strong>. Either way the assistant stops borrowing Geoffrey’s identity</td></tr>
+    <tr><td data-l="Account"><strong>“Add the assistant’s email as a trusted agent to ease browser location locks”</strong></td><td data-l="Recommended route"><span class="notpossible">Not possible</span> <strong>No such Google program exists</strong>, for consumer or Workspace accounts. Anyone selling one is selling a VPN/residential-proxy workaround (§7), not a Google feature</td></tr>
+  </tbody>
+</table>
+<p class="src">Sources: <a href="https://support.google.com/a/thread/407384924">support.google.com — Admin console needs a domain account</a>; <a href="https://knowledge.workspace.google.com/admin/security/protect-google-workspace-accounts-with-security-challenges">knowledge.workspace.google.com — security challenges</a>; <a href="https://developers.google.com/identity/protocols/oauth2/service-account">developers.google.com — service accounts &amp; DWD</a>; <a href="https://support.google.com/cloud/answer/7454865">support.google.com — OAuth token expiry</a>; <a href="https://knowledge.workspace.google.com/admin/gmail/let-users-delegate-access-to-a-gmail-account">knowledge.workspace.google.com — Gmail delegation</a>.</p>
+
+<h2 id="checklist"><span class="num">09</span>Implementation checklist — in order</h2>
+<ol class="steps">
+  <li><b>Install the policy file</b> to <code class="inline">/etc/chromium/policies/managed/hardening.json</code> (Chromium) or <code class="inline">/etc/opt/chrome/policies/managed/hardening.json</code> (Chrome) with the §2/§4/§6 contents; make the <code class="inline">managed/</code> directory non-writable by non-admins.</li>
+  <li><b>Write the two wrappers</b> (§3): tmpfs <code class="inline">mktemp</code> profile, lean flags (<code class="inline">--blink-settings=imagesEnabled=false --disable-background-networking --disable-component-update --disable-features=OptimizationHints --disable-gpu --disable-remote-fonts --autoplay-policy=document-user-activation-required --no-first-run</code>); phone adds mobile UA + <code class="inline">--start-fullscreen</code> + the CDP device-metrics step; both <code class="inline">rm -rf</code> the profile on exit.</li>
+  <li><b>Decide egress:</b> Tailscale/WireGuard exit node on the Canton Pi (preferred, §7) <em>or</em> a static IP in the closest VM region — then never change it.</li>
+  <li><b>Verify:</b> <code class="inline">chrome://policy</code> shows all policies OK; <code class="inline">chrome://settings/content/images</code> locked off; load a test page (no images, ~KBs transferred); close the browser, confirm the profile directory is gone and no <code class="inline">chromium</code> process lingers (background mode off).</li>
+  <li><b>Enrol TOTP everywhere</b> (§5), in this order per service: authenticator app → save seed + recovery codes to the password manager → remove SMS fallback where allowed (not TikTok — set its second method to Email). Keep Google Prompt available on the phone as the <em>approval</em> path even in a “TOTP-primary” setup.</li>
+  <li><b>Session audit</b> (§7): revoke everything except Pi, main tablet, phone on Google, GitHub (+PATs/SSH/OAuth), Meta (both profiles), TikTok. Confirm the tether-only tablet shows nothing. Add OAuth grants (myaccount.google.com/permissions) to the same audit.</li>
+  <li><b>Google API route</b> (§8): personal Gmail → own Cloud project, publish the OAuth app <strong>In production</strong>, consent once from the Pi/phone, store the refresh token in the vault. Studio domain → Workspace + <code class="inline">assistant@</code> user + delegation/sharing (or scoped DWD service account).</li>
+  <li><b>Schedule:</b> a monthly session/OAuth audit (§7), and a periodic browser/component update run so §6’s update suppression never becomes permanent.</li>
+</ol>
+
+<h2 id="caveats"><span class="num">10</span>Caveats &amp; what could not be verified</h2>
+<ul>
+  <li>Exact current Chrome version behaviour of <code class="inline">--blink-settings</code>, <code class="inline">--disable-optimization-guide-model-downloads-for-benchmarking</code> and similar switches is version-sensitive (Chromium itself warns switches “may break, change, or be removed”); verify at <code class="inline">chrome://version</code> on the deployed build. Fresh-profile background-download figures (~43–92 MB → ~0.5 MB) come from two independent single-machine Dec-2026 measurements, not Google.</li>
+  <li>Meta menu labels are mid-migration (Accounts Center “Password and security” vs newer “Login and security” / “Meta Account”); paths in §5/§7 may differ slightly by app version/region. Threads 2FA for newer email/phone-created profiles is less well documented than the Instagram-linked case.</li>
+  <li>TikTok’s menu likewise varies (“Security” vs “Security &amp; permissions”); the two-method minimum was consistent across all sources found.</li>
+  <li><strong>Open question:</strong> whether a given VM provider’s IP geolocates to Michigan/Chicago, and its reputation with Google/Meta, cannot be known until tested with the actual provider/IP.</li>
+  <li><strong>Open question:</strong> Authenticator setup state at the time of the order was “barely set up” — §5 is the proper-setup path for all seven services, but enrolment itself still has to be done service by service, with recovery codes saved as you go.</li>
+</ul>
+
+<footer>
+  <p>Built from deep research read 4 Dec 2026 (America/Detroit). Policy names/values are from Google’s Chrome Enterprise policy documentation and Chromium source unless flagged otherwise; 2FA/session paths are from the services’ own help/docs where available. Anything not actually possible is flagged <strong>NOT POSSIBLE</strong> in place, with the closest alternative. Standing rule this page encodes: VM browser always logged out; only the Pi, main tablet, and phone stay live.</p>
+</footer>
+
+</div>
+<script>
+  document.querySelectorAll('.copybtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-copy');
+      var el = document.getElementById(id);
+      if(!el) return;
+      var text = el.innerText;
+      function done(){ var old = btn.textContent; btn.textContent = 'Copied ✓'; setTimeout(function(){ btn.textContent = old; }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch(e){}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+</script>
+</body>
+</html>

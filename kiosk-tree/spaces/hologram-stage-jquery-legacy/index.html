@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Hologram Stage — jQuery Legacy</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick-theme.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Mono:wght@400;600;700&family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060714; --bg2:#0d1026; --ink:#eefcff; --muted:#9fb3c8; --line:rgba(255,255,255,.16);
+  --glass:rgba(13,18,38,.58); --glass2:rgba(255,255,255,.08);
+  --cyan:#67f3ff; --violet:#b18cff; --gold:#e9c979; --pink:#ff7ad9;
+  --accent:var(--cyan);
+  --bottom-padding:0px;
+}
+@media(prefers-color-scheme:light){
+  :root{--bg:#d9e6ea;--bg2:#eef4f2;--ink:#0b1220;--muted:#475569;--line:rgba(10,20,40,.14);--glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.55)}
+}
+*{box-sizing:border-box} html,body{margin:0}
+body{font-family:"Archivo",system-ui,sans-serif;background:radial-gradient(900px 600px at 20% -10%, color-mix(in srgb,var(--accent) 22%, transparent), transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);min-height:100vh;overflow-x:hidden;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{font:inherit;min-height:44px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.display{font-family:"Michroma",sans-serif;letter-spacing:.02em}
+
+/* LAYER STACK */
+.stage-wrap{position:relative;margin:12px;border-radius:28px;overflow:hidden;border:1px solid var(--line);min-height:560px;background:#05060f;isolation:isolate}
+@media(min-width:860px){.stage-wrap{margin:18px 22px;min-height:620px}}
+/* L1 scene bed */
+.layer-bed{position:absolute;inset:0;z-index:1;background:
+ radial-gradient(600px 300px at 50% 110%, rgba(103,243,255,.28), transparent 60%),
+ linear-gradient(180deg,#070822 0%,#0a1030 48%,#04040a 100%)}
+.layer-bed:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;transform:perspective(600px) rotateX(58deg) scale(1.6);transform-origin:bottom;opacity:.7}
+.layer-bed:after{content:"";position:absolute;left:0;right:0;top:46%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.6;box-shadow:0 0 24px var(--accent)}
+/* L2 parallax textures */
+.layer-tex{position:absolute;inset:0;z-index:2;pointer-events:none}
+.tex{position:absolute;border-radius:999px;filter:blur(1px);opacity:.55;will-change:transform}
+.tex-a{width:340px;height:340px;left:-60px;top:40px;background:radial-gradient(circle,transparent 40%, color-mix(in srgb,var(--accent) 55%, transparent) 100%);border:1px solid color-mix(in srgb,var(--accent) 40%, transparent)}
+.tex-b{width:220px;height:220px;right:8%;top:18%;background:conic-gradient(from 0deg, transparent, var(--violet), transparent, var(--pink), transparent);border-radius:38% 62% 55% 45%;opacity:.28}
+.tex-c{width:520px;height:120px;left:10%;bottom:18%;background:linear-gradient(90deg,transparent, rgba(255,255,255,.18),transparent);transform:rotate(-6deg);border-radius:50%}
+.smoke{position:absolute;left:6%;bottom:22%;font-size:11px;letter-spacing:.28em;color:rgba(255,255,255,.55)}
+/* L3 slideshow */
+.layer-show{position:relative;z-index:3;padding:18px 14px 54px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.badge{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#dffaff}
+.badge.gold{color:var(--gold);border-color:rgba(233,201,121,.4)}
+h1{font-family:"Michroma",sans-serif;font-size:clamp(28px,6vw,54px);line-height:.95;margin:14px 0 6px;color:white;text-shadow:0 0 30px rgba(103,243,255,.35)}
+h1 span{color:var(--accent)}
+.sub{color:#cbd5e1;max-width:560px;line-height:1.5;font-size:15px}
+/* Slick overrides - glass */
+.stage-carousel{margin-top:18px}
+.slide{padding:6px}
+.slide-card{border-radius:22px;padding:20px;min-height:250px;background:linear-gradient(145deg, rgba(255,255,255,.14), rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(18px);color:white;position:relative;overflow:hidden}
+.slide-card:before{content:attr(data-num);position:absolute;right:12px;top:2px;font-family:"Michroma";font-size:72px;opacity:.14}
+.slide-card h3{font-family:"Michroma";font-size:20px;margin:8px 0}
+.slide-card p{color:#dbeafe;line-height:1.6;max-width:520px}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{font-family:"IBM Plex Mono";font-size:11px;padding:7px 9px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.16)}
+.slick-dots li button:before{color:white;font-size:10px;opacity:.5}
+.slick-dots li.slick-active button:before{color:var(--accent);opacity:1}
+.slick-prev,.slick-next{width:44px;height:44px;z-index:5}
+.slick-prev{left:2px}.slick-next{right:2px}
+.slick-prev:before,.slick-next:before{font-size:28px;color:var(--accent)}
+/* L4 glass + hologram label inside stage */
+.holo-label{position:absolute;z-index:4;right:14px;bottom:14px;max-width:260px;padding:12px 14px;border-radius:16px;background:rgba(4,10,20,.62);border:1px solid rgba(103,243,255,.35);backdrop-filter:blur(14px);color:#dffaff}
+.holo-label b{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.12em;color:var(--accent)}
+.holo-label p{margin:6px 0 0;font-size:12px;line-height:1.5;color:#cbd5e1}
+
+/* FOLLOWER - priority */
+#holoFollower{position:fixed;left:0;top:0;width:168px;height:196px;z-index:999;pointer-events:none;transform:translate(-50%,-88%);filter:drop-shadow(0 0 18px rgba(103,243,255,.55))}
+#holoCanvas{width:100%;height:100%;display:block}
+.holo-fallback{position:absolute;inset:18px 28px 28px;border:1px solid var(--accent);border-radius:50% 50% 18px 18px;display:none;place-items:center;text-align:center;font-family:"IBM Plex Mono";font-size:11px;color:var(--accent);background:radial-gradient(circle at 50% 30%, rgba(103,243,255,.25), transparent)}
+.holo-base{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);width:110px;height:22px;border-radius:50%;border:2px solid var(--accent);opacity:.8;box-shadow:0 0 0 6px rgba(103,243,255,.08),0 0 24px var(--accent);animation:pulseRing 2s infinite}
+@keyframes pulseRing{50%{transform:translateX(-50%) scale(1.08);opacity:.5}}
+.ping{position:fixed;z-index:998;pointer-events:none;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--accent);animation:pingFade .9s ease-out forwards}
+.ping.star{border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);background:var(--accent);border:none}
+@keyframes pingFade{to{transform:translate(-50%,-50%) scale(2.6) rotate(90deg);opacity:0}}
+
+/* 4x4 MATRIX */
+.section{padding:6px 14px 0;max-width:1180px;margin:0 auto}
+.section h2{font-family:"Michroma";font-size:16px;letter-spacing:.04em;margin:16px 0 10px}
+.matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:640px){.matrix{grid-template-columns:repeat(2,1fr)}}
+.cell{padding:13px;border-radius:16px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(16px);min-height:86px}
+.cell b{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.12em;color:var(--accent)}
+.cell p{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+.cell.active{outline:2px solid color-mix(in srgb,var(--accent) 55%, transparent)}
+
+/* GUI PAGER - Motion 1: swipe L/R, scroll U/D inside */
+.pager-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dots{display:flex;gap:6px}.dot{width:10px;height:10px;border-radius:50%;background:var(--line);border:none;min-height:10px;padding:0}.dot.on{background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.pager-viewport{overflow:hidden;border-radius:24px}
+.pager-track{display:flex;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.gui{flex:0 0 100%;padding:16px;border-radius:24px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(20px);max-height:340px;overflow-y:auto;overscroll-behavior:contain}
+.gui h3{margin:0 0 4px;font-family:"Michroma";font-size:15px}
+.gui .hint{color:var(--muted);font-size:13px;line-height:1.5}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--glass2);color:var(--ink);padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+.btn.primary{background:var(--accent);color:#04121a;border-color:transparent}
+.btn.on{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.kv:last-child{border:none}
+.status{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono";font-size:11px}
+.status i{width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block;box-shadow:0 0 10px #34d399}
+.status.amber i{background:#fbbf24;box-shadow:0 0 10px #fbbf24}
+.progress{height:8px;border-radius:999px;background:rgba(128,128,128,.25);overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;width:18%;background:linear-gradient(90deg,var(--accent),var(--violet));transition:width .3s}
+.navrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.floaty{animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.floaty,#holoFollower{animation:none!important}}
+footer{padding:18px 16px 28px;color:var(--muted);font-size:12px;line-height:1.6;max-width:1180px;margin:0 auto;font-family:"IBM Plex Mono"}
+.skin-bone{--accent:#e9c979}.skin-phos{--accent:#7CFF6B}.skin-ultra{--accent:#b18cff}.skin-ice{--accent:#67f3ff}
+/* Fallback carousel — one-at-a-time even if CDN blocked in audit sandbox */
+.fallback-mode .stage-carousel .slide{display:none}
+.fallback-mode .stage-carousel .slide.active-slide{display:block}
+.fallback-dots{display:flex;gap:8px;justify-content:center;margin-top:10px;position:relative;z-index:30;margin-bottom:88px;background:rgba(0,0,0,.25);padding:6px;border-radius:999px;width:fit-content;margin-left:auto;margin-right:auto}
+.fallback-dots button{width:36px;height:36px;min-height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font-family:"IBM Plex Mono";font-size:12px;cursor:pointer}
+.fallback-dots button.on{background:var(--accent);color:#04121a}
+/* XMB Cross Media Bar */
+.xmb-wrap{margin:14px 14px 0;padding:14px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(20px)}
+.xmb-label{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.16em;color:var(--accent);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.xmb{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.xmb::-webkit-scrollbar{display:none}
+.xmb-item{flex:0 0 auto;width:84px;display:flex;flex-direction:column;align-items:center;gap:7px;background:transparent;border:none;color:var(--ink);cursor:pointer;padding:6px 2px}
+.xmb-icon{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line);font-family:"Michroma";font-size:15px}
+.xmb-item span{font-family:"IBM Plex Mono";font-size:10px;letter-spacing:.08em;text-align:center;line-height:1.3}
+.xmb-item.on .xmb-icon{background:var(--accent);color:#04121a;box-shadow:0 0 20px color-mix(in srgb,var(--accent) 60%, transparent);transform:translateY(-3px)}
+.xmb-sub{font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
+/* Avatar stack + Live2D prototype */
+.avatar-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:760px){.avatar-grid{grid-template-columns:1fr 1fr}}
+.avatar-card{padding:16px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(20px);overflow:hidden}
+.avatar-card h3{font-family:"Michroma";font-size:14px;margin:6px 0}
+.avatar-card p{color:var(--muted);font-size:13px;line-height:1.6}
+.prio{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.12em;color:var(--accent)}
+.l2d-stage{height:220px;border-radius:18px;background:radial-gradient(300px 180px at 50% 100%, color-mix(in srgb,var(--accent) 22%, transparent), transparent),linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.12));display:grid;place-items:center;overflow:hidden;position:relative}
+.l2d-face{--look-x:0px;--look-y:0px;--tilt-x:0deg;--tilt-y:0deg;width:128px;height:150px;position:relative;transform:perspective(600px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));transition:transform .18s ease-out}
+.l2d-hair{position:absolute;inset:-8px -10px 28px;background:linear-gradient(180deg,var(--violet),var(--accent));border-radius:52% 48% 42% 42%;opacity:.92}
+.l2d-skin{position:absolute;left:14px;right:14px;top:22px;bottom:8px;background:#ffe9e2;border-radius:46% 46% 48% 48%;box-shadow:inset 0 -10px 20px rgba(0,0,0,.08)}
+.l2d-horn{position:absolute;top:-4px;width:16px;height:34px;background:var(--pink);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.l2d-eye{position:absolute;top:62px;width:22px;height:28px;background:white;border-radius:50%;overflow:hidden;border:1.5px solid rgba(0,0,0,.15)}
+.l2d-eye i{position:absolute;width:11px;height:14px;border-radius:50%;background:#111827;left:50%;top:50%;transform:translate(calc(-50% + var(--look-x)),calc(-50% + var(--look-y)))}
+.l2d-eye i:after{content:"";position:absolute;width:4px;height:4px;background:white;border-radius:50%;left:2px;top:2px}
+.l2d-mouth{position:absolute;left:50%;top:102px;transform:translateX(-50%);width:18px;height:9px;border-bottom:2.5px solid #b45309;border-radius:50%}
+.l2d-blush{position:absolute;top:88px;width:18px;height:8px;border-radius:50%;background:rgba(255,122,217,.45)}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.pipeline b{font-family:"IBM Plex Mono";font-size:11px;padding:8px 9px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.pipeline em{font-style:normal;color:var(--accent);font-weight:900}
+/* LUM ON STAGE — real GLB in a real scene */
+.lum-stage{position:relative;z-index:3;margin:4px 14px 64px;border-radius:22px;overflow:hidden;border:1px solid rgba(103,243,255,.35);background:#070a18;min-height:340px}
+.lum-stage canvas{width:100%;height:440px;display:block}
+@media(max-width:640px){.lum-stage canvas{height:380px}}
+.lum-overlay{position:absolute;left:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:5}
+.lum-tag{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.1em;padding:7px 10px;border-radius:999px;background:rgba(2,8,16,.72);border:1px solid rgba(103,243,255,.4);color:#dffaff;backdrop-filter:blur(10px)}
+.lum-tag b{color:var(--accent)}
+.lum-controls{position:absolute;left:12px;bottom:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:5}
+.lum-controls .btn{background:rgba(2,8,16,.72);color:#eefcff;backdrop-filter:blur(10px)}
+.lum-controls .btn.primary{background:var(--accent);color:#04121a}
+.lum-note{position:absolute;right:12px;top:12px;max-width:230px;padding:10px 12px;border-radius:14px;background:rgba(2,8,16,.66);border:1px solid var(--line);color:#cbd5e1;font-size:11px;line-height:1.55;backdrop-filter:blur(10px);z-index:5}
+@media(max-width:640px){.lum-note{display:none}}
+/* Stage fallback — canon sheet stands in the set when WebGL/CDN is blocked, so the stage is never an empty void */
+.lum-fallback{position:absolute;inset:0;z-index:2;display:grid;place-items:end center;overflow:hidden;background:radial-gradient(500px 260px at 50% 108%, rgba(103,243,255,.22), transparent 62%),linear-gradient(180deg,#0a0e2c 0%,#131a44 52%,#05060f 100%);transition:opacity .6s}
+.lum-stage.live .lum-fallback{opacity:0;pointer-events:none}
+.lum-fallback:before{content:"";position:absolute;left:0;right:0;top:52%;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.55;box-shadow:0 0 18px var(--accent)}
+.lum-fallback:after{content:"";position:absolute;inset:auto 0 0;height:46%;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:42px 42px;transform:perspective(520px) rotateX(58deg) scale(1.5);transform-origin:bottom;opacity:.65}
+.lf-figure{position:relative;z-index:2;margin:0;height:86%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.lf-figure img{height:calc(100% - 30px);width:auto;max-width:62vw;object-fit:contain;border-radius:14px;border:1px solid rgba(103,243,255,.4);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 34px rgba(103,243,255,.18)}
+.lf-figure figcaption{margin-top:8px;font-family:"IBM Plex Mono";font-size:10px;letter-spacing:.1em;color:#dffaff;background:rgba(2,8,16,.72);border:1px solid rgba(103,243,255,.35);padding:6px 9px;border-radius:999px;text-align:center}
+.lf-ring{position:absolute;z-index:1;left:50%;bottom:8px;transform:translateX(-50%);width:240px;height:44px;border-radius:50%;border:2px solid var(--accent);opacity:.75;box-shadow:0 0 0 8px rgba(103,243,255,.07),0 0 30px var(--accent)}
+/* FILLED SPACES + FALLOUT ALIGNMENT */
+.fill-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:760px){.fill-grid{grid-template-columns:1fr 1fr}}
+.fill-card{padding:16px;border-radius:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(20px)}
+.fill-card h3{font-family:"Michroma";font-size:14px;margin:6px 0}
+.fill-card p{color:var(--muted);font-size:13px;line-height:1.6}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.pipe b{font-family:"IBM Plex Mono";font-size:11px;padding:8px 9px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--ink)}
+.pipe em{font-style:normal;color:var(--accent);font-weight:900}
+/* Checklist — spaces checked off (styled list, status is the check) */
+.checklist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px}
+.checklist li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-size:13px;line-height:1.5;color:var(--ink)}
+.checklist .mark{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-family:"IBM Plex Mono";font-size:12px;font-weight:700;background:#34d399;color:#04121a;margin-top:1px}
+.checklist li.part .mark{background:#fbbf24}
+.checklist li.gated .mark{background:#64748b;color:#e2e8f0}
+.checklist li small{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+.checklist .tag{margin-left:auto;flex:0 0 auto;font-family:"IBM Plex Mono";font-size:10px;letter-spacing:.08em;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+</style>
+</head>
+<body class="skin-ice">
+
+<!-- CURSOR FOLLOWER: GeoCities PNG/GIF trail, upgraded to 3D -->
+<div id="holoFollower" aria-hidden="true">
+  <canvas id="holoCanvas" width="336" height="392"></canvas>
+  <div class="holo-fallback" id="holoFallback"><img src="assets/lum-midnight-sheet.jpg" alt="Lum — Midnight 1996 canon model sheet" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;opacity:.9"></div>
+  <div class="holo-base"></div>
+</div>
+
+<main>
+  <!-- STAGE: 4 LAYERS STACKED -->
+  <section class="stage-wrap" id="stageWrap" aria-label="Hologram stage">
+    <div class="layer-bed"></div>
+    <div class="layer-tex" id="parallaxLayer">
+      <div class="tex tex-a" data-depth="18"></div>
+      <div class="tex tex-b" data-depth="-26"></div>
+      <div class="tex tex-c" data-depth="10"></div>
+      <div class="smoke" data-depth="14">WATER · SMOKE · WIND · FIRE — STAGING PACKS</div>
+    </div>
+
+    <div class="layer-show">
+      <div class="topbar">
+        <span class="badge">● DRAFT / TESTING — FLOATING GLASS</span>
+        <span class="badge gold">jQUERY LEGACY ENGINE</span>
+      </div>
+      <h1>HOLOGRAM<br><span>STAGE</span></h1>
+      <p class="sub">The GeoCities cursor sprite, grown up — except the sprite is now Geoffrey's real Lum: the rigged Cast Studio model, her own animation clip playing, standing in the Detroit River Bar. No void. Move your finger or mouse — her hologram echo follows. Below: a Slick-era slideshow, five glass GUIs, and the harness that ties them together.</p>
+
+      <!-- LAYER 3: SLICK CAROUSEL -->
+      <div class="stage-carousel" id="carousel">
+        <div class="slide"><article class="slide-card" data-num="01"><span class="chip">LAYER 3 · FUNCTION SPACE 1</span><h3>VIDEO BED — B1</h3><p>Smoke drift + flame glow, text-free. The bed every piece plays on. Swipe, tap the arrows, or let autoplay carry it — just like the old gallery plugins, but phone-tuned.</p><div class="chiprow"><span class="chip">1080 × 1920</span><span class="chip">30 FPS</span><span class="chip">SILENT BED</span></div></article></div>
+        <div class="slide"><article class="slide-card" data-num="02"><span class="chip">LAYER 3 · FUNCTION SPACE 2</span><h3>KARAOKE SWEEP</h3><p>Lyric line rides the clock. Poll + dead-reckoning underneath, offset dial in the Timing GUI below — tune it by ear, the number sticks for the session.</p><div class="chiprow"><span class="chip">+3s HOLD</span><span class="chip">ON THE CONSONANT</span><span class="chip">WORD SWEEP</span></div></article></div>
+        <div class="slide"><article class="slide-card" data-num="03"><span class="chip">LAYER 3 · FUNCTION SPACE 3</span><h3>STAGING TEXTURES</h3><p>Vector packs lean with parallax when you move. Water, smoke, wind, fire stage the text — nothing sits static if it can drift.</p><div class="chiprow"><span class="chip">PARALLAX LEAN</span><span class="chip">4 PACKS</span><span class="chip">LIVE2D LOGIC</span></div></article></div>
+        <div class="slide"><article class="slide-card" data-num="04"><span class="chip">LAYER 3 · FUNCTION SPACE 4</span><h3>SYSTEM HARNESS</h3><p>One job per servlet, skins swap over a sealed engine. This slide is the reminder: the stage never rewrites itself, modules flip over it.</p><div class="chiprow"><span class="chip">NGINX / PYTHON</span><span class="chip">MINI-SERVLETS</span><span class="chip">WINAMP LOGIC</span></div></article></div>
+      </div>
+    </div>
+
+    <!-- LUM ON STAGE — real rigged GLB, in a scene, animated -->
+    <div class="lum-stage" id="lumStage" aria-label="Lum on stage — real 3D model in the Detroit River Bar scene">
+      <div class="lum-fallback" id="lumFallback" aria-hidden="true">
+        <figure class="lf-figure">
+          <img src="assets/lum-midnight-sheet.jpg" alt="Lum — Midnight 1996 canon model sheet, standing in for the 3D stage when WebGL is unavailable">
+          <figcaption>CANON SHEET ON SET — RIGGED GLB TAKES THIS SPOT WHEN WEBGL IS LIVE</figcaption>
+        </figure>
+        <div class="lf-ring"></div>
+      </div>
+      <canvas id="lumCanvas"></canvas>
+      <div class="lum-overlay">
+        <span class="lum-tag">LUM — <b>REAL MODEL</b> · Lum_cast_studio.glb</span>
+        <span class="lum-tag" id="lumSceneTag">SCENE · <b>DETROIT RIVER BAR</b></span>
+        <span class="lum-tag" id="lumStatus">LOADING…</span>
+      </div>
+      <div class="lum-note">Rigged + skinned, her embedded clip <span class="mono">Armature|clip0|baselayer</span> playing through AnimationMixer. Original GLB materials — the hologram lives in the ring, scanlines and glow around her, never a wash over her.</div>
+      <div class="lum-controls">
+        <button class="btn primary" id="btnAnim">❚❚ Pause her clip</button>
+        <button class="btn" id="btnScene">Scene: River Bar</button>
+        <button class="btn" id="btnOrbit">Orbit: On</button>
+      </div>
+    </div>
+
+    <div class="holo-label floaty"><b>LUM — HOLOGRAM FOLLOWER</b><p>The same real Cast Studio model, miniaturised at your pointer — ring + scanlines around her, original materials on her. She follows anywhere on the page.</p></div>
+  </section>
+
+  <!-- XMB CROSS MEDIA BAR — section navigator (Kodi / XMB lineage) -->
+  <nav class="xmb-wrap floaty" aria-label="XMB Cross Media Bar section navigator">
+    <div class="xmb-label"><span>XMB · CROSS MEDIA BAR — SECTION NAVIGATOR</span><span>HORIZONTAL CATEGORIES → · VERTICAL OPTIONS ↓ INSIDE</span></div>
+    <div class="xmb" id="xmbBar" role="tablist">
+      <button class="xmb-item on" data-xmb="0"><span class="xmb-icon">▶</span><span>TRANSPORT</span></button>
+      <button class="xmb-item" data-xmb="1"><span class="xmb-icon">◐</span><span>SKIN / STYLE</span></button>
+      <button class="xmb-item" data-xmb="2"><span class="xmb-icon">◷</span><span>TIMING / SYNC</span></button>
+      <button class="xmb-item" data-xmb="3"><span class="xmb-icon">⬡</span><span>HARNESS</span></button>
+      <button class="xmb-item" data-xmb="4"><span class="xmb-icon">♟</span><span>BODIES · FILES</span></button>
+      <button class="xmb-item" data-xmb="avatar"><span class="xmb-icon">L2</span><span>LIVE2D LUM</span></button>
+      <button class="xmb-item" data-xmb="stage"><span class="xmb-icon">✦</span><span>STAGE TOP</span></button>
+    </div>
+    <p class="xmb-sub" id="xmbSub">Selected: Transport — its options scroll up / down inside the glass panel below. Python-mutation + NPM backend servlets sit behind this bar; the bar itself never rewrites the engine.</p>
+  </nav>
+
+  <!-- 4x4 MATRIX -->
+  <section class="section" aria-label="Four by four alignment">
+    <h2>4 × 4 — ALIGNED</h2>
+    <div class="matrix" id="matrix">
+      <div class="cell active"><b>LAYER 1</b><p><strong>Scene Bed</strong><br>River Bar set, cathedral stage, grounded floor.</p></div>
+      <div class="cell"><b>LAYER 2</b><p><strong>Staging Textures</strong><br>Parallax packs, drifting.</p></div>
+      <div class="cell"><b>LAYER 3</b><p><strong>Slideshow</strong><br>Slick carousel, 4 function spaces.</p></div>
+      <div class="cell"><b>LAYER 4</b><p><strong>Glass + Lum ×2</strong><br>Real GLB hologram (P1) + Live2D (P2) on top of all.</p></div>
+      <div class="cell"><b>GUI 1</b><p>Transport</p></div><div class="cell"><b>GUI 2</b><p>Skin / Style</p></div><div class="cell"><b>GUI 3</b><p>Timing / Sync</p></div><div class="cell"><b>GUI 4</b><p>System Harness</p></div>
+      <div class="cell"><b>MOTION 1</b><p>Swipe L/R · Scroll U/D inside</p></div><div class="cell"><b>MOTION 2</b><p>Parallax lean</p></div><div class="cell"><b>MOTION 3</b><p>Float / drift idle</p></div><div class="cell"><b>MOTION 4 ★</b><p>Cursor follower — priority</p></div>
+      <div class="cell"><b>PLUGIN</b><p>Slick 1.8.1 style</p></div><div class="cell"><b>RUNTIME</b><p>jQuery 3.7.1</p></div><div class="cell"><b>RENDER</b><p>Three.js WebGL</p></div><div class="cell"><b>MODE</b><p>Phone-first glass</p></div>
+    </div>
+  </section>
+
+  <!-- AVATAR STACK — inside the floating glass GUI -->
+  <section class="section" id="avatarSection" aria-label="Avatar stack — 3D hologram and Live2D">
+    <h2>AVATAR STACK — FLOATING GLASS GUI</h2>
+    <div class="avatar-grid">
+      <article class="avatar-card">
+        <span class="prio">PRIORITY 1 · 3D HOLOGRAM</span>
+        <h3>LUM — THREE.JS HOLOGRAM</h3>
+        <p>On the stage above and at your pointer right now: <strong>Geoffrey's real Lum</strong> — <span class="mono">Lum_cast_studio.glb</span>, rigged and skinned, her own clip playing. Projector ring, scanlines and glow sit <em>around</em> her; her materials are the GLB's own — solid, visible, no transparency wash. She stands in the Detroit River Bar, never a void.</p>
+        <div class="kv"><span>Model</span><b class="mono">Lum_cast_studio.glb · 8.8 MB · ~27K tris</b></div>
+        <div class="kv"><span>Clip</span><b class="mono">Armature|clip0|baselayer · AnimationMixer</b></div>
+        <div class="kv"><span>Scene</span><b class="mono">detroit-river-bar.glb · cathedral fallback</b></div>
+        <div class="kv"><span>Motion</span><b class="mono">lagged cursor follow · lerp 0.075</b></div>
+      </article>
+      <article class="avatar-card">
+        <span class="prio">PRIORITY 2 · LIVE2D — RIGHT UNDER THE HOLOGRAM</span>
+        <h3>LIVE2D LUM — PROTOTYPE / TEST MODEL</h3>
+        <div class="l2d-stage" aria-label="Live2D Lum prototype — eyes and head follow the pointer">
+          <div class="l2d-face" id="live2dFace">
+            <div class="l2d-hair"></div><div class="l2d-horn" style="left:18px;transform:rotate(-18deg)"></div><div class="l2d-horn" style="right:18px;transform:rotate(18deg)"></div>
+            <div class="l2d-skin"></div>
+            <div class="l2d-eye" style="left:34px"><i></i></div><div class="l2d-eye" style="right:34px"><i></i></div>
+            <div class="l2d-blush" style="left:26px"></div><div class="l2d-blush" style="right:26px"></div>
+            <div class="l2d-mouth"></div>
+          </div>
+        </div>
+        <p>Her eyes and head follow your pointer, same as the hologram. <strong>Prototype / test model — not a final canon model.</strong> Engine: <span class="mono">pixi-live2d-display</span> (PixiJS) with separate <span class="mono">cubism2</span> + <span class="mono">cubism4</span> bundles — runs old Cubism 2 <span class="mono">.moc</span> and modern Cubism 4 <span class="mono">.moc3</span>. Destiny Child–derived models are private reference only, never public.</p>
+        <div class="kv"><span>Engine</span><b class="mono">pixi-live2d-display / PixiJS</b></div>
+        <div class="kv"><span>Bundles</span><b class="mono">cubism2 (.moc) · cubism4 (.moc3)</b></div>
+        <div class="kv"><span>Rights</span><b class="mono">DC models: private reference only</b></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- EVERY SPACE FILLED — Fallout 4 body alignment, Drive source, shared canvas -->
+  <section class="section" aria-label="Every space filled — Fallout 4 body alignment and stage check-off">
+    <h2>EVERY SPACE — FILLED &amp; CHECKED OFF</h2>
+    <div class="fill-grid">
+      <article class="fill-card">
+        <span class="prio">STAGE SPACES · STATUS IS THE CHECK</span>
+        <h3>THE STAGE, SPACE BY SPACE</h3>
+        <ul class="checklist">
+          <li><span class="mark">✓</span><span><strong>Scene — never a void.</strong> Detroit River Bar GLB stands behind her: 425 meshes, 16 animated scene clips (flames, pendants, barge, fans, smoke). Cathedral stage holds the spot if the bar file ever fails.<small>assets/detroit-river-bar.glb · 3.1 MB</small></span><span class="tag">SCENE</span></li>
+          <li><span class="mark">✓</span><span><strong>Lum — rigged &amp; animated.</strong> Lum_cast_studio.glb: 1 skin, 26 nodes, her clip <span class="mono">Armature|clip0|baselayer</span> playing through AnimationMixer, Box3-fitted and grounded on the floor — feet on the set, contact shadow under her.<small>assets/Lum_cast_studio.glb · 8.8 MB · original materials, no wash</small></span><span class="tag">RIGGED</span></li>
+          <li><span class="mark">✓</span><span><strong>Slideshow — 4 function spaces</strong> filled: Video Bed, Karaoke Sweep, Staging Textures, System Harness.</span><span class="tag">LAYER 3</span></li>
+          <li><span class="mark">✓</span><span><strong>Glass GUIs — 5 panels</strong> filled: Transport, Skin/Style, Timing/Sync, System Harness, Bodies/File Lane.</span><span class="tag">GUI 1–5</span></li>
+          <li><span class="mark">✓</span><span><strong>Avatar stack</strong> — Priority 1: 3D hologram (stage + pointer follower). Priority 2: Live2D prototype directly under it, eyes following the pointer.</span><span class="tag">P1 + P2</span></li>
+          <li><span class="mark">✓</span><span><strong>Canon sheets on set</strong> — Midnight 1996 model sheet stands in the scene whenever WebGL is blocked on a device, so the stage is never an empty box.<small>assets/lum-midnight-sheet.jpg · Geoffrey's own sheet</small></span><span class="tag">FALLBACK</span></li>
+        </ul>
+      </article>
+      <article class="fill-card">
+        <span class="prio">FALLOUT 4 · BODYSLIDE ALIGNMENT</span>
+        <h3>BODIES → THIS STAGE, ONE PIPELINE</h3>
+        <p>The Fallout 4 haul is already in the house (<span class="mono">~/workspace/lum-character/nexus-haul/</span>, TESTING lane, 1.1 GB, 16 archives verified). Every body aligns the same easy way — NIF in, GLB out, same canvas settings on every stage space:</p>
+        <div class="pipe"><b>Google Drive — 3D file server</b><em>→</em><b>NIF body (.nif + .osd)</b><em>→</em><b>BodySlide preset XML shapes it</b><em>→</em><b>PyNifly → Blender</b><em>→</em><b>GLB export</b><em>→</em><b>Stage canvas</b></div>
+        <ul class="checklist">
+          <li><span class="mark">✓</span><span><strong>SoftBody-FO4 CBBE</strong> — first body: CBBEBody.osd sliders + CBBEBodySoftBody.nif mesh + F4SE soft-flesh physics.</span><span class="tag">BODY 1</span></li>
+          <li><span class="mark">✓</span><span><strong>Dizona body</strong> — full BodySlide project, 848 .nif/.osd, hands / feet / HDT variants.</span><span class="tag">BODY 2</span></li>
+          <li><span class="mark">✓</span><span><strong>235 BodySlide presets</strong> — FO4 CBBE preset XMLs (shapes, not meshes) + SliderGroups for organising sets.</span><span class="tag">PRESETS</span></li>
+          <li><span class="mark">✓</span><span><strong>Physics</strong> — FSMP v4.1.1 engine · OpenCBP FO4 v3.1.0 · CBPC collision · CBPSSE (MIT). One physics mod at a time in-game.</span><span class="tag">PHYSICS</span></li>
+          <li><span class="mark">✓</span><span><strong>Clothing</strong> — dse-stocking-outfit: 26 BodySlided .nif + full texture sources.</span><span class="tag">CLOTHING</span></li>
+          <li class="gated"><span class="mark">!</span><span><strong>Gated — Geoffrey's Nexus login only:</strong> CBBE installer (mods/15), BodySlide binary (mods/25), OCBP LPCE (105699), LooksMenu (12631), MCM (21497). Nothing pulled from unofficial mirrors.</span><span class="tag">GATED</span></li>
+        </ul>
+        <p style="margin-top:12px"><strong>Shared canvas settings — every stage space points at these:</strong></p>
+        <ul class="checklist">
+          <li><span class="mark">✓</span><span>Three.js r147 · GLTFLoader · antialias · pixel ratio ≤ 2 · sRGB out · ACES filmic, exposure 1.15</span></li>
+          <li><span class="mark">✓</span><span>Box3 fit on load — model scaled to stage height and grounded at y = 0, in the follower and on the hero stage alike</span></li>
+          <li><span class="mark">✓</span><span>Source of the 3D files: <strong>Google Drive</strong> (interim file server, solo) → rsync → GitHub workspace remote → Cloudflare serving only</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- 4 GUIs PAGER -->
+  <section class="section" aria-label="Floating glass controls">
+    <div class="pager-head"><h2 style="margin:0">FLOATING GLASS — 5 GUIs</h2><div class="dots" id="dots"></div></div>
+    <p class="mono" style="color:var(--muted);font-size:12px" id="pagerLabel">1 / 5 · TRANSPORT — swipe ◀ ▶, scroll inside ↕ only</p>
+    <div class="pager-viewport"><div class="pager-track" id="pagerTrack">
+
+      <article class="gui"><h3>01 · TRANSPORT</h3><p class="hint">Drives the Slick slideshow above. Play is autoplay, arrows step the function spaces.</p>
+        <div class="btnrow"><button class="btn primary" id="btnPlay">❚❚ Pause autoplay</button><button class="btn" id="btnPrev">← Prev slide</button><button class="btn" id="btnNext">Next slide →</button></div>
+        <div class="progress"><i id="progBar"></i></div>
+        <div class="kv"><span>Current slide</span><b class="mono" id="slideName">01 · VIDEO BED — B1</b></div>
+        <div class="kv"><span>Autoplay speed</span><b class="mono">3200 ms</b></div>
+        <div class="kv"><span>Legacy feel</span><b class="mono">dots + arrows + swipe</b></div>
+      </article>
+
+      <article class="gui"><h3>02 · SKIN / STYLE</h3><p class="hint">Winamp logic: one engine, skins flip over it. Accent, rings and follower recolour instantly.</p>
+        <div class="btnrow" id="skinRow">
+          <button class="btn on" data-skin="skin-ice">Ice Glass</button>
+          <button class="btn" data-skin="skin-bone">Bone &amp; Gold</button>
+          <button class="btn" data-skin="skin-phos">Green Phosphor</button>
+          <button class="btn" data-skin="skin-ultra">Ultraviolet</button>
+        </div>
+        <div class="kv"><span>Glass</span><b class="mono">backdrop-blur 18–20px</b></div>
+        <div class="kv"><span>Borders</span><b class="mono">1px translucent</b></div>
+        <div class="kv"><span>Your Winamp skin</span><b class="mono">candidate — when you supply the file</b></div>
+      </article>
+
+      <article class="gui"><h3>03 · TIMING / SYNC</h3><p class="hint">The CLOUDS dial, carried over. Nudge by ear — readout is live.</p>
+        <label class="mono" style="font-size:12px;letter-spacing:.1em">SYNC OFFSET <span id="offsetVal">+0.25s</span></label>
+        <input type="range" id="offsetRange" min="-100" max="100" value="25" step="5" aria-label="Sync offset"/>
+        <div class="btnrow"><button class="btn" data-off="-25">−0.25s</button><button class="btn" data-off="0">Reset 0</button><button class="btn" data-off="25">+0.25s</button></div>
+        <div class="kv"><span>Clock</span><b class="mono">poll 100ms + dead reckoning</b></div>
+        <div class="kv"><span>Lag comp</span><b class="mono">250ms video · 40ms file</b></div>
+        <div class="kv"><span>Follower lag</span><b class="mono" id="lagVal">lerp 0.075 — dreamy trail</b></div>
+      </article>
+
+      <article class="gui"><h3>04 · SYSTEM HARNESS</h3><p class="hint">Status, not a settings dump. One job per unit.</p>
+        <div class="kv"><span>jQuery</span><span class="status"><i></i><span id="jqStatus">loading…</span></span></div>
+        <div class="kv"><span>Slick carousel</span><span class="status"><i></i><span id="slickStatus">loading…</span></span></div>
+        <div class="kv"><span>Three.js hologram</span><span class="status"><i></i><span id="threeStatus">loading…</span></span></div>
+        <div class="kv"><span>Lum — real GLB</span><span class="status"><i></i><span id="lumModelStatus">loading Lum_cast_studio.glb…</span></span></div>
+        <div class="kv"><span>Scene — River Bar</span><span class="status"><i></i><span id="barStatus">loading detroit-river-bar.glb…</span></span></div>
+        <div class="kv"><span>BodySlide haul</span><span class="status"><i></i>on disk · TESTING lane · see GUI 5</span></div>
+        <div class="kv"><span>Owl Carousel 2</span><span class="status"><i></i>lineage noted — Slick drives this build</span></div>
+        <div class="kv"><span>RoyalSlider</span><span class="status amber"><i></i>$14 paid — logged candidate only, NOT bought</span></div>
+        <div class="kv"><span>Cursor trail</span><span class="status"><i></i><span id="trailStatus">PNG sprites active</span></span></div>
+        <div class="kv"><span>Live2D engine</span><span class="status"><i></i>pixi-live2d-display · cubism2 + cubism4</span></div>
+        <div class="kv"><span>Backend servlets</span><span class="status"><i></i>Python-mutation + NPM, one job each</span></div>
+        <p class="hint" style="margin-top:12px"><strong>Serving pipeline</strong> — files travel one way, Cloudflare never becomes the source:</p>
+        <div class="pipeline"><b>Google Drive — interim file server (solo, light traffic)</b><em>→ rsync →</em><b>GitHub — workspace remote</b><em>→</em><b>Cloudflare — serving only</b></div>
+        <div class="kv"><span>Drive</span><b class="mono">interim file server · solo · light traffic</b></div>
+        <div class="kv"><span>Sync</span><b class="mono">rsync to GitHub workspace remote</b></div>
+        <div class="kv"><span>Cloudflare</span><b class="mono">serving only — never authority</b></div>
+      </article>
+
+      <article class="gui"><h3>05 · BODIES / FILE LANE</h3><p class="hint">Fallout 4 body-alignment haul — already on disk in the TESTING lane — plus the shared canvas settings every stage space uses, and the file lane into this cockpit. Checked = in the house and wired; gated = your Nexus login only.</p>
+        <p class="hint" style="margin-top:10px"><strong>Bodies — Fallout 4 / BodySlide</strong> (<span class="mono">~/workspace/lum-character/nexus-haul/</span>)</p>
+        <ul class="checklist">
+          <li><span class="mark">✓</span><span><strong>SoftBody-FO4 CBBE body</strong> — recommended first body. Real CBBE BodySlide project: slider data (.osd) + body mesh (.nif) + soft-flesh F4SE physics.<small>jturnley/SoftBody-FO4 · CBBE-derived, testing-lane use</small></span><span class="tag">BASE BODY</span></li>
+          <li><span class="mark">✓</span><span><strong>235 BodySlide preset XMLs</strong> — Fallout 4 CBBE community preset pack. Presets shape a CBBE body in BodySlide; they are shapes, not meshes.<small>bake3310/Fallout4SliderPresets · 236 files on disk</small></span><span class="tag">PRESETS</span></li>
+          <li><span class="mark">✓</span><span><strong>Dizona body — full BodySlide project</strong> — 848 .nif/.osd files, hands/feet/HDT variants. A complete non-CBBE alternative standing on disk.<small>Tooneyman/Dizona-Forte-Bodyslide</small></span><span class="tag">ALT BODY</span></li>
+          <li><span class="mark">✓</span><span><strong>Physics stack</strong> — Faster HDT-SMP v4.1.1 engine, OpenCBP FO4 source, CBPC collision source, CBPSSE (MIT).<small>One physics mod at a time in-game — author CTD warning</small></span><span class="tag">PHYSICS</span></li>
+          <li><span class="mark">✓</span><span><strong>Tools bridge</strong> — BodySlide + Outfit Studio v6.2.0 source, PyNifly (Blender ⇄ NIF), HDT-SMP XML Blender tool. This is how NIF bodies reach the Lum pipeline.<small>Alignment path: NIF → PyNifly → Blender → GLB → this stage</small></span><span class="tag">TOOLS</span></li>
+          <li><span class="mark">✓</span><span><strong>First clothing set</strong> — dse-stocking-outfit: 26 BodySlided .nif meshes + full texture sources.</span><span class="tag">CLOTHING</span></li>
+          <li class="gated"><span class="mark">!</span><span><strong>Nexus-login gated — your manual grab only</strong>: CBBE installer (FO4 mods/15), BodySlide compiled binary (mods/25), OCBP LPCE (mods/105699), LooksMenu (mods/12631), MCM (mods/21497).<small>Nexus serves these behind a login wall — nothing was pulled from unofficial mirrors.</small></span><span class="tag">GATED</span></li>
+        </ul>
+        <p class="hint" style="margin-top:14px"><strong>Shared canvas settings</strong> — one setup, every stage space points at it:</p>
+        <ul class="checklist">
+          <li><span class="mark">✓</span><span>Three.js r147 · GLTFLoader · <span class="mono">antialias</span> on · pixel ratio capped at 2</span></li>
+          <li><span class="mark">✓</span><span><span class="mono">outputEncoding = sRGB</span> · ACES filmic tone mapping · exposure 1.15</span></li>
+          <li><span class="mark">✓</span><span>Original GLB materials kept — no emissive override, no transparency wash; hologram = ring + scanlines + glow around her</span></li>
+          <li><span class="mark">✓</span><span>Grounding always: floor / platform + contact shadow + environment light — she never floats in a void</span></li>
+          <li><span class="mark">✓</span><span>Animation via AnimationMixer on the model's own embedded clips</span></li>
+        </ul>
+        <p class="hint" style="margin-top:14px"><strong>File lane — Drive through this cockpit.</strong> The website is the front door; the transports below are the road. Live file operations run on the harness host — this static page is the map and the checklist, not the server.</p>
+        <ul class="checklist">
+          <li><span class="mark">✓</span><span><strong>Google Drive = file server</strong> — 3D files live in Drive; the stage points there for source.<small>Drive → rsync → GitHub workspace remote → Cloudflare serving</small></span><span class="tag">SOURCE</span></li>
+          <li class="part"><span class="mark">◐</span><span><strong>SSH / SFTP</strong> — direct lane to the remote harness host (Pi) for upload / download / cut / paste / move / rename.<small>Route specced in the file-lane packet; host install is a go-live step</small></span><span class="tag">TRANSPORT</span></li>
+          <li class="part"><span class="mark">◐</span><span><strong>Cloudflare Tunnel + Warp</strong> — the website cockpit reaches the harness through the tunnel, behind the same Google login, whitelist of one.<small>Same pattern as the existing fdroid / ssh tunnel records</small></span><span class="tag">TRANSPORT</span></li>
+          <li class="part"><span class="mark">◐</span><span><strong>Web file manager in the cockpit</strong> — upload, download, cut, copy, paste, move, rename, delete, new folder, search — scoped to one drop folder on the host, never the whole disk.<small>Absorb, don't build: File Browser class tool, installed on the host at go-live</small></span><span class="tag">COCKPIT</span></li>
+        </ul>
+      </article>
+
+    </div></div>
+    <div class="navrow"><button class="btn" id="pagerPrev">◀ Prev GUI</button><span class="mono" style="font-size:12px;color:var(--muted)">SWIPE THE GLASS ↔</span><button class="btn" id="pagerNext">Next GUI ▶</button></div>
+  </section>
+
+  <footer>GEOCITIES GHOST NOTE — In the old days it was transparent GIFs chasing the cursor. Now it's a WebGL hologram with a physics-feeling lag, scanlines and a projector ring. Same joy, bigger engine. · DRAFT / TESTING — nothing crowned.</footer>
+</main>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/slick.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+(function(){
+  var names=["01 · VIDEO BED — B1","02 · KARAOKE SWEEP","03 · STAGING TEXTURES","04 · SYSTEM HARNESS"];
+  var playing=true, cur=0;
+  // Harness status
+  document.getElementById('jqStatus').textContent = window.jQuery ? ('v'+jQuery.fn.jquery+' ready') : 'FAILED';
+  document.getElementById('slickStatus').textContent = (window.jQuery && jQuery.fn.slick) ? 'Slick 1.8.1 ready' : 'fallback mode';
+  document.getElementById('threeStatus').textContent = window.THREE ? 'WebGL ready' : 'CSS fallback';
+
+  // Slick init (legacy jQuery tradition) — with a true one-at-a-time fallback
+  // so the stage never degrades into a stacked list if a CDN is unreachable.
+  var fallbackTimer=null;
+  function fallbackShow(n){
+    var slides=document.querySelectorAll('#carousel .slide');
+    cur=((n%slides.length)+slides.length)%slides.length;
+    slides.forEach(function(s,idx){ s.classList.toggle('active-slide', idx===cur); });
+    document.querySelectorAll('.fallback-dots button').forEach(function(b,idx){ b.classList.toggle('on', idx===cur); });
+    syncSlide();
+  }
+  if(window.jQuery && jQuery.fn.slick){
+    var $c = jQuery('#carousel');
+    $c.slick({dots:true,arrows:true,autoplay:true,autoplaySpeed:3200,slidesToShow:1,slidesToScroll:1,adaptiveHeight:false,mobileFirst:true,swipeToSlide:true});
+    $c.on('afterChange',function(e,slick,idx){ cur=idx; syncSlide(); });
+    document.getElementById('btnNext').onclick=function(){ $c.slick('slickNext'); };
+    document.getElementById('btnPrev').onclick=function(){ $c.slick('slickPrev'); };
+    document.getElementById('btnPlay').onclick=function(){
+      if(playing){ $c.slick('slickPause'); this.textContent='▶ Play autoplay'; } else { $c.slick('slickPlay'); this.textContent='❚❚ Pause autoplay'; }
+      playing=!playing;
+    };
+  } else {
+    document.body.classList.add('fallback-mode');
+    document.getElementById('slickStatus').textContent='Slick-style fallback · 1-at-a-time';
+    var fd=document.createElement('div'); fd.className='fallback-dots'; fd.id='fallbackDots';
+    document.querySelectorAll('#carousel .slide').forEach(function(s,idx){ var b=document.createElement('button'); b.textContent=(idx+1); b.setAttribute('aria-label','Show slide '+(idx+1)); b.onclick=function(){ fallbackShow(idx); }; fd.appendChild(b); });
+    document.getElementById('carousel').after(fd);
+    fallbackShow(0);
+    function fbAuto(){ if(fallbackTimer) clearInterval(fallbackTimer); if(playing) fallbackTimer=setInterval(function(){ fallbackShow(cur+1); },3200); }
+    document.getElementById('btnNext').onclick=function(){ fallbackShow(cur+1); };
+    document.getElementById('btnPrev').onclick=function(){ fallbackShow(cur-1); };
+    document.getElementById('btnPlay').onclick=function(){ playing=!playing; this.textContent=playing?'❚❚ Pause autoplay':'▶ Play autoplay'; fbAuto(); };
+    fbAuto();
+  }
+  function syncSlide(){
+    document.getElementById('slideName').textContent=names[cur];
+    document.getElementById('progBar').style.width=((cur+1)*25)+'%';
+    var cells=document.querySelectorAll('#matrix .cell');
+    cells.forEach(function(c){c.classList.remove('active')});
+    if(cells[cur]) cells[cur].classList.add('active');
+  }
+  syncSlide();
+
+  // GUI Pager: Motion 1 — swipe L/R, internal scroll U/D only
+  var track=document.getElementById('pagerTrack'), dots=document.getElementById('dots'), page=0, total=5, labels=['TRANSPORT','SKIN / STYLE','TIMING / SYNC','SYSTEM HARNESS','BODIES / FILE LANE'];
+  for(var i=0;i<total;i++){ var d=document.createElement('button'); d.className='dot'+(i===0?' on':''); d.setAttribute('aria-label','Go to GUI '+(i+1)); (function(n){d.onclick=function(){go(n)}})(i); dots.appendChild(d); }
+  function go(n){ page=Math.max(0,Math.min(total-1,n)); track.style.transform='translateX(-'+(page*100)+'%)'; document.getElementById('pagerLabel').textContent=(page+1)+' / 5 · '+labels[page]+' — swipe ◀ ▶, scroll inside ↕ only'; dots.querySelectorAll('.dot').forEach(function(el,idx){el.classList.toggle('on',idx===page)}); }
+  document.getElementById('pagerNext').onclick=function(){go(page+1)};
+  document.getElementById('pagerPrev').onclick=function(){go(page-1)};
+  // XMB Cross Media Bar — horizontal categories drive the pager; options live vertically inside each GUI
+  var xmbSubs=['Transport — its options scroll up / down inside the glass panel below.','Skin / Style — skins flip over the sealed engine, options scroll inside.','Timing / Sync — offset dial and clock readouts, vertical inside.','System Harness — status + Drive → rsync → GitHub → Cloudflare pipeline, vertical inside.','Bodies / File Lane — Fallout 4 CBBE BodySlide haul on disk (TESTING), shared canvas settings, and the SSH/SFTP/Warp/Drive transports into this cockpit.'];
+  window.__xmbGo=function(n){ go(n); document.querySelectorAll('#xmbBar .xmb-item').forEach(function(el){ el.classList.toggle('on', el.dataset.xmb==String(n)); }); var s=document.getElementById('xmbSub'); if(s && xmbSubs[n]) s.textContent='Selected: '+xmbSubs[n]+' Python-mutation + NPM backend servlets sit behind this bar; the bar itself never rewrites the engine.'; };
+  document.getElementById('xmbBar').addEventListener('click',function(e){
+    var b=e.target.closest('[data-xmb]'); if(!b) return;
+    var v=b.dataset.xmb;
+    document.querySelectorAll('#xmbBar .xmb-item').forEach(function(el){el.classList.remove('on')}); b.classList.add('on');
+    if(v==='avatar'){ document.getElementById('avatarSection').scrollIntoView({behavior:'smooth',block:'start'}); document.getElementById('xmbSub').textContent='Selected: Live2D Lum — Priority 2, right under the 3D hologram. Eyes/head follow the pointer.'; return; }
+    if(v==='stage'){ window.scrollTo({top:0,behavior:'smooth'}); return; }
+    window.__xmbGo(parseInt(v,10));
+    document.querySelector('.pager-viewport').scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  // Keep XMB in sync when pager swipes
+  var _goOrig=go; go=function(n){ _goOrig(n); document.querySelectorAll('#xmbBar .xmb-item').forEach(function(el){ el.classList.toggle('on', el.dataset.xmb==String(page)); }); };
+  var sx=null;
+  track.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+  track.addEventListener('touchend',function(e){ if(sx===null)return; var dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>48) go(page+(dx<0?1:-1)); sx=null; },{passive:true});
+  track.addEventListener('pointerdown',function(e){sx=e.clientX});
+  track.addEventListener('pointerup',function(e){ if(sx===null)return; var dx=e.clientX-sx; if(Math.abs(dx)>60) go(page+(dx<0?1:-1)); sx=null; });
+
+  // Skins
+  document.getElementById('skinRow').addEventListener('click',function(e){
+    var b=e.target.closest('[data-skin]'); if(!b)return;
+    document.body.className=b.dataset.skin;
+    this.querySelectorAll('.btn').forEach(function(x){x.classList.remove('on')}); b.classList.add('on');
+    if(window.__holoSetColor) window.__holoSetColor(getComputedStyle(document.body).getPropertyValue('--accent').trim());
+  });
+  // Timing
+  var range=document.getElementById('offsetRange'), val=document.getElementById('offsetVal');
+  function setOff(v){ range.value=v; var s=(v/100); val.textContent=(s>=0?'+':'')+s.toFixed(2)+'s'; }
+  range.addEventListener('input',function(){ setOff(parseInt(this.value,10)); });
+  document.querySelectorAll('[data-off]').forEach(function(b){ b.onclick=function(){ setOff(parseInt(b.dataset.off,10)+parseInt(range.value,10)); }; });
+  setOff(25);
+
+  // Motion 2: Parallax lean
+  var tex=document.getElementById('parallaxLayer'), texEls=tex.querySelectorAll('[data-depth]');
+  var px=innerWidth/2, py=innerHeight/3, tx=px, ty=py;
+  // Motion 4: Cursor follower + GeoCities pings
+  var fol=document.getElementById('holoFollower');
+  var fx=innerWidth*0.78, fy=innerHeight*0.32, ftx=fx, fty=fy, lastPing=0;
+  var l2dFace=document.getElementById('live2dFace');
+  function onMove(x,y){ tx=x; ty=y; ftx=x; fty=y;
+    var now=performance.now();
+    if(now-lastPing>70){ lastPing=now; spawnPing(x,y); }
+    px=x; py=y;
+    // Live2D Lum — eyes + head follow pointer (Priority 2, under the hologram)
+    if(l2dFace){
+      var lx=(x/innerWidth-0.5), ly=(y/innerHeight-0.5);
+      l2dFace.style.setProperty('--look-x',(lx*10)+'px');
+      l2dFace.style.setProperty('--look-y',(ly*8)+'px');
+      l2dFace.style.setProperty('--tilt-y',(lx*14)+'deg');
+      l2dFace.style.setProperty('--tilt-x',(-ly*10)+'deg');
+    }
+  }
+  window.addEventListener('pointermove',function(e){ onMove(e.clientX,e.clientY); },{passive:true});
+  window.addEventListener('touchmove',function(e){ if(e.touches[0]) onMove(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
+  // idle drift target when no pointer (Motion 3 feeds follower)
+  setInterval(function(){ if(performance.now()-lastPing>3500){ ftx=innerWidth*(0.5+0.28*Math.sin(Date.now()/2400)); fty=innerHeight*(0.32+0.12*Math.cos(Date.now()/3100)); } },800);
+  function spawnPing(x,y){
+    var s=document.createElement('span'); s.className='ping'+(Math.random()>0.6?' star':'');
+    s.style.left=x+'px'; s.style.top=y+'px'; s.style.transform='translate(-50%,-50%)';
+    var accent=getComputedStyle(document.body).getPropertyValue('--accent').trim(); if(accent) s.style.borderColor=accent, s.style.background = s.classList.contains('star')?accent:'transparent';
+    document.body.appendChild(s); setTimeout(function(){s.remove()},950);
+  }
+  function loop(){
+    fx+=(ftx-fx)*0.075; fy+=(fty-fy)*0.075;
+    fol.style.transform='translate('+(fx-fol.offsetWidth/2)+'px,'+(fy-fol.offsetHeight*0.88)+'px)';
+    // parallax
+    var nx=(px/innerWidth-0.5), ny=(py/innerHeight-0.5);
+    texEls.forEach(function(el){ var dep=parseFloat(el.dataset.depth||10); el.style.transform='translate('+(nx*dep)+'px,'+(ny*dep)+'px)'; });
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // THREE.JS — REAL LUM (Lum_cast_studio.glb, rigged, her own clip) in follower + hero stage.
+  // Shared canvas settings (every stage space): antialias, pixelRatio cap 2, sRGB out,
+  // ACES filmic 1.15, ORIGINAL GLB materials — hologram = ring/scanlines/glow AROUND her only.
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try{
+    if(!window.THREE || !THREE.GLTFLoader) throw new Error('no three/gltf');
+    document.getElementById('threeStatus').textContent='WebGL ready · r147 + GLTFLoader';
+    var accentHex=0x67f3ff;
+    var accentMats=[];
+    function glowMat(color,op){ var m=new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:op}); accentMats.push(m); return m; }
+    function makeRenderer(canvas){
+      var r=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+      r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+      r.outputEncoding=THREE.sRGBEncoding;
+      r.toneMapping=THREE.ACESFilmicToneMapping;
+      r.toneMappingExposure=1.15;
+      return r;
+    }
+    function dressModel(root){ root.traverse(function(o){ if(o.isMesh){ o.frustumCulled=false; } }); }
+    // Box3 fit — whatever body GLB arrives (Cast Studio now, BodySlide conversions later),
+    // it is scaled to stage height and grounded at y=0: never floating, never off-frame.
+    function fitModel(root,targetH){
+      var box=new THREE.Box3().setFromObject(root);
+      var size=new THREE.Vector3(); box.getSize(size);
+      if(size.y>0.001) root.scale.setScalar(targetH/size.y);
+      var b2=new THREE.Box3().setFromObject(root);
+      var c=new THREE.Vector3(); b2.getCenter(c);
+      root.position.x-=c.x; root.position.z-=c.z; root.position.y-=b2.min.y;
+      return root;
+    }
+    function addLights(scene,warm){
+      scene.add(new THREE.HemisphereLight(0xcfe8ff,0x2a1f14,0.9));
+      var key=new THREE.DirectionalLight(0xffffff,1.2); key.position.set(2.5,4.5,3.5); scene.add(key);
+      var rim=new THREE.DirectionalLight(0x67f3ff,0.5); rim.position.set(-3,2,-2.5); scene.add(rim);
+      if(warm){ var p=new THREE.PointLight(0xffb066,0.85,14); p.position.set(-2.2,2.7,1.6); scene.add(p); }
+    }
+    var clock=new THREE.Clock();
+    var lumMixers=[], barMixers=[];
+    function playClip(gltf,root,list){
+      if(gltf.animations && gltf.animations.length){
+        var m=new THREE.AnimationMixer(root);
+        m.clipAction(gltf.animations[0]).play();
+        list.push(m); return m;
+      }
+      return null;
+    }
+    window.__holoSetColor=function(css){ try{ var c=new THREE.Color(css); accentMats.forEach(function(m){ m.color=c; }); }catch(e){} };
+
+    /* ——— FOLLOWER: the real Lum, small, at the pointer ——— */
+    var fRenderer=makeRenderer(document.getElementById('holoCanvas'));
+    fRenderer.setSize(336,392,false);
+    var fScene=new THREE.Scene();
+    var fCam=new THREE.PerspectiveCamera(42,336/392,0.1,100);
+    fCam.position.set(0.35,0.98,3.55); fCam.lookAt(0,0.84,0);
+    addLights(fScene,false);
+    var fGroup=new THREE.Group(); fScene.add(fGroup);
+    var fRing=new THREE.Mesh(new THREE.TorusGeometry(0.78,0.03,10,64), glowMat(accentHex,0.95)); fRing.rotation.x=Math.PI/2; fRing.position.y=0.02; fGroup.add(fRing);
+    var fRing2=new THREE.Mesh(new THREE.TorusGeometry(0.58,0.016,8,48), glowMat(accentHex,0.5)); fRing2.rotation.x=Math.PI/2; fRing2.position.y=0.1; fGroup.add(fRing2);
+    var fShadow=new THREE.Mesh(new THREE.CircleGeometry(0.52,32), new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.35})); fShadow.rotation.x=-Math.PI/2; fShadow.position.y=0.012; fGroup.add(fShadow);
+    var fScans=[];
+    for(var k=0;k<3;k++){ var sr=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.01,6,48), glowMat(accentHex,0.6)); sr.rotation.x=Math.PI/2; sr.position.y=0.2+k*0.55; fGroup.add(sr); fScans.push(sr); }
+    new THREE.GLTFLoader().load('assets/Lum_cast_studio.glb', function(gltf){
+      var m=gltf.scene; dressModel(m); fitModel(m,1.62); m.position.y+=0.02; fGroup.add(m); playClip(gltf,m,lumMixers);
+      document.getElementById('lumModelStatus').textContent='Lum_cast_studio.glb live · clip playing';
+    }, undefined, function(){
+      document.getElementById('holoFallback').style.display='grid';
+      document.getElementById('lumModelStatus').textContent='GLB failed to load — CSS fallback';
+    });
+
+    /* ——— HERO STAGE: Lum standing in the Detroit River Bar (cathedral fallback) ——— */
+    var hCanvas=document.getElementById('lumCanvas');
+    var hRenderer=makeRenderer(hCanvas);
+    var hScene=new THREE.Scene();
+    hScene.background=new THREE.Color(0x070a18);
+    hScene.fog=new THREE.Fog(0x070a18,14,32);
+    var hCam=new THREE.PerspectiveCamera(42,16/10,0.1,100);
+    addLights(hScene,true);
+    // Cathedral stage treatment — platform, glowing ring, pillars, backdrop glow
+    var cath=new THREE.Group(); hScene.add(cath);
+    var plat=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.5,0.18,48), new THREE.MeshStandardMaterial({color:0x141b3d,roughness:0.55,metalness:0.35}));
+    plat.position.y=0.09; cath.add(plat);
+    var cathRing=new THREE.Mesh(new THREE.TorusGeometry(2.3,0.03,10,72), glowMat(accentHex,0.9)); cathRing.rotation.x=Math.PI/2; cathRing.position.y=0.19; cath.add(cathRing);
+    [-3.4,0,3.4].forEach(function(x){
+      var pil=new THREE.Mesh(new THREE.BoxGeometry(0.5,4.4,0.5), new THREE.MeshStandardMaterial({color:0x1b2450,roughness:0.5,metalness:0.4,emissive:0x2a1e5e,emissiveIntensity:0.6}));
+      pil.position.set(x,2.2,-3.4); cath.add(pil);
+    });
+    var halo=new THREE.Mesh(new THREE.CircleGeometry(2.6,48), new THREE.MeshBasicMaterial({color:0x1c2f66,transparent:true,opacity:0.55}));
+    halo.position.set(0,2.1,-3.75); cath.add(halo);
+    var cathFloor=new THREE.Mesh(new THREE.CircleGeometry(9,48), new THREE.MeshStandardMaterial({color:0x0a0e24,roughness:0.9,metalness:0.1}));
+    cathFloor.rotation.x=-Math.PI/2; cathFloor.position.y=0.0; cath.add(cathFloor);
+    // Bar group
+    var barGroup=new THREE.Group(); barGroup.visible=false; hScene.add(barGroup);
+    var barReady=false, sceneMode='auto', orbitOn=true, animPlaying=true, lumLive=false;
+    // Her ground contact: shadow + foot glow ring (ride with whichever scene is live)
+    var hShadow=new THREE.Mesh(new THREE.CircleGeometry(0.55,32), new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.38}));
+    hShadow.rotation.x=-Math.PI/2; hShadow.position.set(0,0.012,0.2); hScene.add(hShadow);
+    var hFootRing=new THREE.Mesh(new THREE.TorusGeometry(0.72,0.02,8,56), glowMat(accentHex,0.75));
+    hFootRing.rotation.x=Math.PI/2; hFootRing.position.set(0,0.03,0.2); hScene.add(hFootRing);
+    var hLum=null;
+    function setScene(name){
+      var lumStatus=document.getElementById('lumStatus');
+      if(name==='bar' && barReady){
+        barGroup.visible=true; cath.visible=false; sceneMode='bar';
+        if(hLum) hLum.position.y=0; hShadow.position.y=0.012; hFootRing.position.y=0.03;
+        document.getElementById('lumSceneTag').innerHTML='SCENE · <b>DETROIT RIVER BAR</b>';
+        document.getElementById('btnScene').textContent='Scene: River Bar';
+        if(lumStatus) lumStatus.innerHTML= lumLive ? '● <b>LIVE</b> · RIGGED · CLIP PLAYING' : 'LOADING MODEL…';
+      } else {
+        barGroup.visible=false; cath.visible=true; sceneMode='cathedral';
+        if(hLum) hLum.position.y=0.18; hShadow.position.y=0.192; hFootRing.position.y=0.21;
+        document.getElementById('lumSceneTag').innerHTML='SCENE · <b>CATHEDRAL STAGE</b>';
+        document.getElementById('btnScene').textContent='Scene: Cathedral';
+        if(lumStatus) lumStatus.innerHTML= lumLive ? '● <b>LIVE</b> · RIGGED · CLIP PLAYING' : 'LOADING MODEL…';
+      }
+    }
+    setScene('cathedral');
+    new THREE.GLTFLoader().load('assets/Lum_cast_studio.glb', function(gltf){
+      var inner=gltf.scene; dressModel(inner); fitModel(inner,1.7);
+      hLum=new THREE.Group(); hLum.add(inner);
+      hLum.position.set(0,(sceneMode==='bar'?0:0.18),0.2);
+      hLum.rotation.y=-0.35; hScene.add(hLum); playClip(gltf,inner,lumMixers);
+      lumLive=true;
+      document.getElementById('lumStage').classList.add('live');
+      setScene(sceneMode==='bar'?'bar':'cathedral');
+    }, undefined, function(){
+      document.getElementById('lumStatus').textContent='MODEL FAILED TO LOAD';
+      document.getElementById('lumModelStatus').textContent='Lum_cast_studio.glb failed to load';
+    });
+    new THREE.GLTFLoader().load('assets/detroit-river-bar.glb', function(gltf){
+      barGroup.add(gltf.scene); barReady=true;
+      if(gltf.animations && gltf.animations.length){
+        var bm=new THREE.AnimationMixer(gltf.scene);
+        gltf.animations.forEach(function(c){ bm.clipAction(c).play(); });
+        barMixers.push(bm);
+      }
+      document.getElementById('barStatus').textContent='detroit-river-bar.glb live · '+(gltf.animations?gltf.animations.length:0)+' scene clips';
+      if(sceneMode==='auto' || sceneMode==='cathedral') setScene('bar');
+    }, undefined, function(){
+      document.getElementById('barStatus').textContent='bar GLB failed — cathedral stage holds';
+      setScene('cathedral');
+    });
+    document.getElementById('btnScene').onclick=function(){ setScene(sceneMode==='bar' ? 'cathedral' : 'bar'); };
+    document.getElementById('btnOrbit').onclick=function(){ orbitOn=!orbitOn; this.textContent='Orbit: '+(orbitOn?'On':'Off'); };
+    document.getElementById('btnAnim').onclick=function(){
+      animPlaying=!animPlaying;
+      this.textContent=animPlaying?'❚❚ Pause her clip':'▶ Play her clip';
+    };
+    function sizeHero(){
+      var w=hCanvas.clientWidth||hCanvas.parentNode.clientWidth||800;
+      var h=hCanvas.clientHeight||440;
+      hRenderer.setSize(w,h,false); hCam.aspect=w/h; hCam.updateProjectionMatrix();
+    }
+    sizeHero();
+    window.addEventListener('resize',sizeHero);
+
+    (function anim3d(){
+      requestAnimationFrame(anim3d);
+      var dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
+      if(!reducedMotion){
+        lumMixers.forEach(function(m){ m.update(animPlaying?dt:0); });
+        barMixers.forEach(function(m){ m.update(dt); });
+      }
+      // follower life: sway + pointer lean + rising scan rings
+      fGroup.rotation.y=Math.sin(t*0.7)*0.3 + (fx/window.innerWidth-0.5)*0.9;
+      fGroup.position.y=Math.sin(t*1.6)*0.03;
+      fRing.rotation.z=t*0.6; fRing2.rotation.z=-t*0.9;
+      fScans.forEach(function(s,idx){ s.position.y=0.1+((t*0.45+idx*0.6)%1.7); s.material.opacity=0.62-Math.abs(s.position.y-0.9)*0.3; });
+      fRenderer.render(fScene,fCam);
+      // hero camera: gentle orbit + pointer parallax, always framing her full figure
+      var ang=0.45 + (orbitOn?Math.sin(t*0.13)*0.34:0) + (px/window.innerWidth-0.5)*0.14;
+      hCam.position.set(Math.sin(ang)*4.9, 1.66-(py/window.innerHeight-0.5)*0.25, Math.cos(ang)*4.9+0.2);
+      hCam.lookAt(0,0.92,0.1);
+      hFootRing.rotation.z=t*0.4;
+      hRenderer.render(hScene,hCam);
+    })(0);
+  }catch(e){
+    document.getElementById('holoFallback').style.display='grid';
+    document.getElementById('threeStatus').textContent='CSS fallback active';
+    var ls=document.getElementById('lumStatus'); if(ls) ls.textContent='CANON SHEET ON SET — WEBGL BLOCKED IN THIS VIEW';
+  }
+})();
+</script>
+</body>
+</html>

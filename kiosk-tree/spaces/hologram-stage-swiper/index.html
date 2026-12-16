@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<link rel="icon" href="data:," />
+<title>Hologram Stage — Swiper</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --accent:#5ee7ff; --accent2:#b78cff; --accent3:#ffb86b;
+  --ink:#eef7ff; --ink-dim:#a9bdd6; --glass:rgba(16,26,46,.55); --glass-brd:rgba(140,220,255,.28);
+  --bg0:#04060f; --bg1:#0a1230; --panel-radius:20px;
+  --bottom-padding:0px;
+}
+body.skin-gold{ --accent:#ffd98a; --accent2:#ff9d5c; --accent3:#fff0b8; --glass:rgba(38,28,10,.55); --glass-brd:rgba(255,205,110,.32); --bg1:#241703; }
+body.skin-phosphor{ --accent:#5cff9d; --accent2:#baffd0; --accent3:#5cff9d; --glass:rgba(4,32,16,.58); --glass-brd:rgba(92,255,157,.3); --bg1:#03180b; }
+body.skin-violet{ --accent:#d18cff; --accent2:#7dd7ff; --accent3:#ff8cd2; --glass:rgba(30,10,48,.55); --glass-brd:rgba(209,140,255,.32); --bg1:#180630; }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; color:var(--ink); font-family:"Oxanium",system-ui,sans-serif; overflow-x:hidden;
+  background:
+    radial-gradient(900px 500px at 85% -10%, color-mix(in srgb, var(--accent2) 26%, transparent), transparent 60%),
+    radial-gradient(800px 600px at -10% 30%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 55%),
+    linear-gradient(180deg, var(--bg1), var(--bg0) 70%);
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+button,[role="button"],select,input[type="range"]{min-height:38px}
+button{cursor:pointer}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* ---------- header ---------- */
+header.top{max-width:1180px;margin:0 auto;padding:16px 16px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(22px,4.6vw,38px);margin:0;font-weight:800;letter-spacing:.02em;line-height:1.05}
+h1 .thin{color:var(--accent)}
+.sub{color:var(--ink-dim);font-size:14px;max-width:560px;margin:4px 0 0}
+.badge{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---------- stage : 4 layers ---------- */
+.stage-shell{max-width:1180px;margin:8px auto 0;padding:0 12px}
+.stage{
+  position:relative;height:min(64vh,560px);min-height:400px;border-radius:26px;overflow:hidden;
+  border:1px solid var(--glass-brd);isolation:isolate;
+  box-shadow:0 30px 80px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.04);
+  transform-style:preserve-3d; will-change:transform;
+}
+/* LAYER 1 — scene / skybox bed */
+.layer-sky{position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(600px 260px at 50% 108%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 65%),
+    radial-gradient(2px 2px at 18% 22%, #fff 50%, transparent 51%),radial-gradient(2px 2px at 72% 14%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 34%, #cfe9ff 50%, transparent 51%),radial-gradient(2px 2px at 88% 38%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 56% 8%, #fff 50%, transparent 51%),radial-gradient(1.5px 1.5px at 8% 52%, #d9f4ff 50%, transparent 51%),
+    linear-gradient(180deg,#0a1440 0%,#071026 46%,#03040c 100%);
+}
+.layer-sky::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-4%;height:46%;
+  background:linear-gradient(rgba(94,231,255,.0) 0%, rgba(94,231,255,.16) 100%),
+  repeating-linear-gradient(90deg, rgba(120,220,255,.20) 0 1px, transparent 1px 56px),
+  repeating-linear-gradient(0deg, rgba(120,220,255,.16) 0 1px, transparent 1px 30px);
+  transform:perspective(420px) rotateX(58deg);transform-origin:bottom;opacity:.8}
+/* LAYER 2 — staging textures (smoke / fire / water parallax) */
+.layer-fx{position:absolute;inset:-6%;z-index:1;pointer-events:none;will-change:transform}
+.fx{position:absolute;border-radius:50%;filter:blur(28px);mix-blend-mode:screen}
+.fx-smoke{width:55%;height:44%;left:-6%;bottom:-8%;background:radial-gradient(closest-side, rgba(160,190,255,.34), transparent);animation:drift1 11s ease-in-out infinite alternate}
+.fx-fire{width:44%;height:38%;right:-4%;bottom:-10%;background:radial-gradient(closest-side, color-mix(in srgb, var(--accent3) 55%, transparent), transparent);animation:drift2 8s ease-in-out infinite alternate}
+.fx-water{width:60%;height:30%;left:22%;top:-10%;background:radial-gradient(closest-side, color-mix(in srgb, var(--accent) 36%, transparent), transparent);animation:drift1 13s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(46px,-18px) scale(1.12)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.05)}to{transform:translate(-38px,-26px) scale(.94)}}
+/* LAYER 3 — content slideshow (Swiper) */
+.layer-show{position:absolute;inset:0;z-index:2}
+.swiper.main{width:100%;height:100%}
+.swiper-slide{display:flex;align-items:center;justify-content:center;padding:52px 18px 92px}
+.card{
+  width:min(620px,92%);text-align:center;padding:26px 22px;border-radius:22px;
+  background:linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.card .num{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-size:13px;letter-spacing:.22em}
+.card h2{margin:8px 0 6px;font-size:clamp(26px,5.4vw,44px);line-height:1.02}
+.card p{margin:0 auto;color:#d7e6f7;font-size:15px;line-height:1.5;max-width:46ch}
+.card .glyph{width:74px;height:74px;margin:0 auto 12px;display:grid;place-items:center;border-radius:20px;background:rgba(0,0,0,.28);border:1px solid var(--glass-brd)}
+.card .glyph svg{width:40px;height:40px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.swiper-pagination-bullet{background:#bfeaff;opacity:.45}
+.swiper-pagination-bullet-active{background:var(--accent);opacity:1;box-shadow:0 0 10px var(--accent)}
+/* thumbs strip */
+.thumbs-wrap{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:5;width:min(520px,92%)}
+.swiper.thumbs{height:54px}
+.swiper.thumbs .swiper-slide{padding:0;display:block}
+.thumb{height:54px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:12.5px;font-weight:700;
+  background:rgba(6,12,26,.62);border:1px solid rgba(255,255,255,.14);color:#cfe4f7;backdrop-filter:blur(10px);padding:0 8px;text-align:center}
+.swiper.thumbs .swiper-slide-thumb-active .thumb{border-color:var(--accent);color:#fff;box-shadow:0 0 0 1px var(--accent), 0 6px 18px rgba(0,0,0,.35)}
+/* LAYER 4 — hologram canvas + floating glass on top */
+#holoCanvas{position:absolute;inset:0;z-index:6;pointer-events:none;width:100%;height:100%}
+.holo-tag{position:absolute;z-index:7;pointer-events:none;transform:translate(-50%,0);padding:5px 10px;border-radius:999px;
+  background:rgba(4,14,24,.66);border:1px solid var(--glass-brd);backdrop-filter:blur(8px);
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--accent);white-space:normal;text-align:center;max-width:230px;transition:opacity .3s}
+@media (max-width:720px){.xmb{flex-wrap:wrap;overflow-x:visible}.xmb-item{flex:1 1 29%}}
+.stage-hud{position:absolute;top:12px;left:12px;right:12px;z-index:8;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hud-chip{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:"IBM Plex Mono",monospace;font-size:12px}
+.hud-chip b{color:var(--accent)}
+/* GeoCities-style trailing pings */
+.ping{position:fixed;z-index:40;pointer-events:none;border-radius:50%;border:1.5px solid var(--accent);opacity:0;
+  background:radial-gradient(circle, color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%);will-change:transform,opacity}
+
+/* ---------- floating glass panels : FOUR GUIs ---------- */
+.glass-grid{max-width:1180px;margin:16px auto 0;padding:0 12px 26px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (max-width:720px){.glass-grid{grid-template-columns:1fr}.stage{height:58vh;min-height:380px}}
+.glass{
+  border-radius:var(--panel-radius);background:var(--glass);border:1px solid var(--glass-brd);
+  backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:0 18px 44px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.09);
+  padding:16px;animation:floaty 7s ease-in-out infinite;
+}
+.glass:nth-child(2){animation-delay:-1.8s}.glass:nth-child(3){animation-delay:-3.6s}.glass:nth-child(4){animation-delay:-5.2s}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion: reduce){.glass,.fx,.dot{animation:none!important}}
+.glass h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:9px}
+.glass h3 .tag{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--accent);border:1px solid var(--glass-brd);padding:3px 8px;border-radius:999px;letter-spacing:.1em}
+.glass .hint{margin:0 0 12px;color:var(--ink-dim);font-size:13px;line-height:1.45}
+.scrollbox{max-height:212px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:40px;padding:9px 14px;border-radius:12px;border:1px solid var(--glass-brd);background:rgba(255,255,255,.07);color:var(--ink);font-family:inherit;font-weight:700;font-size:13.5px}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn.on{background:var(--accent);color:#04121c;border-color:transparent;box-shadow:0 0 16px color-mix(in srgb, var(--accent) 55%, transparent)}
+.btn.small{padding:7px 11px;font-size:12.5px}
+.clock{font-family:"IBM Plex Mono",monospace;font-size:30px;font-weight:600;letter-spacing:.04em}
+.clock small{font-size:13px;color:var(--ink-dim)}
+input[type="range"]{width:100%;accent-color:var(--accent)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.12);font-size:13px}
+.kv:last-child{border-bottom:none}
+.kv span{color:var(--ink-dim)} .kv b{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+.state-pill{display:inline-block;padding:4px 10px;border-radius:999px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;border:1px solid var(--glass-brd)}
+.state-idle{color:#ffd98a}.state-following{color:var(--accent)}.state-working{color:#ff9de2}
+.swatch{width:52px;height:52px;border-radius:14px;border:2px solid rgba(255,255,255,.2);padding:0;position:relative}
+.swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent),0 8px 18px rgba(0,0,0,.4)}
+.swatch span{position:absolute;left:0;right:0;bottom:-19px;font-size:10.5px;color:var(--ink-dim);font-family:"IBM Plex Mono",monospace}
+.swatches{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:22px}
+.layers-list{margin:0;padding:0;list-style:none}
+.layers-list li{display:flex;gap:9px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.12);font-size:13.5px;line-height:1.4}
+.layers-list li:last-child{border:none}
+.layers-list .n{font-family:"IBM Plex Mono",monospace;color:var(--accent);font-weight:600}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--ink-dim);font-size:12.5px;line-height:1.55}
+/* XMB bar */
+.xmb{max-width:1180px;margin:10px auto 0;padding:10px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  border-radius:18px;background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.xmb::-webkit-scrollbar{display:none}
+.xmb-item{flex:1 0 auto;min-width:86px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  border-radius:13px;border:1px solid transparent;background:transparent;color:var(--ink-dim);font-family:inherit;font-weight:700;font-size:12.5px}
+.xmb-item svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.xmb-item.on{color:#fff;border-color:var(--accent);background:rgba(255,255,255,.08);box-shadow:0 0 14px color-mix(in srgb, var(--accent) 35%, transparent)}
+.xmb-note{max-width:1180px;margin:7px auto 0;padding:0 16px;color:var(--ink-dim);font-size:12px;line-height:1.5}
+/* Fallback hologram (visible even before Three.js / WebGL warms up) */
+#holoFallback{position:absolute;z-index:5;pointer-events:none;width:120px;left:72%;top:9%;opacity:.6;will-change:transform;
+  filter:drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 65%, transparent))}
+@media (max-width:720px){#holoFallback{width:74px;opacity:.5}#holoFallback svg{width:74px;height:93px}}
+#holoFallback .ring{height:14px;border:2px solid var(--accent);border-radius:50%;opacity:.85;margin-top:-4px;animation:pulse 1.8s infinite}
+#holoFallback .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.10) 5px 6px);border-radius:40px}
+/* Live2D panel */
+.live2d-wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+#l2dStage{position:relative;width:172px;height:196px;flex:0 0 auto;margin:0 auto;border-radius:18px;overflow:hidden;
+  background:radial-gradient(120px 90px at 50% 30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),rgba(0,0,0,.25);border:1px solid var(--glass-brd)}
+#l2dHead{position:absolute;left:50%;top:16px;width:104px;margin-left:-52px;will-change:transform}
+.l2d-info{flex:1 1 240px;min-width:230px}
+/* ---------- Fallout 4 Vault ---------- */
+.vault-head{max-width:1180px;margin:26px auto 0;padding:0 16px}
+.vault-head h2{font-size:clamp(24px,4vw,36px);margin:0;line-height:1.05}
+.vault-head h2 span{color:var(--accent)}
+.vault-head p{color:var(--ink-dim);max-width:72ch;line-height:1.55;font-size:14.5px}
+.vault-grid{max-width:1180px;margin:14px auto 0;padding:0 12px 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.vault-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.vault-grid{grid-template-columns:1fr}}
+.vault-card{border-radius:var(--panel-radius);background:var(--glass);border:1px solid var(--glass-brd);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);padding:16px;box-shadow:0 18px 44px rgba(0,0,0,.32)}
+.vault-card h3{margin:0 0 4px;font-size:15.5px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.vault-card h3 em{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--accent);border:1px solid var(--glass-brd);padding:3px 7px;border-radius:999px}
+.vault-card .hint{margin:0 0 10px}
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{display:flex;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.11);font-size:13.5px;line-height:1.45}
+.checklist li:last-child{border:none}
+.check{flex:0 0 20px;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--accent);color:#04121c;margin-top:1px}
+.check.wait{background:rgba(255,255,255,.14);color:var(--ink);border:1px solid var(--glass-brd)}
+.checklist small{display:block;color:var(--ink-dim);font-size:12px}
+.drive-path{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.7;background:rgba(0,0,0,.32);border:1px solid var(--glass-brd);border-radius:12px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;color:#d9f3ff}
+.scene-strip{max-width:1180px;margin:14px auto 0;padding:0 12px}
+.scene-inner{border-radius:22px;border:1px solid var(--glass-brd);overflow:hidden;background:linear-gradient(180deg,#1a140d,#0a0f1e 55%)}
+.scene-visual{height:150px;position:relative;background:radial-gradient(500px 120px at 50% 110%,rgba(255,184,107,.35),transparent 65%),linear-gradient(180deg,#2b2116 0%,#17130e 52%,#0b0e18 52.2%,#0b1226 100%)}
+.scene-visual::before{content:"";position:absolute;left:0;right:0;top:52%;height:1px;background:rgba(255,255,255,.25)}
+.prop{position:absolute;bottom:48%;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;padding:5px 8px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22);color:#ffe9c4}
+.scene-copy{padding:14px 16px 16px}
+.scene-copy h3{margin:0 0 6px}
+.scene-copy p{margin:0;color:var(--ink-dim);font-size:13.5px;line-height:1.55}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>HOLOGRAM <span class="thin">STAGE</span></h1>
+    <p class="sub">Swiper-driven stage, floating glass everywhere — and Lum riding the pointer like your old GeoCities cursor followers, rebuilt in 3D. Swipe the stage, she follows.</p>
+  </div>
+  <div class="badge"><span class="dot"></span> DRAFT / TESTING · SWIPER ENGINE</div>
+</header>
+
+<!-- XMB — Cross Media Bar section navigator (Kodi / XMB lineage) -->
+<nav class="xmb" aria-label="Section navigator — Cross Media Bar">
+  <button class="xmb-item on" data-goto="0"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9l6-5 6 5v11"/></svg><span>Stage</span></button>
+  <button class="xmb-item" data-goto="1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>FX</span></button>
+  <button class="xmb-item" data-goto="2"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4zM16 9a4 4 0 010 6"/></svg><span>Karaoke</span></button>
+  <button class="xmb-item" data-goto="3"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/></svg><span>Release</span></button>
+  <button class="xmb-item" data-scrollto="live2dPanel"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5"/></svg><span>Live2D</span></button>
+  <button class="xmb-item" data-scrollto="harnessPanel"><svg viewBox="0 0 24 24"><path d="M5 12h4l2-6 3 12 2-6h3"/></svg><span>Harness</span></button>
+  <button class="xmb-item" data-scrollto="vaultSection"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><span>Vault</span></button>
+</nav>
+<p class="xmb-note">XMB Cross Media Bar navigator — horizontal categories, vertical options inside each panel. Kodi / XMB interface lineage, with Python-mutation + NPM backend servlets behind it.</p>
+
+<!-- ================= STAGE : 4 LAYERS ================= -->
+<div class="stage-shell">
+  <section class="stage" id="stage" aria-label="Hologram stage">
+    <div class="layer-sky"></div>                                   <!-- LAYER 1 -->
+    <div class="layer-fx" id="layerFx">                              <!-- LAYER 2 -->
+      <div class="fx fx-smoke"></div><div class="fx fx-fire"></div><div class="fx fx-water"></div>
+    </div>
+    <div class="layer-show">                                         <!-- LAYER 3 -->
+      <div class="swiper main" id="mainSwiper">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide"><div class="card" data-swiper-parallax="-120">
+            <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 20V9l6-5 6 5v11M10 20v-6h4v6"/></svg></div>
+            <div class="num">FUNCTION 01 / 04</div><h2>Stage Bed</h2>
+            <p>The skybox floor every piece stands on. Smoke, fire and water staging textures drift behind the glass on their own parallax layer.</p>
+          </div></div>
+          <div class="swiper-slide"><div class="card" data-swiper-parallax="-120">
+            <div class="glyph"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg></div>
+            <div class="num">FUNCTION 02 / 04</div><h2>Staging FX</h2>
+            <p>Vector-pack weather for your text and actors — water, smoke, wind, fire — staged as a living layer, never a flat backdrop.</p>
+          </div></div>
+          <div class="swiper-slide"><div class="card" data-swiper-parallax="-120">
+            <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></div>
+            <div class="num">FUNCTION 03 / 04</div><h2>Karaoke Line</h2>
+            <p>One clock drives everything. Words land on consonants, the sweep follows the player — and the sync dial below bends it by ear.</p>
+          </div></div>
+          <div class="swiper-slide"><div class="card" data-swiper-parallax="-120">
+            <div class="glyph"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <div class="num">FUNCTION 04 / 04</div><h2>Release Gate</h2>
+            <p>HEVC hard copy, H.264 social cut, +3s hold check, song attached in-app. The gate the finished piece walks through.</p>
+          </div></div>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+      <div class="thumbs-wrap"><div class="swiper thumbs" id="thumbSwiper"><div class="swiper-wrapper">
+        <div class="swiper-slide"><div class="thumb">01 · Stage Bed</div></div>
+        <div class="swiper-slide"><div class="thumb">02 · Staging FX</div></div>
+        <div class="swiper-slide"><div class="thumb">03 · Karaoke</div></div>
+        <div class="swiper-slide"><div class="thumb">04 · Release</div></div>
+      </div></div></div>
+    </div>
+    <div id="holoFallback" aria-hidden="true">
+      <svg viewBox="0 0 120 150" width="120" height="150">
+        <g fill="none" stroke="var(--accent)" stroke-width="2" opacity="0.95">
+          <circle cx="60" cy="34" r="17"/><path d="M43 22 L34 8 M77 22 L86 8"/>
+          <path d="M48 78 L56 48 h8 L72 78 L84 118 H36 Z"/>
+          <circle cx="54" cy="34" r="2.4" fill="var(--accent)"/><circle cx="66" cy="34" r="2.4" fill="var(--accent)"/>
+        </g>
+        <g stroke="var(--accent)" opacity="0.4"><path d="M30 62h60M32 84h56M36 104h48"/></g>
+      </svg>
+      <div class="scan"></div><div class="ring"></div>
+    </div>
+    <canvas id="holoCanvas"></canvas>                                <!-- LAYER 4 -->
+    <div class="holo-tag" id="holoTag" style="left:68%;top:56%">LUM · LOADING CAST STUDIO MODEL…</div>
+    <div class="stage-hud">
+      <div class="hud-chip">SLIDE <b id="hudSlide">1 / 4</b></div>
+      <div class="hud-chip">LUM <b id="hudModel">LOADING…</b></div>
+      <div class="hud-chip">HARNESS <b id="hudState">IDLE</b></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= FOUR GUIs : FLOATING GLASS ================= -->
+<div class="glass-grid">
+
+  <!-- GUI 1 : TRANSPORT -->
+  <section class="glass" aria-label="Transport controls">
+    <h3>Transport Glass <span class="tag">GUI 1 / 4</span></h3>
+    <p class="hint">Sections swipe right / left. Everything inside a panel scrolls up / down in that panel only.</p>
+    <div class="scrollbox">
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn" id="btnPrev">◀ Prev</button>
+        <button class="btn" id="btnNext">Next ▶</button>
+        <button class="btn on" id="btnPlay">❚❚ Pause clock</button>
+        <button class="btn" id="btnAuto">Autoplay: Off</button>
+      </div>
+      <div class="hint" style="margin-bottom:6px">Swiper effect — same engine, four skins of motion:</div>
+      <div class="row">
+        <button class="btn small fxbtn on" data-effect="slide">Slide</button>
+        <button class="btn small fxbtn" data-effect="coverflow">Coverflow</button>
+        <button class="btn small fxbtn" data-effect="cube">Cube</button>
+        <button class="btn small fxbtn" data-effect="fade">Fade</button>
+      </div>
+      <div class="kv" style="margin-top:10px"><span>Engine</span><b>Swiper 11 · MIT · touch-first</b></div>
+      <div class="kv"><span>Modules live</span><b>Parallax · Thumbs · Pagination</b></div>
+      <div class="kv"><span>Keyboard / mousewheel</span><b>On</b></div>
+    </div>
+  </section>
+
+  <!-- GUI 2 : SKIN / STYLE -->
+  <section class="glass" aria-label="Skin and style">
+    <h3>Skin / Style Glass <span class="tag">GUI 2 / 4</span></h3>
+    <p class="hint">Winamp logic: one engine, swappable skins. The hologram re-tints with the board.</p>
+    <div class="scrollbox">
+      <div class="swatches">
+        <button class="swatch on" data-skin="" style="background:linear-gradient(140deg,#123a6e,#5ee7ff)" aria-label="Midnight Holo skin"><span>MIDNITE</span></button>
+        <button class="swatch" data-skin="skin-gold" style="background:linear-gradient(140deg,#4a3205,#ffd98a)" aria-label="Bone and Gold skin"><span>GOLD</span></button>
+        <button class="swatch" data-skin="skin-phosphor" style="background:linear-gradient(140deg,#04331a,#5cff9d)" aria-label="Green Phosphor skin"><span>PHOSPHOR</span></button>
+        <button class="swatch" data-skin="skin-violet" style="background:linear-gradient(140deg,#2c0a52,#d18cff)" aria-label="Violet Nebula skin"><span>VIOLET</span></button>
+      </div>
+      <div class="kv"><span>Glass blur</span><b>18px · saturate 1.3</b></div>
+      <div class="kv"><span>Hologram tint</span><b id="tintReadout">Cyan #5EE7FF</b></div>
+      <div class="kv"><span>Scanline treatment</span><b>On · rings + scan sweep around her — her own materials untouched</b></div>
+      <div class="kv"><span>Float drift</span><b>7s ease loop · all panels</b></div>
+    </div>
+  </section>
+
+  <!-- GUI 3 : TIMING / SYNC -->
+  <section class="glass" aria-label="Timing and sync">
+    <h3>Timing / Sync Glass <span class="tag">GUI 3 / 4</span></h3>
+    <p class="hint">Staging-preview clock on the sealed pattern — poll + dead reckoning. Real playback stays in the sealed stub.</p>
+    <div class="scrollbox">
+      <div class="clock"><span id="clockReadout">00:00.0</span> <small>stage time</small></div>
+      <label for="offsetRange" style="font-size:13px;color:var(--ink-dim);display:block;margin:12px 0 2px">Manual sync offset — tune by ear</label>
+      <input type="range" id="offsetRange" min="-2000" max="2000" step="50" value="250" />
+      <div class="kv"><span>Offset</span><b id="offsetReadout">+0.25 s</b></div>
+      <div class="kv"><span>Effective lyric time</span><b id="lyricReadout">00:00.0</b></div>
+      <div class="kv"><span>Poll cadence</span><b>100 ms + interpolation</b></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn small" data-offset="-250">−0.25 s</button>
+        <button class="btn small" data-offset="0">Zero it</button>
+        <button class="btn small" data-offset="250">+0.25 s</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE2D — SECOND AVATAR LAYER (priority 2, under the 3D hologram) -->
+  <section class="glass" id="live2dPanel" aria-label="Live2D avatar layer" style="grid-column:1/-1">
+    <h3>Live2D Lum — Second Avatar Layer <span class="tag">PRIORITY 2</span></h3>
+    <p class="hint">Priority 1 is the 3D hologram on stage. This is her Live2D spot in the floating glass — eyes and head follow your pointer, same as the hologram.</p>
+    <div class="live2d-wrap">
+      <div id="l2dStage">
+        <div id="l2dHead">
+          <svg viewBox="0 0 120 130" width="104" height="113">
+            <path d="M22 62 C14 26 34 8 60 8 C86 8 106 26 98 62 L92 104 L78 84 L60 96 L42 84 L28 104 Z" fill="rgba(120,90,200,.5)" stroke="var(--accent)" stroke-width="1.6"/>
+            <circle cx="60" cy="56" r="27" fill="rgba(255,230,220,.9)"/>
+            <path d="M40 34 L32 16 M80 34 L88 16" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+            <g id="l2dEyes">
+              <circle cx="50" cy="55" r="4.6" fill="#20304a"/><circle cx="70" cy="55" r="4.6" fill="#20304a"/>
+              <circle cx="51.5" cy="53.5" r="1.5" fill="#fff"/><circle cx="71.5" cy="53.5" r="1.5" fill="#fff"/>
+            </g>
+            <path d="M54 70 Q60 74 66 70" stroke="#b04a6a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <circle cx="42" cy="64" r="4" fill="rgba(255,140,170,.45)"/><circle cx="78" cy="64" r="4" fill="rgba(255,140,170,.45)"/>
+          </svg>
+        </div>
+        <div style="position:absolute;left:0;right:0;bottom:8px;text-align:center" class="mono"><span style="font-size:10.5px;color:var(--accent);letter-spacing:.08em">LIVE2D · TEST MODEL</span></div>
+      </div>
+      <div class="l2d-info">
+        <div class="kv"><span>Engine</span><b>pixi-live2d-display (PixiJS) · npm</b></div>
+        <div class="kv"><span>Bundles</span><b>Cubism 2 (.moc) + Cubism 4 (.moc3)</b></div>
+        <div class="kv"><span>Behaviour</span><b id="l2dReadout">Eyes / head tracking pointer</b></div>
+        <div class="kv"><span>Model status</span><b>Prototype / test model — NOT a final canon model</b></div>
+        <div class="kv"><span>Destiny Child models</span><b>Private reference only — never public</b></div>
+        <p class="hint" style="margin-top:10px">The face above is a drawn stand-in wired to the same pointer tracking, so the follow behaviour is testable now. The real .moc / .moc3 model drops into this spot via the pixi-live2d-display bundles.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUI 4 : SYSTEM HARNESS -->
+  <section class="glass" id="harnessPanel" aria-label="System harness status">
+    <h3>System Harness <span class="tag">GUI 4 / 4</span></h3>
+    <p class="hint">Lum is tied to the harness: move the pointer and watch her state change. She trails with lag — on purpose, like the old followers.</p>
+    <div class="scrollbox">
+      <div class="kv"><span>File server (interim)</span><b>Google Drive — solo user, light traffic</b></div>
+      <div class="kv"><span>Sync pipe</span><b>rsync → GitHub workspace remote</b></div>
+      <div class="kv"><span>Cloudflare</span><b>Serving / traffic only — never authority</b></div>
+      <div class="kv"><span>Hologram state</span><b><span class="state-pill state-idle" id="statePill">IDLE</span></b></div>
+      <div class="kv"><span>Pointer</span><b id="ptrReadout">— , —</b></div>
+      <div class="kv"><span>Trail pings</span><b>10 · staggered lag</b></div>
+      <div class="kv"><span>Render</span><b id="fpsReadout">Three.js · — fps</b></div>
+      <div class="kv"><span>Mesh on stage</span><b>Lum_cast_studio.glb — REAL · rigged / skinned</b></div>
+      <div class="kv"><span>Animation</span><b>Embedded clip Armature|clip0|baselayer — AnimationMixer</b></div>
+      <div class="kv"><span>Clip time</span><b id="clipReadout">clip — waiting for model</b></div>
+      <div class="kv"><span>Scene</span><b>Detroit River Bar GLB — she stands in the room, never the void</b></div>
+      <div class="kv"><span>Body alignment source</span><b>Fallout 4 CBBE + BodySlide haul — TESTING lane (see Vault below)</b></div>
+      <div class="kv"><span>3D file pointer</span><b>Google Drive (file server) → rsync → workspace → this page's assets/</b></div>
+      <ul class="layers-list" style="margin-top:6px">
+        <li><span class="n">L1</span> Scene / skybox bed — starfield + horizon grid + the River Bar room in 3D</li>
+        <li><span class="n">L2</span> Staging textures — smoke · fire · water parallax</li>
+        <li><span class="n">L3</span> Content slideshow — Swiper engine</li>
+        <li><span class="n">L4</span> Floating glass GUI + real 3D Lum, animated in-scene (Live2D = layer 2 avatar, below her)</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<!-- ================= FALLOUT 4 VAULT — BODIES, BODYSLIDE, CANVAS, DRIVE ================= -->
+<div class="vault-head" id="vaultSection">
+  <h2>FALLOUT 4 VAULT — <span>BODIES &amp; BODYSLIDE</span></h2>
+  <p>The Fallout 4 haul is already in the house — pulled Dec 1 into the testing lane, provenance in <span class="mono">nexus-haul/SOURCES.md</span>. It is the body-alignment source for Lum's next mesh pass: real CBBE slider data shapes the body, BodySlide presets carry the proportions, physics configs ride along. Nothing here is published or merged to canon, and the Nexus-login pieces stay Geoffrey's manual download only.</p>
+</div>
+
+<div class="scene-strip">
+  <div class="scene-inner">
+    <div class="scene-visual" aria-hidden="true">
+      <span class="prop" style="left:6%;bottom:56%">BACK BAR · BOTTLES</span>
+      <span class="prop" style="left:38%;bottom:64%">NEON TEAL SIGNAGE</span>
+      <span class="prop" style="right:6%;bottom:56%">RIVER WINDOWS</span>
+      <span class="prop" style="left:44%;bottom:49%;border-color:var(--accent);color:#fff">LUM STANDS HERE</span>
+    </div>
+    <div class="scene-copy">
+      <h3>The Scene — Detroit River Bar (no void, ever)</h3>
+      <p>Her stage is a place, not a backdrop: the <span class="mono">detroit-river-bar.glb</span> room loads into the same Three.js scene above — floor under her feet, bar, stools and river windows around her, warm practical light plus the hologram pad's glow. If the room file ever fails to load, the stage falls back to the cathedral treatment — glowing platform, ground contact shadow, environment light — she still never floats in nothing.</p>
+    </div>
+  </div>
+</div>
+
+<div class="vault-grid">
+  <section class="vault-card" aria-label="Bodies on disk">
+    <h3>Bodies — on disk <em>FO4 HAUL</em></h3>
+    <p class="hint">Every body the alignment pass can pull from, already downloaded and verified.</p>
+    <ul class="checklist">
+      <li><span class="check">✓</span><div><b>SoftBody-FO4 CBBE body</b> — the recommended first body<small>Real CBBE BodySlide project: CBBEBody.osd slider data + body .nif + F4SE soft-flesh physics plugin</small></div></li>
+      <li><span class="check">✓</span><div><b>Dizona Forte body</b> — the non-CBBE alternative<small>Full BodySlide project, 848 .nif/.osd files — body, hands, feet, HDT variants + textures</small></div></li>
+      <li><span class="check">✓</span><div><b>dse stocking outfit</b> — first clothing set<small>26 BodySlided .nif meshes with full texture sources</small></div></li>
+      <li><span class="check wait">…</span><div><b>CBBE main installer</b> — Nexus-gated<small>fallout4/mods/15 — Geoffrey's manual download under his own Nexus login; not pulled from mirrors</small></div></li>
+    </ul>
+  </section>
+
+  <section class="vault-card" aria-label="BodySlide presets and tools">
+    <h3>BodySlide — presets &amp; tools <em>“BODY SLIGHT” ✓</em></h3>
+    <p class="hint">“Body slight” resolved out loud: <b>BodySlide</b>. The shaping bench is stocked.</p>
+    <ul class="checklist">
+      <li><span class="check">✓</span><div><b>235 BodySlide preset XMLs</b> — FO4 CBBE<small>Community preset pack incl. the full CBBE.xml — proportions ready to dial onto the base body</small></div></li>
+      <li><span class="check">✓</span><div><b>BodySlide &amp; Outfit Studio v6.2.0</b> — source on disk<small>GPL-3.0, from the authors' GitHub — the tool itself, source form</small></div></li>
+      <li><span class="check">✓</span><div><b>PyNifly bridge</b> — Blender ⇄ NIF<small>Gets Nexus NIF bodies and outfits into Blender for the cast pipeline</small></div></li>
+      <li><span class="check wait">…</span><div><b>BodySlide compiled binary + LooksMenu</b> — Nexus-gated<small>fallout4/mods/25 + mods/12631 — manual-download list, Geoffrey's login only</small></div></li>
+    </ul>
+  </section>
+
+  <section class="vault-card" aria-label="Physics and rig">
+    <h3>Physics &amp; Rig <em>ANIMATED ✓</em></h3>
+    <p class="hint">She moves on her own rig today; the Fallout physics stack is the upgrade path for flesh and cloth.</p>
+    <ul class="checklist">
+      <li><span class="check">✓</span><div><b>Lum_cast_studio.glb</b> — rigged &amp; skinned, on stage now<small>26-bone armature, embedded clip playing via AnimationMixer — original materials, no wash</small></div></li>
+      <li><span class="check">✓</span><div><b>Faster HDT-SMP v4.1.1</b> — the physics engine<small>Release FOMOD on disk — hair / cloth / body SMP</small></div></li>
+      <li><span class="check">✓</span><div><b>OpenCBP FO4 v3.1.0 + CBPC source</b><small>Stiffness / damping / collision vocabulary for the body-physics configs</small></div></li>
+      <li><span class="check wait">…</span><div><b>OCBP LPCE compiled physics</b> — Nexus-gated<small>fallout4/mods/105699 — one physics mod at a time (author's CTD warning)</small></div></li>
+    </ul>
+  </section>
+
+  <section class="vault-card" aria-label="Shared canvas settings">
+    <h3>Canvas Settings <em>ONE SETTING, ALL SPACES</em></h3>
+    <p class="hint">The alignment contract — every stage that shows her uses these same canvas settings, so she lines up Space to Space.</p>
+    <div class="drive-path">renderer  Three.js r128 · antialias · alpha
+pixelRatio  min(devicePixelRatio, 1.25)
+camera  PerspectiveCamera fov 42 · near 0.1 · far 100
+lights  Hemisphere (sky #bfefff / ground #1a1030, 1.0)
+        + key Directional 0.9 · warm bar Point
+        + accent rim Point (re-tints with skin)
+model  ORIGINAL GLB materials — no emissive
+        override, no transparency wash
+ground  stage pad y = floor · contact shadow
+        disc · rings + scan sweep AROUND her
+anim  AnimationMixer · clip0 · loop
+adaptive  software rasterizers drop to 0.8
+        ratio + light set (SwiftShader-safe)</div>
+  </section>
+
+  <section class="vault-card" aria-label="Google Drive pointer">
+    <h3>Drive Pointer <em>FILE SERVER</em></h3>
+    <p class="hint">Where the 3D files live, and the pipe that carries them to every Space.</p>
+    <div class="drive-path">SOURCE  Google Drive — the 3D file server
+        (solo user, light traffic)
+   ↓ rsync
+WORKSPACE  ~/workspace/lum-character/
+        Lum_cast_studio.glb · Lum_full_model.glb
+        lum_txtr.glb (114 MB high-poly — shelf,
+        too heavy to bundle into a Space)
+        nexus-haul/ ← the Fallout 4 haul
+   ↓ rsync
+SCENE  ~/workspace/3d-bar/detroit-river-bar.glb
+   ↓ bundled same-origin at build
+THIS PAGE  assets/lum_cast_studio.glb
+        assets/detroit-river-bar.glb</div>
+  </section>
+
+  <section class="vault-card" aria-label="Per-space checklist">
+    <h3>Per-Space Fill Checklist <em>CHECK-OFF</em></h3>
+    <p class="hint">Each Space gets filled with what Geoffrey already made — status as of this build.</p>
+    <ul class="checklist">
+      <li><span class="check">✓</span><div><b>Hologram Stage — Swiper</b> (this page)<small>Real Lum in the River Bar scene + this Vault — filled this build, capture-verified</small></div></li>
+      <li><span class="check">✓</span><div><b>Hologram Stage — PhotoSwipe</b><small>Real Lum rendered there — local three.js + GLTFLoader bundle, no CDN</small></div></li>
+      <li><span class="check wait">…</span><div><b>Hologram Stage — Splide</b><small>Stage built — the real-Lum fill lands with this same local-bundle recipe, pending</small></div></li>
+      <li><span class="check wait">…</span><div><b>Hologram Stage — jQuery Legacy</b><small>Its audit caught a black stage — CDN Three.js blocked in the sandbox; local-bundle rebuild pending</small></div></li>
+      <li><span class="check wait">…</span><div><b>Front-End Icon Shell</b><small>Real GLB bundled there, but her visibility fix is still unproven — checks off only when a capture shows her solid there</small></div></li>
+      <li><span class="check">✓</span><div><b>Live2D panel</b> (this page, layer 2)<small>Pointer-tracked test model in place — real .moc3 drops into the same spot</small></div></li>
+      <li><span class="check wait">…</span><div><b>High-poly Meshy Lum</b> (lum_txtr.glb, 114 MB)<small>On the shelf by weight — Unreal lane is her home, not a web bundle</small></div></li>
+      <li><span class="check wait">…</span><div><b>Unreal lane</b><small>Packet written — engine import is its own build, nothing faked here</small></div></li>
+    </ul>
+  </section>
+</div>
+
+<footer>
+  Four motions, live on this page: <b>1)</b> sections swipe right/left (options scroll up/down inside a panel only) ·
+  <b>2)</b> parallax lean — move your pointer or tilt across the stage ·
+  <b>3)</b> gentle float/drift idle on every glass panel and the hologram ·
+  <b>4)</b> cursor follower — Lum in 3D, trailing the pointer with smooth lag, ring spinning, scanlines running.
+  On stage is Geoffrey's real Lum — Lum_cast_studio.glb, rigged and skinned, playing her embedded clip — standing in the Detroit River Bar scene on a lit stage pad. Her materials are her own; the hologram treatment (rings, scan sweep, glow) lives around her, never on her. The Fallout 4 body / BodySlide haul below is the body-alignment source for her next mesh pass — TESTING lane, Nexus-gated pieces still Geoffrey's manual download. Live2D Lum sits right under her as the second avatar layer (prototype/test model; Destiny Child-derived models are private reference only, never public). Sections ride the XMB bar up top. DRAFT / TESTING — nothing crowned.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script src="assets/three.min.js"></script>
+<script src="assets/GLTFLoader.js"></script>
+<script>
+(function(){
+"use strict";
+var stage = document.getElementById('stage');
+
+/* ============ SWIPER — Layer 3 engine ============ */
+var thumbs = window.Swiper ? new Swiper('#thumbSwiper',{slidesPerView:4,spaceBetween:8,watchSlidesProgress:true}) : null;
+var currentEffect = 'slide';
+var main = null;
+function buildMain(effect){
+  var opts = {
+    speed:650, parallax:true, loop:false,
+    pagination:{el:'.swiper-pagination',clickable:true},
+    keyboard:{enabled:true}, mousewheel:{forceToAxis:true},
+    thumbs:{swiper:thumbs},
+    on:{ slideChange:function(){ document.getElementById('hudSlide').textContent = (this.realIndex+1)+' / 4'; pokeHarness('working'); } }
+  };
+  if(effect==='coverflow'){ opts.effect='coverflow'; opts.grabCursor=true; opts.centeredSlides=true; opts.slidesPerView='auto';
+    opts.coverflowEffect={rotate:38,stretch:0,depth:160,modifier:1,slideShadows:false}; }
+  if(effect==='cube'){ opts.effect='cube'; opts.cubeEffect={shadow:true,slideShadows:true,shadowOffset:20,shadowScale:.94}; }
+  if(effect==='fade'){ opts.effect='fade'; opts.fadeEffect={crossFade:true}; }
+  if(main){ var idx = main.realIndex||0; main.destroy(true,true); main = new Swiper('#mainSwiper',opts); main.slideTo(idx,0); }
+  else { main = new Swiper('#mainSwiper',opts); }
+}
+if(window.Swiper){ try{ buildMain('slide'); }catch(e){ main=null; } }
+document.getElementById('btnPrev').addEventListener('click',function(){ if(main) main.slidePrev(); });
+document.getElementById('btnNext').addEventListener('click',function(){ if(main) main.slideNext(); });
+var autoOn=false, autoBtn=document.getElementById('btnAuto');
+autoBtn.addEventListener('click',function(){
+  if(!main){ pokeHarness('working'); return; }
+  autoOn=!autoOn;
+  if(autoOn){ main.params.autoplay={delay:2600,disableOnInteraction:false}; main.autoplay.start(); autoBtn.textContent='Autoplay: On'; autoBtn.classList.add('on'); }
+  else { if(main.autoplay) main.autoplay.stop(); autoBtn.textContent='Autoplay: Off'; autoBtn.classList.remove('on'); }
+  pokeHarness('working');
+});
+document.querySelectorAll('.fxbtn').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.fxbtn').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on'); currentEffect=b.getAttribute('data-effect'); if(window.Swiper){ try{ buildMain(currentEffect); }catch(e){} } pokeHarness('working');
+  });
+});
+
+/* ============ SKINS ============ */
+var tintNames={'':'Cyan #5EE7FF','skin-gold':'Gold #FFD98A','skin-phosphor':'Phosphor #5CFF9D','skin-violet':'Violet #D18CFF'};
+var tintHex={'':0x5ee7ff,'skin-gold':0xffd98a,'skin-phosphor':0x5cff9d,'skin-violet':0xd18cff};
+document.querySelectorAll('.swatch').forEach(function(s){
+  s.addEventListener('click',function(){
+    document.querySelectorAll('.swatch').forEach(function(x){x.classList.remove('on')});
+    s.classList.add('on');
+    document.body.className = s.getAttribute('data-skin')||'';
+    document.getElementById('tintReadout').textContent = tintNames[document.body.className];
+    if(window.__holoSetColor) window.__holoSetColor(tintHex[document.body.className]);
+    pokeHarness('working');
+  });
+});
+
+/* ============ STAGE CLOCK + SYNC OFFSET ============ */
+var playing=true, basePerf=performance.now(), baseTime=0, offsetMs=250;
+var playBtn=document.getElementById('btnPlay');
+function stageTime(){ return playing ? baseTime + (performance.now()-basePerf)/1000 : baseTime; }
+playBtn.addEventListener('click',function(){
+  if(playing){ baseTime=stageTime(); playing=false; playBtn.textContent='▶ Play clock'; playBtn.classList.remove('on'); }
+  else { basePerf=performance.now(); playing=true; playBtn.textContent='❚❚ Pause clock'; playBtn.classList.add('on'); }
+  pokeHarness('working');
+});
+function fmt(t){ if(t<0)t=0; var m=Math.floor(t/60), s=t-m*60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s.toFixed(1); }
+var range=document.getElementById('offsetRange');
+function applyOffset(ms){
+  offsetMs=ms; range.value=ms;
+  document.getElementById('offsetReadout').textContent=(ms>=0?'+':'−')+Math.abs(ms/1000).toFixed(2)+' s';
+}
+range.addEventListener('input',function(){ applyOffset(parseInt(range.value,10)); pokeHarness('working'); });
+document.querySelectorAll('[data-offset]').forEach(function(b){
+  b.addEventListener('click',function(){ applyOffset(parseInt(b.getAttribute('data-offset'),10)); pokeHarness('working'); });
+});
+applyOffset(250);
+setInterval(function(){
+  var t=stageTime();
+  document.getElementById('clockReadout').textContent=fmt(t);
+  document.getElementById('lyricReadout').textContent=fmt(t + offsetMs/1000);
+},100);
+
+/* ============ HARNESS STATE ============ */
+var state='idle', stateTimer=null;
+var pill=document.getElementById('statePill'), hud=document.getElementById('hudState');
+function setState(s){
+  state=s;
+  pill.textContent=s.toUpperCase(); hud.textContent=s.toUpperCase();
+  pill.className='state-pill state-'+s;
+}
+function pokeHarness(s){
+  setState(s||'working');
+  clearTimeout(stateTimer);
+  stateTimer=setTimeout(function(){ setState(pointerInStage?'following':'idle'); },1400);
+}
+
+/* ============ MOTION 2 — parallax lean ============ */
+var pointerInStage=false, pointerMoved=false, targetX=0, targetY=0, leanX=0, leanY=0;
+var fxLayer=document.getElementById('layerFx');
+var ptr={x:innerWidth/2,y:innerHeight/3}, ptrClient={x:0,y:0};
+function onMove(cx,cy){
+  pointerMoved=true;
+  ptrClient={x:cx,y:cy};
+  var r=stage.getBoundingClientRect();
+  pointerInStage = cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom;
+  ptr.x=cx; ptr.y=cy;
+  targetX=((cx-r.left)/Math.max(r.width,1)-.5)*2;
+  targetY=((cy-r.top)/Math.max(r.height,1)-.5)*2;
+  document.getElementById('ptrReadout').textContent=Math.round(cx)+' , '+Math.round(cy);
+  if(pointerInStage && state==='idle') setState('following');
+  if(!pointerInStage && state==='following') setState('idle');
+}
+window.addEventListener('pointermove',function(e){ onMove(e.clientX,e.clientY); },{passive:true});
+window.addEventListener('touchmove',function(e){ if(e.touches[0]) onMove(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
+window.addEventListener('deviceorientation',function(e){
+  if(e.gamma==null) return;
+  targetX=Math.max(-1,Math.min(1,e.gamma/28)); targetY=Math.max(-1,Math.min(1,(e.beta-40)/28));
+},{passive:true});
+
+/* ============ MOTION 4 — GeoCities trailing pings ============ */
+var pings=[];
+for(var i=0;i<10;i++){
+  var d=document.createElement('div'); d.className='ping';
+  var sz=16-i*1.1; d.style.width=sz+'px'; d.style.height=sz+'px';
+  document.body.appendChild(d);
+  pings.push({el:d,x:ptr.x,y:ptr.y});
+}
+
+/* ============ THREE.JS — REAL LUM IN THE RIVER BAR (Layer 4) ============
+   Geoffrey's own Lum_cast_studio.glb (rigged / skinned, embedded clip
+   "Armature|clip0|baselayer") bundled same-origin, loaded with GLTFLoader,
+   standing IN the detroit-river-bar.glb room — never a void.
+   Her ORIGINAL GLB materials are used untouched: no emissive override,
+   no transparency wash. The hologram feel lives around her only —
+   stage pad, contact shadow, rings, scan sweep, accent rim light. */
+var canvas=document.getElementById('holoCanvas');
+var renderer, scene, camera, holoGroup, mixer, clock3, ring, ring2, scanRing, rimLight;
+var accentMats=[];
+var lumBase={x:1.6,z:-1.2}, lumLoaded=false;
+var clipAction=null, clipDur=0, lastClipT=-1, stillFrames=0;
+var holoPos={x:0,y:0}, holoTarget={x:0,y:0}, bobT=0, frames=0, fpsT=performance.now();
+var modelChip=document.getElementById('hudModel');
+function setModelChip(t){ if(modelChip) modelChip.textContent=t; }
+try{
+  renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));
+  /* Adaptive quality: a software rasterizer (SwiftShader / llvmpipe) gets a
+     lighter scene — lower ratio, fewer lights, small clutter hidden — so the
+     stage stays live everywhere. Hardware GPUs get the full room. */
+  var LOWQ=false;
+  try{ var dbg=renderer.getContext().getExtension('WEBGL_debug_renderer_info'); var rstr=dbg?String(renderer.getContext().getParameter(dbg.UNMASKED_RENDERER_WEBGL)):''; LOWQ=/swiftshader|software|llvmpipe/i.test(rstr); }catch(e){}
+  if(LOWQ) renderer.setPixelRatio(0.8);
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(42,1.6,0.1,100);
+
+  scene.add(new THREE.HemisphereLight(0xbfefff,0x1a1030,1.0));
+  var key=new THREE.DirectionalLight(0xffffff,0.9); key.position.set(2.5,4,4); scene.add(key);
+  var warm=new THREE.PointLight(0xffb86b,0.9,30); warm.position.set(-2.5,2.6,1.5); scene.add(warm);
+  var barLight=new THREE.PointLight(0xffc98a,0.85,14); barLight.position.set(0,2.6,-3.2); scene.add(barLight);
+  rimLight=new THREE.PointLight(0x5ee7ff,1.1,30); rimLight.position.set(-3,2,-3); scene.add(rimLight);
+  var fill=new THREE.PointLight(0xffffff,0.4,20); fill.position.set(1.2,1.7,2.2); scene.add(fill);
+  if(LOWQ){ warm.visible=false; barLight.visible=false; fill.visible=false; }
+
+  holoGroup=new THREE.Group(); holoGroup.position.set(lumBase.x,0,lumBase.z); scene.add(holoGroup);
+  function accentMat(op){ var m=new THREE.MeshBasicMaterial({color:0x5ee7ff,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}); accentMats.push(m); return m; }
+  var pad=new THREE.Mesh(new THREE.CircleGeometry(0.85,48), new THREE.MeshBasicMaterial({color:0x0a2e3d,transparent:true,opacity:0.55,depthWrite:false}));
+  pad.rotation.x=-Math.PI/2; pad.position.y=0.005; holoGroup.add(pad);
+  var cnv=document.createElement('canvas'); cnv.width=cnv.height=128;
+  var cx2=cnv.getContext('2d'); var grd=cx2.createRadialGradient(64,64,4,64,64,62);
+  grd.addColorStop(0,'rgba(0,0,0,0.55)'); grd.addColorStop(1,'rgba(0,0,0,0)');
+  cx2.fillStyle=grd; cx2.fillRect(0,0,128,128);
+  var shadowDisc=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.5), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cnv),transparent:true,depthWrite:false}));
+  shadowDisc.rotation.x=-Math.PI/2; shadowDisc.position.y=0.012; holoGroup.add(shadowDisc);
+  ring=new THREE.Mesh(new THREE.TorusGeometry(0.8,0.016,8,72),accentMat(0.9)); ring.rotation.x=Math.PI/2; ring.position.y=0.03; holoGroup.add(ring);
+  ring2=new THREE.Mesh(new THREE.TorusGeometry(0.62,0.01,8,72),accentMat(0.5)); ring2.rotation.x=Math.PI/2; ring2.position.y=0.03; holoGroup.add(ring2);
+  scanRing=new THREE.Mesh(new THREE.TorusGeometry(0.52,0.008,6,56),accentMat(0.4)); scanRing.rotation.x=Math.PI/2; scanRing.position.y=0.2; holoGroup.add(scanRing);
+
+  /* Cathedral fallback set — glowing pillars + platform, only if the bar room fails */
+  var cathedral=new THREE.Group(); cathedral.visible=false; scene.add(cathedral);
+  var catPad=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.8,0.12,40), new THREE.MeshStandardMaterial({color:0x1b2745,roughness:0.6,metalness:0.3}));
+  catPad.position.y=-0.06; cathedral.add(catPad);
+  for(var ci=0;ci<8;ci++){
+    var ang=ci/8*Math.PI*2;
+    var pil=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,3.6,10), new THREE.MeshStandardMaterial({color:0x2a3550,roughness:0.5,metalness:0.4}));
+    pil.position.set(Math.cos(ang)*3.1,1.8,Math.sin(ang)*3.1-0.4); cathedral.add(pil);
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8),accentMat(0.85));
+    orb.position.set(Math.cos(ang)*3.1,3.66,Math.sin(ang)*3.1-0.4); cathedral.add(orb);
+  }
+
+  clock3=new THREE.Clock();
+  function frameCamera(){
+    var r=stage.getBoundingClientRect(); if(!r.width) return;
+    renderer.setSize(r.width,r.height,false);
+    camera.aspect=r.width/r.height; camera.updateProjectionMatrix();
+    var dist, lookX, lookY=0.92;
+    if(camera.aspect>=1.2){ dist=3.1; lookX=lumBase.x-1.18; }
+    else { dist=4.6; lookX=lumBase.x-0.5; lookY=1.3; }
+    camera.position.set(lookX,lookY+0.12,lumBase.z+dist);
+    camera.lookAt(lookX,lookY,lumBase.z);
+  }
+  frameCamera(); window.addEventListener('resize',frameCamera);
+
+  if(THREE.GLTFLoader){
+    new THREE.GLTFLoader().load('assets/lum_cast_studio.glb',function(gltf){
+      var model=gltf.scene;
+      model.traverse(function(o){ if(o.isMesh) o.frustumCulled=false; });
+      var box=new THREE.Box3().setFromObject(model);
+      model.position.set(-(box.min.x+box.max.x)/2,-box.min.y,-(box.min.z+box.max.z)/2);
+      var wrap=new THREE.Group(); wrap.add(model); holoGroup.add(wrap);
+      if(gltf.animations&&gltf.animations.length){ mixer=new THREE.AnimationMixer(model); clipAction=mixer.clipAction(gltf.animations[0]); clipDur=gltf.animations[0].duration||0; clipAction.play(); }
+      lumLoaded=true; setModelChip('CLIP PLAYING');
+      var tg=document.getElementById('holoTag'); if(tg) tg.textContent='LUM · CAST STUDIO — RIGGED · CLIP PLAYING';
+      pokeHarness('working');
+    },undefined,function(){ setModelChip('LOAD FAILED'); var tg=document.getElementById('holoTag'); if(tg) tg.textContent='LUM · MODEL FAILED — STAND-IN SHOWN'; });
+    new THREE.GLTFLoader().load('assets/detroit-river-bar.glb',function(gltf){
+      var bar=gltf.scene;
+      /* The room is authored at human scale around its own origin: floor top
+         y=0, back bar at z=-4.4, river glass on +X. Keep that origin — Lum
+         stands in front of the counter at lumBase. Dollhouse cuts only:
+         ceiling + front wall (behind camera) + the haze volume. */
+      bar.traverse(function(o){ var nm=o.name||''; if(/^(ceiling|frontwall|hazebox|dustmotes)$/i.test(nm) || (LOWQ && /^(rivet|seam|drop|coaster|bottle)/i.test(nm))) o.visible=false; });
+      scene.add(bar);
+    },undefined,function(){ cathedral.visible=true; });
+  } else { setModelChip('NO LOADER'); cathedral.visible=true; }
+  window.__holoSetColor=function(hex){ accentMats.forEach(function(m){ m.color.setHex(hex); }); if(rimLight) rimLight.color.setHex(hex); };
+}catch(err){
+  var fr=document.getElementById('fpsReadout'); if(fr) fr.textContent='Stand-in follower · WebGL unavailable';
+  setModelChip('WEBGL OFF');
+}
+
+/* ============ XMB navigator ============ */
+document.querySelectorAll('.xmb-item').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.xmb-item').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+    if(b.hasAttribute('data-goto') && main){ main.slideTo(parseInt(b.getAttribute('data-goto'),10)); stage.scrollIntoView({behavior:'smooth',block:'center'}); }
+    if(b.hasAttribute('data-scrollto')){ var t=document.getElementById(b.getAttribute('data-scrollto')); if(t) t.scrollIntoView({behavior:'smooth',block:'center'}); }
+    pokeHarness('working');
+  });
+});
+
+/* Live2D + fallback refs */
+var l2dHead=document.getElementById('l2dHead'), l2dEyes=document.getElementById('l2dEyes');
+var fallback=document.getElementById('holoFallback');
+var fbPos={x:2.25,y:1.2};
+var tag=document.getElementById('holoTag');
+function animate(){
+  requestAnimationFrame(animate);
+  /* lean easing (Motion 2) — transform written only when it actually moves, so the compositor isn't repainting the whole stage every frame */
+  leanX+=(targetX-leanX)*0.055; leanY+=(targetY-leanY)*0.055;
+  var leanKey=Math.round(leanX*400)+':'+Math.round(leanY*400);
+  if(leanKey!==animate._lk){ animate._lk=leanKey;
+    stage.style.transform='perspective(1100px) rotateY('+(leanX*3.2)+'deg) rotateX('+(-leanY*2.6)+'deg)';
+    fxLayer.style.transform='translate('+(leanX*-16)+'px,'+(leanY*-10)+'px)';
+  }
+
+  /* trailing pings (Motion 4, DOM echo of the old GIF followers) */
+  var px=ptr.x, py=ptr.y;
+  pings.forEach(function(p,i){
+    p.x+=(px-p.x)*(0.30-i*0.022); p.y+=(py-p.y)*(0.30-i*0.022);
+    p.el.style.transform='translate('+(p.x-8)+'px,'+(p.y-8)+'px)';
+    p.el.style.opacity = pointerInStage ? (0.85-i*0.08) : (0.4-i*0.035);
+    px=p.x; py=p.y;
+  });
+
+  /* hologram follow (Motion 4) — she stays on her pad in the scene, leaning toward the pointer with smooth lag */
+  var r=stage.getBoundingClientRect();
+  if(pointerMoved){
+    holoTarget.x=Math.max(-1,Math.min(1,((ptr.x-r.left)/Math.max(r.width,1))*2-1));
+    holoTarget.y=Math.max(-1,Math.min(1,-(((ptr.y-r.top)/Math.max(r.height,1))*2-1)));
+  } else { holoTarget.x=0; holoTarget.y=0; }
+  if(renderer && holoGroup){
+    var dt3=clock3?Math.min(clock3.getDelta(),0.05):0.016;
+    if(mixer) mixer.update(dt3);
+    bobT+=dt3;
+    holoPos.x+=(holoTarget.x-holoPos.x)*0.05;   /* smooth lagged trailing */
+    holoPos.y+=(holoTarget.y-holoPos.y)*0.05;
+    holoGroup.position.x=lumBase.x+holoPos.x*0.22;
+    holoGroup.position.z=lumBase.z-holoPos.y*0.08;
+    holoGroup.rotation.y=holoPos.x*0.5+Math.sin(bobT*0.5)*0.08;
+    holoGroup.rotation.z=holoPos.x*-0.03;
+    ring.rotation.z+=0.02; ring2.rotation.z-=0.03;
+    scanRing.position.y=0.15+((Math.sin(bobT*0.9)+1)/2)*1.5;
+    scanRing.material.opacity=0.22+0.18*Math.sin(bobT*2.2);
+    rimLight.position.set(holoGroup.position.x-3,2,-3);
+    renderer.render(scene,camera);
+    /* tag under her feet — projected from the 3D scene, clamped fully on-stage */
+    var v=new THREE.Vector3(holoGroup.position.x,0.02,holoGroup.position.z).project(camera);
+    var tx=(v.x*0.5+0.5)*r.width, ty=(-v.y*0.5+0.5)*r.height;
+    tag.style.maxWidth = r.width<720 ? '178px' : '230px';
+    tag.style.left=Math.max(96,Math.min(r.width-96,tx))+'px';
+    tag.style.top=Math.max(52,Math.min(r.height-40,ty+16))+'px';
+    tag.style.opacity=pointerInStage?1:0.55;
+    frames++;
+    var now=performance.now();
+    if(now-fpsT>800){ var fps=frames*1000/(now-fpsT); document.getElementById('fpsReadout').textContent='Three.js · '+(fps<10?fps.toFixed(1):Math.round(fps))+' fps'; var cr=document.getElementById('clipReadout'); if(cr&&clipAction){ cr.textContent='clip '+clipAction.time.toFixed(1)+' s / '+clipDur.toFixed(1)+' s · looping'; if(clipAction.time===lastClipT){ stillFrames++; if(stillFrames>=4) setModelChip('LOADED · POSE'); } else { stillFrames=0; } lastClipT=clipAction.time; } frames=0; fpsT=now; }
+  }
+  /* fallback stand-in — visible only while the real model is not on stage */
+  if(fallback){
+    if(renderer && lumLoaded){ fallback.style.display='none'; }
+    else { fallback.style.display=''; bobT+=0.016; fallback.style.transform='translate('+(leanX*10)+'px,'+(leanY*8+Math.sin(bobT*1.7)*4)+'px)'; }
+  }
+  if(l2dHead && l2dEyes){
+    l2dHead.style.transform='translate('+(leanX*7)+'px,'+(leanY*5)+'px) rotate('+(leanX*5)+'deg)';
+    l2dEyes.setAttribute('transform','translate('+(leanX*4.5)+','+(leanY*3)+')');
+  }
+}
+animate();
+setState('idle');
+})();
+</script>
+</body>
+</html>

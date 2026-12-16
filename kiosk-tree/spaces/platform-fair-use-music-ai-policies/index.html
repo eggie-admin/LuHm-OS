@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Platform Fair Use, Music &amp; AI Policies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --panel2:#e6ebf1; --ink:#14202f; --muted:#54657a; --line:#cbd5e1;
+  --accent:#0f766e; --accent-ink:#ffffff;
+  --yt:#c81e1e; --tt:#0e7490; --fb:#1d4ed8; --ig:#9d2f6e;
+  --good:#15803d; --warn:#b45309; --bad:#b91c1c; --warnbg:#fef3c7; --badbg:#fee2e2; --goodbg:#dcfce7;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0c141f; --panel:#152233; --panel2:#1c2d44; --ink:#e8eef6; --muted:#9db0c6; --line:#2c415c;
+  --warnbg:#3a2b0d; --badbg:#3d1515; --goodbg:#12351f; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+a{color:var(--accent);text-underline-offset:2px}
+button,summary,[role="tab"]{min-height:44px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 64px}
+h1,h2{font-family:"IBM Plex Serif",Georgia,serif;line-height:1.15;margin:0}
+h1{font-size:clamp(1.9rem,5vw,3rem)}
+h2{font-size:clamp(1.35rem,3.4vw,1.8rem);margin-bottom:8px}
+h3{margin:0 0 6px;font-size:1.05rem}
+p{margin:0 0 10px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.small{font-size:.88rem;color:var(--muted)}
+/* header */
+.hero{padding:28px 0 18px}
+.hero .filed{display:inline-flex;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:600;margin-bottom:14px}
+.hero .lede{font-size:1.08rem;max-width:68ch;color:var(--muted);margin-top:10px}
+.notlegal{margin-top:14px;background:var(--warnbg);border:1px solid var(--warn);border-radius:10px;padding:10px 14px;font-size:.92rem}
+/* nav */
+nav.jump{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+nav.jump a{background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:999px;padding:10px 14px;font-weight:600;font-size:.9rem;min-height:44px;display:inline-flex;align-items:center}
+nav.jump a:hover{border-color:var(--accent)}
+section{margin-top:34px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+/* verdict grid */
+.verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.verdict{border-top:6px solid var(--line)}
+.verdict.yt{border-color:var(--yt)} .verdict.tt{border-color:var(--tt)} .verdict.fb{border-color:var(--fb)} .verdict.ig{border-color:var(--ig)}
+.pill{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.02em;border-radius:999px;padding:3px 9px;margin-bottom:8px}
+.pill.yes{background:var(--goodbg);color:var(--good)} .pill.no{background:var(--badbg);color:var(--bad)} .pill.risky{background:var(--warnbg);color:var(--warn)}
+.verdict .big{font-family:"IBM Plex Serif",Georgia,serif;font-size:1.25rem;font-weight:700}
+.verdict p{font-size:.93rem}
+/* bars */
+.bars{margin-top:16px}
+.bar-row{display:grid;grid-template-columns:170px 1fr 64px;gap:10px;align-items:center;margin:8px 0;font-size:.9rem}
+.bar-track{background:var(--panel2);border-radius:6px;height:22px;overflow:hidden}
+.bar-fill{height:100%;border-radius:6px}
+@media(max-width:560px){.bar-row{grid-template-columns:118px 1fr 52px;font-size:.82rem}}
+/* never list */
+.never{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.never div{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--bad);border-radius:10px;padding:12px 14px;font-weight:600;font-size:.95rem}
+.never div span{display:block;font-weight:400;font-size:.86rem;color:var(--muted);margin-top:2px}
+/* table */
+.tablewrap{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:.9rem}
+th,td{padding:12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--panel2);font-size:.82rem}
+td:first-child{font-weight:700;white-space:nowrap}
+/* tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+[role="tab"]{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+[role="tab"][aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plat-panel{display:none}
+.plat-panel.active{display:block}
+.subgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.subgrid .card h3{border-bottom:2px solid var(--line);padding-bottom:6px}
+ul{margin:6px 0 6px 18px;padding:0} li{margin:5px 0;font-size:.94rem}
+.src{font-size:.8rem;color:var(--muted);word-break:break-word}
+.src a{color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-top:10px}
+summary{cursor:pointer;font-weight:700;padding:12px 14px;min-height:44px}
+details .inner{padding:0 14px 14px}
+/* checklist */
+.check{list-style:none;margin:10px 0 0;padding:0}
+.check li{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;font-size:.95rem}
+.check .n{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-family:"IBM Plex Mono",monospace}
+.warnbox{background:var(--badbg);border:1px solid var(--bad);border-radius:var(--radius);padding:18px;margin-top:14px}
+.flagbox{background:var(--warnbg);border:1px solid var(--warn);border-radius:var(--radius);padding:18px;margin-top:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+footer{margin-top:40px;font-size:.85rem;color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:700px){
+  .tablewrap{overflow-x:visible}
+  table{min-width:0}
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{border-bottom:3px solid var(--line);padding:6px 0}
+  td{border-bottom:1px solid var(--line);padding:10px 12px}
+  td:first-child{font-size:1.05rem;background:var(--panel2);white-space:normal}
+  td:nth-child(2)::before{content:"Full-song feasibility — ";font-weight:700}
+  td:nth-child(3)::before{content:"Max licensed music — ";font-weight:700}
+  td:nth-child(4)::before{content:"Likely outcome — ";font-weight:700}
+  td:nth-child(5)::before{content:"AI disclosure — ";font-weight:700}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="filed">📁 Belldandy's Cabinet — Secretary Reference</span>
+  <h1>Platform Fair Use, Music &amp; AI Policies</h1>
+  <p class="lede">What YouTube, TikTok, Facebook and Instagram actually do with a full-length commercial song, AI-generated visuals, and a fair-use argument — researched from official platform sources first, 15 December 2026 (EST).</p>
+  <div class="notlegal"><strong>Read this first:</strong> This is policy research, not legal advice. No platform adjudicates fair use — on every platform, the <strong>rights holder / claimant</strong> decides disputes, not the platform. Policy pages are the final word on publish day; three rules in here changed in 2025–2026 and one appears mid-change (see <a href="#changes">What's changing</a>).</div>
+</header>
+
+<nav class="jump" aria-label="Jump to section">
+  <a href="#answer">The answer</a>
+  <a href="#compare">Comparison</a>
+  <a href="#platforms">Platforms</a>
+  <a href="#song">The song</a>
+  <a href="#checklist">Publish checklist</a>
+  <a href="#sources">Sources</a>
+</nav>
+
+<section id="answer">
+  <h2>The answer in 30 seconds</h2>
+  <p>For a master video built on a <strong>full 3:26 song</strong>: only one home works.</p>
+  <div class="verdicts">
+    <article class="card verdict yt">
+      <span class="pill yes">✓ ONLY VIABLE HOST</span>
+      <div class="big">YouTube — long-form</div>
+      <p>Upload as long-form (&gt;3 min). Expect a Content ID <strong>claim</strong> — most likely “monetise,” meaning the video stays viewable, ads may run, and <strong>revenue goes to the claimant, not you</strong>. No strike for a claim alone. The claimant <em>can</em> still choose block, worldwide or by territory.</p>
+    </article>
+    <article class="card verdict tt">
+      <span class="pill no">✕ EXCERPT ONLY</span>
+      <div class="big">TikTok — ≤60 seconds</div>
+      <p>Licensed-music ceiling is <strong>~60 seconds</strong>. A full 3:26 upload should be expected to be <strong>muted (whole or part) or removed</strong>. Post a ≤60s cut instead, via TikTok's own library where possible.</p>
+    </article>
+    <article class="card verdict fb">
+      <span class="pill risky">⚠ RISKY / ≤90s SAFE BAND</span>
+      <div class="big">Facebook — ≤90 seconds</div>
+      <p><strong>≤90s</strong> of licensed music keeps Reel earnings intact (fall-2026 rule). Over 90s can forfeit <strong>all earnings on that Reel</strong>; a full song also risks mute/block under Rights Manager and Meta's “no music listening experience” rule.</p>
+    </article>
+    <article class="card verdict ig">
+      <span class="pill risky">⚠ RISKY / EXCERPT ONLY</span>
+      <div class="big">Instagram — short excerpt</div>
+      <p>Same risk profile as Facebook, plus the strictest reach gate. Instagram's own help: “the more full-length recorded tracks, the more likely the video may be limited” — <strong>muted, blocked, or removed</strong>. No Instagram 90-second earnings rule was found in official help — treat Facebook's 90s figure as Facebook-documented, Instagram-unconfirmed.</p>
+    </article>
+  </div>
+
+  <div class="card bars" aria-label="Music length limits compared with the 3 minute 26 second song">
+    <h3>The song vs. each platform's music ceiling</h3>
+    <p class="small">Bars are to scale against the full song (3:26 = 206 seconds).</p>
+    <div class="bar-row"><span><strong>The song</strong></span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--ink)"></div></div><span class="mono">3:26</span></div>
+    <div class="bar-row"><span>TikTok licensed music</span><div class="bar-track"><div class="bar-fill" style="width:29%;background:var(--tt)"></div></div><span class="mono">~1:00</span></div>
+    <div class="bar-row"><span>Facebook earnings-safe</span><div class="bar-track"><div class="bar-fill" style="width:44%;background:var(--fb)"></div></div><span class="mono">≤1:30</span></div>
+    <div class="bar-row"><span>YouTube Shorts picker</span><div class="bar-track"><div class="bar-fill" style="width:44%;background:var(--yt)"></div></div><span class="mono">≤1:30*</span></div>
+    <div class="bar-row"><span>YouTube long-form</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--good)"></div></div><span class="mono">FULL ✓</span></div>
+    <p class="small">*Shorts picker: up to 90s in a 3-minute Short, depending on the song — some tracks allow only 60s or 30s. Long-form uploads have no library length cap; Content ID policy governs instead.</p>
+  </div>
+
+  <h3 style="margin-top:22px">What never works as a defence — on any platform</h3>
+  <p class="small">YouTube, TikTok (in substance) and Meta all expressly reject these as dispute grounds. Meta's help even lists “think that the use is a fair use” itself among things that do <em>not</em> stop a post infringing.</p>
+  <div class="never">
+    <div>“All rights go to the owner”<span>Giving credit does not create fair use or permission.</span></div>
+    <div>“No copyright intended”<span>Disclaimers are not magic words — YouTube says so in those terms.</span></div>
+    <div>“I'm not monetising it”<span>An expressly invalid dispute reason on YouTube; non-profit purpose is favoured, never automatic.</span></div>
+    <div>“I bought the song”<span>Owning a purchased copy (e.g. from iTunes) grants no posting rights.</span></div>
+    <div>“I only used a little” / “Others do it”<span>Both on TikTok's list of appeal reasons generally not accepted without valid evidence.</span></div>
+    <div>“I added my own material”<span>Still may infringe if no new expression, meaning or message is added.</span></div>
+  </div>
+  <p class="small" style="margin-top:10px">And the fair-use posture itself: a full-length, non-transformative use of a whole song (amount = 100%, purpose = entertainment / music listening) is the <strong>weakest possible position</strong> under the four factors every platform recites — purpose/character, nature of the work, amount used, and market effect. Only courts can decide fair use; Content ID can't.</p>
+</section>
+
+<section id="compare">
+  <h2>Comparison table</h2>
+  <p class="small">Verbatim from the research report's comparison (Section 6). “Uploaded song” means a track edited in externally — not added with the platform's own music tools.</p>
+  <div class="tablewrap" tabindex="0" aria-label="Platform comparison table">
+  <table>
+    <thead><tr><th>Platform</th><th>Full-song (3:26) feasibility</th><th>Max licensed music (in-app library)</th><th>Likely outcome — full 3:26 upload</th><th>AI disclosure duty</th></tr></thead>
+    <tbody>
+      <tr><td>YouTube — long-form</td><td><strong>Yes — the only viable host</strong>, as a claimed video, if claimant policy is monetise/track</td><td>No library cap governs long-form; Content ID policy governs</td><td>Claim; most likely <strong>monetise</strong> (stays viewable, revenue to claimant) — claimant could choose block. No strike. Expect <strong>zero creator revenue</strong></td><td>Disclose at upload if AI visuals are <strong>realistic</strong> (Studio → Attributes → AI use = Yes). Stylised AI exempt. YouTube may auto-label</td></tr>
+      <tr><td>YouTube — Shorts (≤3 min)</td><td><strong>No</strong> — and 3:26 exceeds the 3-min Shorts ceiling anyway</td><td>Up to 90s per track via picker (some 60/30s)</td><td>A 1–3 min Short with an active claim is <strong>blocked globally regardless of policy</strong> (official page as read 16 Dec 2026 — see conflict note below). ≤60s Shorts follow normal policy</td><td>Same as long-form; from May 2026 the label appears as an <strong>overlay on Shorts</strong></td></tr>
+      <tr><td>TikTok</td><td><strong>No</strong></td><td><strong>~60 seconds</strong> (“up to one minute generally permitted,” Music Terms Jan 2026). General Sounds = personal/non-commercial; Commercial Sounds for commercial use</td><td><strong>Audio muted</strong> or <strong>video removed</strong> on a rights-holder report. No revenue-share-to-claimant mechanism like Content ID</td><td>Label <strong>realistic</strong> AI via AIGC toggle <em>or</em> clear caption/sticker/watermark. Unlabelled: may be removed/restricted/labelled by TikTok</td></tr>
+      <tr><td>Meta — Facebook</td><td><strong>Not reliably</strong> — mute/block/earnings-loss risk accepted</td><td><strong>≤90 seconds</strong> of licensed music keeps Content Monetization earnings intact; royalty-free Sound Collection = any length</td><td><strong>Muted, blocked, or earnings claimed</strong>; &gt;90s may lose all earnings for that Reel; full-song content also breaches density + “music listening experience” rules (Page/profile deletion is the stated worst case for listening-experience abuse)</td><td><strong>Add AI label</strong> for photorealistic image/video + realistic audio (scope expanded 2 Dec 2026). Unlabelled realistic AI → <strong>ineligible for recommendations</strong> until labelled</td></tr>
+      <tr><td>Meta — Instagram</td><td><strong>Not reliably</strong> — same risk as Facebook, plus stricter recommendation gate</td><td>No published seconds figure for uploads; library = personal/non-commercial, restricted for certain business accounts. Sound Collection (14,000+, royalty-free) is the cleared route</td><td><strong>Muted (replace-audio offered), blocked, or removed</strong></td><td>Same Meta regime as Facebook; from 2 Dec 2026 unlabelled realistic AI is out of recommendations (Explore / Reels / Feed) until labelled</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="flagbox"><strong>⚠ Conflict flagged in the research — YouTube Shorts blocking:</strong> The official claims page as opened 16 Dec 2026 still states that claimed 1–3 minute Shorts are blocked regardless of policy. One secondary source reports YouTube Help stated that starting <strong>24 September 2026</strong>, new Shorts over one minute with an active claim would no longer be automatically blocked. Other secondaries checked 25 Nov – 12 Dec 2026 still report blocking. <strong>Treat blocking as current official text, and re-check the claims page at upload time — this rule appears to be in transition.</strong></div>
+</section>
+
+<section id="platforms">
+  <h2>Platform by platform — the full filing</h2>
+  <p class="small">Pick a platform. Each drawer covers fair use, music mechanics, AI disclosure, and the community-guideline lines that matter for music-video content.</p>
+  <div class="tabs" role="tablist" aria-label="Platforms">
+    <button role="tab" id="tab-yt" aria-selected="true" aria-controls="panel-yt" data-tab="yt">YouTube</button>
+    <button role="tab" id="tab-tt" aria-selected="false" aria-controls="panel-tt" data-tab="tt">TikTok</button>
+    <button role="tab" id="tab-fb" aria-selected="false" aria-controls="panel-fb" data-tab="fb">Facebook</button>
+    <button role="tab" id="tab-ig" aria-selected="false" aria-controls="panel-ig" data-tab="ig">Instagram</button>
+  </div>
+
+  <!-- YOUTUBE -->
+  <div class="plat-panel active" id="panel-yt" role="tabpanel" aria-labelledby="tab-yt">
+    <div class="subgrid">
+      <article class="card"><h3>A · Fair use</h3>
+        <ul>
+          <li><strong>YouTube does not decide fair use.</strong> “Automated systems like Content ID can't decide fair use because it's a subjective, case-by-case decision that only courts can make.”</li>
+          <li>Dispute in Studio (Content → Restrictions → See details → Dispute) on: having all rights, a copyright exception such as fair use, or misidentification.</li>
+          <li><strong>The claimant — not YouTube — reviews both the dispute and the appeal.</strong> Claimant has <strong>30 days</strong> on a dispute, <strong>7 days</strong> on an appeal. Blocking claims may use “Escalate to appeal.”</li>
+          <li>If the claimant answers an appeal with a valid removal request: video removed + <strong>copyright strike</strong>. You may then file a DMCA counter-notification; the claimant must sue to keep it down.</li>
+          <li>A claim can attach “even if you only use a few seconds.” YouTube's fair-use protection initiative ($1M indemnity) is invitation-only, rare, US-only.</li>
+        </ul>
+        <p class="src">Sources: <a href="https://support.google.com/youtube/answer/9783148?hl=en">Fair use on YouTube</a> · <a href="https://support.google.com/youtube/answer/2797454?hl=en-GB">Dispute a claim</a> — both verified live, read 16 Dec 2026; no last-updated date shown.</p>
+      </article>
+      <article class="card"><h3>B · Music — Content ID</h3>
+        <ul>
+          <li>A match creates a <strong>claim, not a strike</strong> — claims “usually don't impact your channel.” Per claimant policy: <strong>Block</strong> (unviewable), <strong>Monetise</strong> (ads run, revenue to claimant, sometimes shared), or <strong>Track</strong> (stats only). Policies can differ by country.</li>
+          <li><strong>Over 3 minutes:</strong> if tracked or monetised, the video “stays viewable… with the active copyright claim on it.” <strong>“Monetise” is the most common policy for music claims.</strong></li>
+          <li><strong>Shorts 1–3 min:</strong> claimed = <strong>blocked regardless of policy</strong>, no strike (official text as read — see conflict flag above).</li>
+          <li><strong>Classification trap:</strong> square/vertical videos up to 3 min uploaded on/after 15 Oct 2024 are Shorts. A vertical 3:26 master is <em>just over</em> the ceiling = long-form; trimmed to ≤3:00 it falls into the Shorts blocking regime.</li>
+          <li>Options besides disputing: do nothing, erase song, trim segment, or replace with an Audio Library track. Royalty-free Audio Library music gets no claim.</li>
+          <li>No personal/business library split on YouTube — the split that matters is Partner Program monetisation and Creator Music licensing.</li>
+        </ul>
+        <p class="src">Source: <a href="https://support.google.com/youtube/answer/6013276?hl=en&ref=blog.promise.legal&co=GENIE.Platform%3DiOS">Learn about copyright claims</a> — verified live. Shorts picker: <a href="https://support.google.com/youtube/answer/13486873">Music eligibility for Shorts</a> (via index).</p>
+      </article>
+      <article class="card"><h3>C · AI-generated content</h3>
+        <ul>
+          <li>Disclose AI content <strong>that seems realistic</strong>: a real person made to say/do something they didn't; altered footage of a real event/place; a realistic scene that didn't occur; <strong>or AI music that is the main focus</strong> of the video. Set in Studio upload → Attributes → “AI use” = Yes.</li>
+          <li><strong>Not required:</strong> non-realistic content (animation, fantasy), minor/aesthetic edits (filters, colour), production help (scripts, outlines, thumbnails).</li>
+          <li>YouTube may auto-label via its own GenAI tools, <strong>C2PA metadata</strong>, or detection — those labels can't be removed by the creator. AI music / photorealistic content: label may appear <strong>in the player</strong>; other AI content: in the expanded description.</li>
+          <li><strong>2026 change:</strong> 27 May 2026 update (Studio update 3 Aug 2026) moved labels to prominent spots — <strong>overlay on Shorts; directly below the player on long-form</strong> — and expanded detection.</li>
+          <li>“Disclosing AI content alone won't limit a video's audience or… eligibility to earn money.” Consistent non-disclosure risks manual labelling, removal, or Partner Program suspension.</li>
+        </ul>
+        <p class="src">Sources (via index): <a href="https://support.google.com/youtube/answer/14328491?co=GENIE.Platform%3DiOS">Disclosing GenAI content</a> · <a href="https://support.google.com/youtube/blog/424874071">2026 label updates</a></p>
+      </article>
+      <article class="card"><h3>D · Community guidelines</h3>
+        <ul>
+          <li><strong>Removal:</strong> explicit content meant to be sexually gratifying; pornography (removal or channel termination); depiction of genitals/breasts/buttocks meant for sexual gratification. Fetish content: removed or age-restricted.</li>
+          <li><strong>Age-restriction (stays up, 18+, may get limited/no ads):</strong> a pose intended to sexually arouse, provocative dancing or fondling, clothing unacceptable in public contexts such as lingerie. EDSA (educational/documentary/scientific/artistic) context can keep content up, usually age-restricted. <em>Practical read: a costume/dance video is far more likely age-restricted than removed, unless it crosses into explicit/fetish territory.</em></li>
+          <li><strong>Profanity:</strong> heavy profanity or sexually suggestive terms in the <strong>title, thumbnail or metadata</strong> weigh toward age-restriction/removal. Keep metadata clean even if lyrics are explicit.</li>
+          <li><strong>Dangerous acts:</strong> content encouraging dangerous/illegal activity risking serious harm or death is removed; EDSA context may earn age-restriction instead — “don't try this at home” alone may not save it.</li>
+          <li>Enforcement ladder: warning → strikes → <strong>3 strikes in 90 days = channel termination</strong>.</li>
+        </ul>
+        <p class="src">Sources (via index): <a href="https://support.google.com/youtube/answer/2802002?hl=en-GB">Nudity &amp; sexual content</a> · <a href="https://support.google.com/youtube/answer/2802167?hl=en-PK">Age-restricted content</a> · <a href="https://support.google.com/youtube/answer/10072685?hl=en-IN">Vulgar language</a> · <a href="https://support.google.com/youtube/answer/2801964?hl=en-GB&ref_topic=9282436">Harmful or dangerous</a></p>
+      </article>
+    </div>
+  </div>
+
+  <!-- TIKTOK -->
+  <div class="plat-panel" id="panel-tt" role="tabpanel" aria-labelledby="tab-tt">
+    <div class="subgrid">
+      <article class="card"><h3>A · Fair use</h3>
+        <ul>
+          <li>IP Policy: “not all unauthorized uses of copyrighted content constitute an infringement” — fair use (US) and fair dealing exceptions exist. But: <strong>“TikTok is not in a position to adjudicate disputes between third parties.”</strong></li>
+          <li>Appeal after a copyright removal = a <strong>DMCA counter-notification</strong>: TikTok <strong>forwards your entire appeal, including your contact information, to the reporter</strong>, who may use it to file a lawsuit. Reinstatement is “at TikTok's sole discretion.”</li>
+          <li>In the EU, quotation/criticism/review and caricature/parody/pastiche exceptions must be <em>fair</em>: no longer than necessary, acknowledged, not unreasonably harming the rightsholder.</li>
+          <li>Repeat infringers: account ban; immediate ban possible for severe violations.</li>
+        </ul>
+        <p class="src">Source: <a href="https://www.tiktok.com/legal/page/global/copyright-policy/en">TikTok Intellectual Property Policy</a> — verified live; released 27 Mar 2025, effective 26 Apr 2025. Appeal reasons: <a href="https://support16-normal-useast2a.tiktokvapp.eu/en/safety-hc/account-and-user-safety/copyright">TikTok copyright help</a> (via index).</p>
+      </article>
+      <article class="card"><h3>B · Music mechanics</h3>
+        <ul>
+          <li>No Content-ID-style claimant menu is published. Documented outcomes: <strong>mute, removal, territory restriction</strong>. Sounds found to violate IP are removed and “any TikTok videos that use that sound will be muted.” A <strong>partial mute</strong> is possible. A pre-post <strong>Music copyright check</strong> toggle can warn before posting.</li>
+          <li><strong>The ~60s rule:</strong> Music Terms (effective Jan 2026) — “uses of music <strong>up to one minute</strong> in length are <strong>generally permitted</strong>” under TikTok's global licences; specific limits vary. Distributor guidance: &gt;60s of a licensed track → <strong>automatic mute of the whole video</strong> — even for artists using their own songs.</li>
+          <li>This is a <strong>licensing limit for in-app library music, not a copyright safe harbour</strong> — it does not license music you embed yourself in an external upload. There is no seconds-based fair-use threshold.</li>
+          <li><strong>Personal vs business:</strong> general Sounds are for “personal entertainment and non-commercial purposes” only. Commercial/brand use needs the <strong>Commercial Music Library</strong>. Sounds may not be used in LIVE streams.</li>
+          <li>Creator Rewards: content with copyrighted music playing <strong>over one minute</strong> is at risk of being muted and is not “original content” for the program.</li>
+        </ul>
+        <p class="src">Sources: <a href="https://www.tiktok.com/legal/page/global/music-terms-us/en">Music Terms of Service</a> · <a href="https://www.tiktok.com/support/faq_detail?id=7636670084748122644&category=web_posts">Why was my sound removed</a> · <a href="https://support.tiktok.com/en/using-tiktok/creator-tools/creator-rewards-program">Creator Rewards</a> (via index).</p>
+      </article>
+      <article class="card"><h3>C · AI-generated content</h3>
+        <ul>
+          <li>Community Guidelines (released 25 Aug 2026, effective 24 Sep 2026): “we require creators to <strong>label AI-generated or significantly edited content that shows realistic-looking scenes or people</strong>” — via TikTok's AIGC label <em>or</em> your own clear caption, sticker or watermark.</li>
+          <li><strong>Needs a label:</strong> face swaps, AI making someone appear to say something they didn't, misleading background/object changes, AI audio mimicking a real person's voice, fully AI realistic people/scenes.</li>
+          <li><strong>No label needed:</strong> small edits (colour, reframing, cropping), artistic styles like anime, generic text-to-speech that isn't a recognisable person's voice.</li>
+          <li>TikTok auto-labels its own AI effects and C2PA-carrying content. Unlabelled content “may be removed, restricted, or labeled by our team.”</li>
+          <li><strong>Banned even if labelled:</strong> likeness of private figures without consent (everyone under 18 is a private figure), AI likenesses used to bully/harass, sexualised/fetishised depictions, fake endorsements, AIGC misleading about matters of public importance.</li>
+        </ul>
+        <p class="src">Source: <a href="https://www.tiktok.com/safety/en/policies-and-engagement/overview">TikTok Community Guidelines overview</a> (via index).</p>
+      </article>
+      <article class="card"><h3>D · Community guidelines</h3>
+        <ul>
+          <li><strong>Not allowed:</strong> nudity, sexual activity, sexual services. Limited exceptions for documentaries, sex education, fiction and art.</li>
+          <li><strong>Middle tier:</strong> “significant adult body exposure or sexually suggestive behavior involving adults” is <strong>age-restricted (18+) and ineligible for the For You feed</strong> — it stays up but loses recommendation, TikTok's main discovery surface.</li>
+          <li><strong>Dangerous activity:</strong> content showing/promoting dangerous stunts, dares or challenges that could lead to harm is removed; moderate-harm risk = FYF-ineligible, 18+, possible warning label. Professional stunts may get warning labels.</li>
+          <li><strong>Profanity:</strong> no blanket ban on swearing. Content levels exclude profanity from the general-audience level; the 18+ level may contain vulgar dialogue. Hostile profanity aimed at a private person is FYF-ineligible and age-restricted; hateful slurs are not allowed.</li>
+          <li>Ladder: remove → age-restrict + FYF-ineligible → FYF-ineligible only. Repeated FYF-unsuitable posting can make the <em>account</em> ineligible for recommendation.</li>
+        </ul>
+        <p class="src">Sources: <a href="https://www.tiktok.com/safety/en/policies-and-engagement/overview">Guidelines overview</a> · <a href="https://www.tiktok.com/support/faq_detail?id=7543604784432093752">Content levels</a> (via index).</p>
+      </article>
+    </div>
+  </div>
+
+  <!-- FACEBOOK -->
+  <div class="plat-panel" id="panel-fb" role="tabpanel" aria-labelledby="tab-fb">
+    <p class="small" style="margin-bottom:12px">Facebook and Instagram share Meta's Music Guidelines (effective 26 Mar 2024), Community Standards, Rights Manager matching, and AI labelling. Differences are flagged in the Instagram drawer.</p>
+    <div class="subgrid">
+      <article class="card"><h3>A · Fair use</h3>
+        <ul>
+          <li>Meta's copyright help is aimed mainly at <em>reporters</em>: consider whether content “may be a fair use” before reporting, with a warning about liability for misleading reports under DMCA §512(f). <strong>It offers creators no adjudication promise.</strong></li>
+          <li>The creator-facing list (shared Meta help) says you can infringe <strong>even if you “think that the use is a fair use,”</strong> gave credit, added a disclaimer, didn't intend to profit, bought/downloaded it, or modified it.</li>
+          <li><strong>Disputes:</strong> for Rights Manager actions you're notified (Support Inbox) and can dispute; the rights holder can uphold, release, or escalate to a takedown — with <strong>7 days to respond or the claim is released</strong>. Earnings on a disputed match are withheld meanwhile. Report-based removals go through Meta's copyright appeal / counter-notification.</li>
+          <li>Repeat infringers: accounts disabled / Pages removed “in appropriate circumstances.”</li>
+        </ul>
+        <p class="src">Source: <a href="https://www.meta.com/help/policies/2202628709913826/">How copyright works at Meta</a> (via index). Rights Manager mechanics via secondaries synthesising Meta Business Help.</p>
+      </article>
+      <article class="card"><h3>B · Music — Rights Manager + 90s rule</h3>
+        <ul>
+          <li><strong>Music Guidelines (26 Mar 2024):</strong> “You are solely responsible” for music you post; nothing grants a right to use it. “Use of music for commercial or non-personal purposes… is prohibited unless you have obtained appropriate licences.” Unauthorised music “may be blocked, muted or removed.”</li>
+          <li><strong>Music-listening-experience rule:</strong> using Meta products “to create a music listening experience” — content may be blocked and “your page, profile or group may be deleted.” Includes live videos.</li>
+          <li>“The greater the density of music in content, the more likely it may be limited”; “Shorter clips of music are recommended”; there should always be a visual component. <em>A full-song video sits at the worst end of every one of these tests: density = 100%.</em></li>
+          <li><strong>Detection — Rights Manager:</strong> holders set match rules: Monitor/Allow (track), ownership link, claim/collect ad earnings, block/hide, or manual review (matches expire after ~30 days). Since Nov 2025 a creator-facing <strong>Content protection</strong> tool uses the same matching on Reels.</li>
+          <li><strong>The ~90s band is about earnings, not permission:</strong> ≤90s of licensed music in an eligible Reel = no impact on Facebook Content Monetization earnings; &gt;90s “may result in losing all earnings associated with that reel.” Royalty-free Sound Collection (~14–16k tracks) = any length, cleared for commercial use incl. ads. <strong>Fall-2026 change:</strong> previously, licensed music reduced/shared Reel earnings.</li>
+          <li>Since June 2025 all new Facebook videos are shared as Reels — there is no separate long-form upload format. A single Reel's music demonetisation does not, per Meta help, affect the Page/profile's overall monetisation standing.</li>
+        </ul>
+        <p class="src">Sources: <a href="https://www.facebook.com/legal/music_guidelines">Music Guidelines</a> (official page returned 403 to the research browser; text corroborated via a <a href="https://www.livelawbiz.com/pdf_upload/2026/06/12/zee-zivore-679415.pdf">court filing quoting it</a> and multiple secondaries) · Facebook for Creators, <a href="https://www.instagram.com/reel/Dewg4tHRS5G/">21 Oct 2026 announcement</a> and <a href="https://www.facebook.com/FacebookforCreators/posts/pfbid02v2amwZydtoRHRqukXw64MQsRhPtxmdBh3w5nHB8eJaR4QNKGPdgsyh5PfVmqhxAwl">19 Nov 2026 FAQ</a>.</p>
+      </article>
+      <article class="card"><h3>C · AI-generated content</h3>
+        <ul>
+          <li>Self-disclose organic AI content with the <strong>“Add AI label”</strong> toggle. Scope as of <strong>2 Dec 2026</strong>: anything that could reasonably be mistaken for real — <strong>photorealistic images (newly added to required scope), photorealistic video, realistic-sounding audio</strong> created/materially edited with AI.</li>
+          <li>Exempt: minor edits (blur, beauty filters, colour) and clearly stylised content (cartoons/animation).</li>
+          <li>Meta auto-labels <strong>“AI info”</strong> from industry signals (C2PA/IPTC) or self-disclosure; AI-<em>modified</em>-only content gets the label in the post menu. Meta-AI photorealistic images carry “Imagined with AI.” Accounts regularly featuring an AI person need an account-level label (Facebook Pages: “AI-generated Page,” Dec 2026).</li>
+          <li><strong>New Dec 2026 enforcement:</strong> unlabeled realistic AI content — and in some instances the profiles posting it — becomes <strong>ineligible for recommendations</strong> until labelled. Self-disclose or request a review to restore eligibility. Repeat offenders risk the whole Page losing recommendations. The label itself is stated to be neutral and does not penalise distribution.</li>
+          <li>Community Standards apply to AI content exactly as to real content — a label does not cure a violation.</li>
+        </ul>
+        <p class="src">Source: <a href="https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/">Meta newsroom — labelling AI content</a> (originally 5 Apr 2024; updated 2 Dec 2026, 8:00 AM PT; via index).</p>
+      </article>
+      <article class="card"><h3>D · Community Standards</h3>
+        <ul>
+          <li><strong>Removal:</strong> nudity/sexual activity — <strong>real photos/videos AND AI- or computer-generated imagery</strong>: visible genitalia (even obscured), uncovered female nipples outside breastfeeding/mastectomy/medical/health/protest contexts, explicit and implicit sexual activity, listed fetish imagery. Exceptions: real-world art depicting nudity, medical/health contexts with warning screens. Some digital sexual content is limited to adults 18+; some borderline content gets a warning screen / 16+ limit.</li>
+          <li><strong>Removal:</strong> graphic sexual descriptions (genitals, arousal, encounters) under Adult Sexual Solicitation &amp; Sexually Explicit Language. Ordinary profanity is not a Standards violation per se — but profanity tied to protected characteristics becomes Hateful Conduct (removed). <em>Keep titles/captions clean: explicit lyrics inside a song are a different risk from explicit language you type yourself.</em></li>
+          <li><strong>Dangerous content:</strong> glorifying/promoting dangerous acts and instructions facilitating wrongdoing are removed; borderline graphic content may get warning screens and age-gating.</li>
+          <li><strong>Distribution tier:</strong> Meta separately <em>demotes</em> borderline content (including sexually suggestive content that doesn't quite violate the Standards) — it can stay up yet reach far fewer non-followers.</li>
+        </ul>
+        <p class="src">Source: <a href="https://transparency.meta.com/policies/community-standards/adult-nudity-sexual-activity">Meta Transparency Centre — Adult Nudity &amp; Sexual Activity</a> (via secondary citation).</p>
+      </article>
+    </div>
+  </div>
+
+  <!-- INSTAGRAM -->
+  <div class="plat-panel" id="panel-ig" role="tabpanel" aria-labelledby="tab-ig">
+    <div class="subgrid">
+      <article class="card"><h3>A · Fair use</h3>
+        <ul>
+          <li>Instagram Help: “the best way… is to only post content that you've created yourself.” Then the explicit list — <strong>it is possible to infringe even if you</strong>: bought/downloaded it, recorded it yourself (song in the background), gave credit, included a disclaimer, didn't intend to profit, modified it or added your own material, <strong>think the use is a fair use</strong>, or saw others post it.</li>
+          <li>Instagram/Meta does <strong>not</strong> promise to decide a fair-use claim favourably. Advice given: get <strong>written permission</strong> before posting. Any fair-use argument runs through dispute/counter-notification and is effectively judged by the rights holder / legal process.</li>
+          <li>Repeat infringement: account may be disabled / Page removed.</li>
+        </ul>
+        <p class="src">Sources (via index): <a href="https://help.instagram.com/354736791367645">Instagram copyright help</a> · <a href="https://help.instagram.com/113605816019642">Instagram copyright help (2)</a></p>
+      </article>
+      <article class="card"><h3>B · Music mechanics</h3>
+        <ul>
+          <li>Instagram music help (<strong>verified live</strong>): “<strong>There are no limits on using music in Stories, or traditional musical performances</strong>” (e.g. filming a live artist performing their own music). Stories expire in 24h; library stickers are the intended route.</li>
+          <li>“<strong>The more full-length recorded tracks in your video, the more likely the video may be limited</strong> (example: muted or blocked).” “<strong>Shorter clips of music are recommended.</strong>” There should always be a visual component; “recorded audio should not be the primary purpose.”</li>
+          <li>Same Music Guidelines as Facebook (26 Mar 2024): commercial/non-personal use prohibited without licences; no music-listening experiences.</li>
+          <li><strong>Detection:</strong> the same Rights Manager as Facebook. Typical outcomes for uploaded commercial tracks: <strong>audio muted (replace-audio option offered in Reels/Posts), blocked in some/all territories, or removed</strong>. The notification may offer an option to dispute if the claim was made in error. <strong>The notification is the operative document.</strong></li>
+          <li><strong>Open question:</strong> no Instagram equivalent of Facebook's published 90-second earnings guarantee was found in official Instagram help. An announcement reply suggested the 90s change “applies to Instagram as well,” but no Help Centre page confirms it — <strong>treat 90s as Facebook-documented, Instagram-unconfirmed.</strong></li>
+          <li>There is <strong>no published “safe” number of seconds</strong> for an <em>uploaded</em> (not library-added) track on Instagram.</li>
+          <li><strong>Business vs personal — explicit:</strong> the licensed library is “intended for personal, non-commercial use”; “certain business accounts and certain types of posts do not have access to the library.” Fallback: <strong>Meta Sound Collection</strong> — “over 14,000 songs… entirely royalty free… can be used for commercial purposes like ads.” Creator accounts generally keep broader library access than Business accounts (secondary consensus), but account type doesn't change a post's actual licence scope.</li>
+        </ul>
+        <p class="src">Sources: <a href="https://help.instagram.com/629037417957828">How to use music in your videos</a> — verified live (crawled 30 Nov 2026) · <a href="https://help.instagram.com/402084904469945">Licensed music library access</a> (via index).</p>
+      </article>
+      <article class="card"><h3>C · AI-generated content</h3>
+        <ul>
+          <li>Same Meta regime as Facebook: <strong>Add AI label</strong> at posting for photorealistic images/video and realistic audio (2 Dec 2026 scope); auto <strong>“AI info”</strong> from C2PA/IPTC or self-disclosure (menu-only if merely AI-modified).</li>
+          <li>Instagram additionally shows a <strong>pre-publish notice</strong> when a file carries AI signals. Accounts built around an AI-generated person need the <strong>AI-generated profile</strong> label.</li>
+          <li><strong>Enforcement from 2 Dec 2026, stated expressly for Instagram:</strong> unlabeled realistic AI content (and in some cases the profile) is <strong>ineligible for recommendations</strong> — Explore, Reels suggestions, Feed recommendations — with a limited-reach notice, until you self-disclose or win a review. Instagram states it “does not penalize content on the basis of an AI label.”</li>
+        </ul>
+        <p class="src">Source: <a href="https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/">Meta newsroom — labelling AI content</a> (updated 2 Dec 2026; via index).</p>
+      </article>
+      <article class="card"><h3>D · Guidelines — the strictest reach gate</h3>
+        <ul>
+          <li><strong>Removal tier = Meta Community Standards</strong> (shared with Facebook): adult nudity and sexual activity — <strong>including AI/CGI imagery, photorealistic or not</strong> — removed; sexual solicitation and graphic sexually explicit language removed.</li>
+          <li><strong>Instagram's extra tier — Recommendation Guidelines:</strong> allowed content can still be <strong>ineligible for recommendations</strong>: expressly “content that may be sexually explicit or suggestive, such as pictures of people in <strong>see-through clothing</strong>.”</li>
+          <li>Instagram also age-restricts / hides from teens: near-nudity (nudity covered by digital overlay), <strong>a photo zoomed in on someone's buttocks</strong>, and a Story with <strong>sexually suggestive language describing sexual encounters, including sexual metaphors</strong>.</li>
+          <li>Accounts that repeatedly share non-recommendable content — including in username, profile photo or bio — are themselves not recommended.</li>
+          <li><em>Practical read: a costume can be fully Standards-compliant and still lose all non-follower distribution if it reads as sexually suggestive. Profanity in captions isn't separately listed, but suggestive language is — and slurs fall under Hateful Conduct removal.</em></li>
+        </ul>
+        <p class="src">Source (via index): <a href="https://help.instagram.com/1615012435678060">Recommendations on Instagram</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="song">
+  <h2>The song check — “One Thing At A Time”</h2>
+  <div class="two">
+    <article class="card">
+      <h3>Track facts (public)</h3>
+      <ul>
+        <li><strong>“One Thing At A Time” — Morgan Wallen.</strong> Title track, track 6 of the album <em>One Thing At A Time</em> (2023).</li>
+        <li>Length <strong>3:26</strong> (Qobuz and Apple Music listings; the song's Wikipedia entry lists 3:27 — a 1-second listing variance).</li>
+        <li>Writers: Ashley Gorley, Ernest Keith Smith, Ryan Vojtesak (“Charlie Handsome”) and Morgan Wallen.</li>
+        <li>℗ 2023 <strong>Big Loud Records</strong>, under exclusive license to <strong>Mercury Records / Republic Records, a division of UMG Recordings, Inc.</strong></li>
+      </ul>
+      <p class="src">Sources (via index): <a href="https://www.qobuz.com/us-en/album/one-thing-at-a-time-morgan-wallen/tnkdsxppq33pa">Qobuz album listing</a> · <a href="https://songdata.io/album/6i7mF7whyRJuLJ4ogbH2wh/One-Thing-At-A-Time-by-Morgan-Wallen">Songdata</a> · <a href="https://music.apple.com/us/album/one-thing-at-a-time-sampler-single/1818431760">Apple Music</a></p>
+    </article>
+    <div class="warnbox" style="margin-top:0">
+      <h3>❓ Its Content ID policy: NOT publicly knowable</h3>
+      <p>No public source — official or secondary — states whether this recording is allowed-with-claim, blocked, or how it varies by territory. That is expected: <strong>YouTube does not publish a per-track Content ID policy database</strong>; policies are set privately by the claimant and can change without notice.</p>
+      <p>What can be said: UMG-catalogue recordings are routinely in Content ID, and “monetise” is the most common policy for music claims generally — so <em>allowed-with-claim (monetised for the claimant)</em> is the <strong>statistically likely</strong> outcome for a &gt;3-minute long-form upload. That is an inference about music claims in general, <strong>not evidence about this track</strong>. Other users' uploads using the song prove nothing — they may be claimed or territory-blocked.</p>
+      <p><strong>The only authoritative test:</strong> upload the finished master as <strong>Private/Unlisted</strong> and read YouTube Studio's <strong>Checks / Restrictions</strong> result before publishing. It names the claimant, the matched segment, and whether the video is blocked or claim-only — for that upload, at that time. Same opacity on TikTok (use its pre-post Music copyright check) and Meta (the upload notification / copyright-check result is the operative notice).</p>
+      <p class="src">Source (via index): <a href="https://support.google.com/youtube/answer/57407?sjid=12412331731341379233-NC#checks">YouTube upload Checks</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="checklist">
+  <h2>Publish-day checklist — a full 3:26 master</h2>
+  <p class="small">The report's practical bottom line, as a working list. Read top to bottom before announcing any publish date.</p>
+  <ol class="check">
+    <li><span class="n">1</span><div><strong>Test before you announce.</strong> Private/Unlisted upload to YouTube Studio → read Checks/Restrictions. That result — not any public source — tells you this track's actual policy.</div></li>
+    <li><span class="n">2</span><div><strong>Master lives on YouTube, long-form only.</strong> Keep it over 3 minutes so it classifies as long-form. Do <em>not</em> trim it into the ≤3:00 Shorts window, where a claim = global block on current official text. Budget for <strong>zero revenue</strong> from this video — the claimant monetises.</div></li>
+    <li><span class="n">3</span><div><strong>TikTok gets a cut-down, not the master.</strong> ≤60-second excerpt, added via TikTok's own library where possible. Personal/non-commercial account: general Sounds. Any brand/commercial use: Commercial Music Library only. A silent, muted music video is worse than a 60s excerpt that plays.</div></li>
+    <li><span class="n">4</span><div><strong>Facebook gets ≤90 seconds — or the full piece only as a non-monetised gamble.</strong> ≤90s of library licensed music preserves Reel earnings; &gt;90s can forfeit all earnings on that Reel, and a full-song upload risks mute/block. Post the full piece only expecting mute/block, with no earnings expectation.</div></li>
+    <li><span class="n">5</span><div><strong>Instagram gets a short excerpt too.</strong> In-app licensed library (personal/creator account) or Sound Collection (business/commercial). Keep costume, framing and caption clear of the Recommendation Guidelines' suggestive tier if non-follower reach matters.</div></li>
+    <li><span class="n">6</span><div><strong>AI label ON at upload — all four platforms — if the visuals are photorealistic.</strong> YouTube: Studio “AI use = Yes.” TikTok: AIGC toggle (or a clear caption/sticker). Facebook &amp; Instagram: “Add AI label.” Labelling costs nothing in distribution on any platform's stated policy; <em>not</em> labelling now costs recommendations on Meta, and risks platform-applied labels, removal or Partner Program suspension on YouTube, and removal/restriction on TikTok. Clearly stylised/animation visuals are generally exempt — but voluntary disclosure is never penalised per the stated policies.</div></li>
+    <li><span class="n">7</span><div><strong>Never depict a real, identifiable person via AI without consent</strong> — certainly not the recording artist. Banned even when labelled on TikTok; a disclosure trigger on YouTube; and a likeness claim separate from copyright.</div></li>
+    <li><span class="n">8</span><div><strong>Description: honest metadata, no magic words.</strong> A factual line — <em>Music: “One Thing At A Time” — Morgan Wallen (Big Loud/Republic); video visuals created with AI tools</em> — is fine as courtesy/metadata. Do <strong>not</strong> write “no copyright intended,” “all rights to the owner,” or a fair-use disclaimer as a compliance step: all three platforms expressly say these change nothing.</div></li>
+    <li><span class="n">9</span><div><strong>Dispute only with a real basis</strong> — a licence, misidentification, or a genuinely arguable exception. Never dispute <em>because</em> you're not monetising (expressly invalid on YouTube). Remember: the claimant decides, and escalation can convert a claim into a removal + strike (YouTube) or expose your contact details to the claimant (TikTok counter-notification).</div></li>
+    <li><span class="n">10</span><div><strong>Guideline hygiene for visuals &amp; captions.</strong> Titles, descriptions, thumbnails and captions free of heavy profanity and sexually explicit language. Costume content out of explicit/fetish territory (removal everywhere, including AI imagery on Meta). Expect age-restriction (YouTube, TikTok) or recommendation loss (Instagram/Facebook) for provocative-dance / lingerie-level / buttocks-focused framing even when allowed. No dangerous stunts or challenges.</div></li>
+  </ol>
+</section>
+
+<section id="changes">
+  <h2>What's changing — re-check at upload time</h2>
+  <div class="subgrid">
+    <article class="card"><h3>YouTube Shorts claim-blocking</h3><p>Official page (read 16 Dec 2026) still states blocking for claimed 1–3 min Shorts; one secondary reports a <strong>24 Sep 2026</strong> relaxation. <strong>Status: conflict — unresolved.</strong></p></article>
+    <article class="card"><h3>Meta's 90-second earnings treatment</h3><p>Changed <strong>Oct–Nov 2026</strong>: ≤90s of licensed music no longer impacts Facebook Reel earnings. Previously it reduced/shared earnings.</p></article>
+    <article class="card"><h3>Meta AI labelling</h3><p><strong>2 Dec 2026</strong>: scope expanded to photorealistic images, and unlabeled realistic AI became ineligible for recommendations on Facebook and Instagram.</p></article>
+    <article class="card"><h3>YouTube AI label placement</h3><p><strong>May–Aug 2026</strong>: labels moved to prominent positions (Shorts overlay; below the player on long-form) with expanded detection of undisclosed AI.</p></article>
+  </div>
+  <details>
+    <summary>Open questions the research could not close</summary>
+    <div class="inner">
+      <ul>
+        <li><strong>Per-track Content ID policy for “One Thing At A Time”</strong> — not published anywhere found. Only a Studio Checks test resolves it.</li>
+        <li><strong>Whether YouTube's reported 24 Sep 2026 Shorts relaxation is in force</strong> — official text and one secondary conflict (see above).</li>
+        <li><strong>Meta Music Guidelines full text at the official URL</strong> — the page returned 403 to the research browser and was not re-requested; its text was corroborated via a court filing quoting it verbatim and multiple independent secondaries, all agreeing on the 26 Mar 2024 effective date and the quoted rules.</li>
+        <li><strong>An Instagram-specific 90-second rule</strong> — documented for Facebook only; no confirming Instagram Help page was found.</li>
+        <li><strong>Exact last-updated dates for most YouTube and Meta Help pages</strong> — those pages show no update date. Dates are given in this cabinet only where the source itself shows one.</li>
+        <li>No live in-app verification was performed (the research browser was signed out); in-app pickers, labels and notifications may differ by account type, region and app version.</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>Key policy dates on file</summary>
+    <div class="inner">
+      <ul>
+        <li>TikTok IP Policy — released 27 Mar 2025, effective 26 Apr 2025</li>
+        <li>TikTok Music Terms — effective Jan 2026</li>
+        <li>TikTok Community Guidelines — released 25 Aug 2026, effective 24 Sep 2026</li>
+        <li>Meta Music Guidelines — effective 26 Mar 2024</li>
+        <li>Meta AI labelling newsroom — originally 5 Apr 2024; updates 1 Jul 2024, 12 Sep 2024, 2 Dec 2026</li>
+        <li>YouTube AI label update post — 27 May 2026; Studio update 3 Aug 2026</li>
+        <li>Facebook licensed-music Reels — announcement 21 Oct 2026; FAQ 19 Nov 2026</li>
+        <li>Meta merged Instagram's guidelines into one Community Standards set — Nov 2024 (secondary)</li>
+        <li>Facebook: all new videos shared as Reels — since June 2025</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
+<section id="sources">
+  <h2>Sources</h2>
+  <p class="small">Official platform sources first. “Verified live” = opened directly by the research agent on 16 Dec 2026 (UTC). “Via index” = read through search-result extracts of the official URL. This cabinet adds no source the research report does not carry.</p>
+  <div class="two">
+    <article class="card"><h3>Official — verified live</h3>
+      <ul>
+        <li><a href="https://support.google.com/youtube/answer/9783148?hl=en">YouTube — Fair use on YouTube</a></li>
+        <li><a href="https://support.google.com/youtube/answer/2797454?hl=en-GB">YouTube — Dispute a copyright claim</a></li>
+        <li><a href="https://support.google.com/youtube/answer/6013276?hl=en&ref=blog.promise.legal&co=GENIE.Platform%3DiOS">YouTube — Learn about copyright claims</a></li>
+        <li><a href="https://www.tiktok.com/legal/page/global/copyright-policy/en">TikTok — Intellectual Property Policy</a></li>
+        <li><a href="https://help.instagram.com/629037417957828">Instagram — How to use music in your videos</a></li>
+      </ul>
+      <h3 style="margin-top:14px">Official — via index</h3>
+      <ul>
+        <li><a href="https://support.google.com/youtube/answer/14328491?co=GENIE.Platform%3DiOS">YouTube — Disclosing use of GenAI content</a></li>
+        <li><a href="https://support.google.com/youtube/blog/424874071">YouTube — Updates to AI disclosure &amp; labels (2026)</a></li>
+        <li><a href="https://support.google.com/youtube/answer/13486873">YouTube — Music eligibility for Shorts</a></li>
+        <li><a href="https://support.google.com/youtube/answer/57407?sjid=12412331731341379233-NC#checks">YouTube — Upload / Checks</a></li>
+        <li><a href="https://www.tiktok.com/legal/page/global/music-terms-us/en">TikTok — Music Terms of Service</a></li>
+        <li><a href="https://www.tiktok.com/safety/en/policies-and-engagement/overview">TikTok — Community Guidelines overview</a></li>
+        <li><a href="https://www.meta.com/help/policies/2202628709913826/">Meta — How copyright works at Meta</a></li>
+        <li><a href="https://www.facebook.com/legal/music_guidelines">Meta — Music Guidelines</a> (403 to research browser; text via <a href="https://www.livelawbiz.com/pdf_upload/2026/06/12/zee-zivore-679415.pdf">court filing</a>)</li>
+        <li><a href="https://about.fb.com/news/2024/04/metas-approach-to-labeling-ai-generated-content-and-manipulated-media/">Meta newsroom — Labelling AI-generated content</a></li>
+        <li><a href="https://transparency.meta.com/policies/community-standards/adult-nudity-sexual-activity">Meta Transparency Centre — Adult Nudity &amp; Sexual Activity</a></li>
+        <li><a href="https://help.instagram.com/354736791367645">Instagram — Copyright help</a> · <a href="https://help.instagram.com/113605816019642">Copyright help (2)</a></li>
+        <li><a href="https://help.instagram.com/402084904469945">Instagram — Licensed music library access</a></li>
+        <li><a href="https://help.instagram.com/1615012435678060">Instagram — Recommendations</a></li>
+        <li><a href="https://www.instagram.com/reel/Dewg4tHRS5G/">Facebook for Creators — 90s announcement (21 Oct 2026)</a></li>
+        <li><a href="https://www.facebook.com/FacebookforCreators/posts/pfbid02v2amwZydtoRHRqukXw64MQsRhPtxmdBh3w5nHB8eJaR4QNKGPdgsyh5PfVmqhxAwl">Facebook for Creators — 90s FAQ (19 Nov 2026)</a></li>
+      </ul>
+    </article>
+    <article class="card"><h3>Secondary — synthesis &amp; gated official text</h3>
+      <ul>
+        <li><a href="https://thothium.com/blog/youtube-content-id-claim-what-to-do">Thothium — Content ID claim (reports the 24 Sep 2026 Shorts change; conflicts with official page as read)</a></li>
+        <li><a href="https://www.soundme.net/blog/youtube-shorts-music-rules">SoundMe — YouTube Shorts music rules</a></li>
+        <li><a href="https://www.shortsorigin.com/guides/why-is-my-3-minute-youtube-short-blocked">Shorts Origin — Why 3-minute Shorts get blocked</a></li>
+        <li><a href="https://www.shortsorigin.com/guides/tiktok-music-copyright-what-gets-muted">Shorts Origin — TikTok music muting</a></li>
+        <li><a href="https://www.soundstripe.com/blogs/how-long-can-a-song-be-before-copyright-tiktok">Soundstripe — TikTok 60-second rule</a></li>
+        <li><a href="https://support.symdistro.com/hc/en-us/articles/46696058370445-TikTok-Common-Issues-FAQs">Symphonic — TikTok common issues</a> · <a href="https://helpdesk.revelator.com/support/solutions/articles/69000819585">Revelator helpdesk</a></li>
+        <li><a href="https://publisherinabox.com/facebook-reels-licensed-music-monetization-90-second-rule-2026">Publisher in a Box — Facebook Reels 90-second rule (citing Meta Business Help)</a></li>
+        <li><a href="https://contentmonetizing.com/en/facebook-reels-music-copyright/">Content Monetizing — Facebook Reels music copyright</a></li>
+        <li><a href="https://www.lilachbullock.com/meta-rights-manager/">Rights Manager synthesis — Lilach Bullock</a> · <a href="https://adigitalboom.com/guides/facebook-launches-video-rights-manager-a-copyright-management-tool/">A Digital Boom</a></li>
+        <li><a href="https://www.getcartsignal.com/tiktok-ai-generated-content-rules">CartSignal — TikTok AIGC rules (quoting the Guidelines)</a></li>
+        <li><a href="https://lab.athene.com.tw/en/posts/meta-ai-content-label/">Athene Lab — Meta AI content label (Dec 2026)</a></li>
+      </ul>
+      <p class="small" style="margin-top:10px">Full source list, including every YouTube guideline page and track-metadata source, is carried in the research report this cabinet was filed from (researched 15 Dec 2026 EST / 16 Dec 2026 UTC).</p>
+    </article>
+  </div>
+</section>
+
+<footer>
+  <p>Filed in Belldandy's cabinet — secretary reference for Pirate Daddy / eggiebagelface publishing decisions. Research date: 15 December 2026 (EST). Policy research, not legal advice. Re-check the linked policy pages on publish day — the platforms, not this page, are the final word.</p>
+</footer>
+
+</div>
+<script>
+(function(){
+  var tabs = document.querySelectorAll('[role="tab"]');
+  function select(id){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-tab') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      document.getElementById('panel-' + t.getAttribute('data-tab')).classList.toggle('active', on);
+    });
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ select(t.getAttribute('data-tab')); });
+  });
+})();
+</script>
+</body>
+</html>

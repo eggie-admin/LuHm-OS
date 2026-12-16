@@ -1,0 +1,25 @@
+# ============================================================================
+# LuHm-OS Kiosk — cloudflared tunnel config EXAMPLE (TEMPLATE ONLY)
+# NO credentials, NO real tunnel ID in this file — placeholders only.
+# Secrets never live in files/SQL (canon): the real credentials file is
+# created by `cloudflared tunnel login` + `cloudflared tunnel create`
+# on the Pi itself and is never committed, synced, or copied here.
+#
+# Use (LATER, Phases 6-7, Crown-gated):
+#   cp cloudflared-kiosk.yml.example ~/.cloudflared/config.yml  # then fill in
+#   cloudflared tunnel ingress validate
+# Sentry order (doctrine): Google -> GitHub -> Meta -> Apple, enforced by
+# Cloudflare Access in front of the hostname — Access is configured in the
+# Cloudflare dashboard, NOT in this file.
+# ============================================================================
+
+tunnel: <TUNNEL-UUID-PLACEHOLDER>
+credentials-file: /home/<PI-USER>/.cloudflared/<TUNNEL-UUID-PLACEHOLDER>.json
+
+ingress:
+  # Kiosk hostname — FQDN is only cut over at the Phase 7 Cast (Crown).
+  - hostname: <KIOSK-HOSTNAME-PLACEHOLDER>   # e.g. kiosk.eggiebagelface.art
+    service: http://127.0.0.1:8080          # the localhost NGINX above (G4)
+
+  # Everything else fails closed.
+  - service: http_status:404

@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Cast 4×4 Avatar Harness — 3D Stage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=IBM+Plex+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2efe8;--panel:#fffdf8;--panel2:#eae4d6;--ink:#171512;--muted:#6b665c;--line:#d5cdb9;--brass:#9a6b12;--rust:#b3341f;--teal:#0f766e;--stage:#0d0f14;--stageink:#f4efe4}
+@media(prefers-color-scheme:dark){:root{--bg:#100f0e;--panel:#1b1916;--panel2:#26221d;--ink:#f2ede3;--muted:#a89f8d;--line:#3a352c;--brass:#e0a83a;--rust:#ff6b4a;--teal:#2dd4bf;--stage:#08090c;--stageink:#f4efe4}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;line-height:1.45}
+button,select,input{font:inherit}button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 14px 44px}
+.mono{font-family:"IBM Plex Mono",monospace}
+h2{font-size:26px;letter-spacing:-.02em;margin:30px 0 6px;line-height:1.05}
+.sub{color:var(--muted);margin:0 0 14px;font-size:15px;max-width:72ch}
+.btn{min-height:44px;padding:10px 15px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--brass);color:#fff;border-color:var(--brass)}
+.btn.small{min-height:40px;padding:7px 12px;font-size:14px}
+select,input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px}
+input[type=range]{width:100%;min-height:36px;accent-color:var(--brass)}
+
+/* ENGINE STRIP */
+.engines{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.engine{flex:1 1 200px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:11px 13px}
+.engine b{display:block;font-size:15px}.engine span{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase}
+.engine.final{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.engine.final span{color:var(--teal)}.engine.legacy{opacity:.75}.engine.legacy span{color:var(--rust)}.engine.planned span{color:var(--brass)}
+
+/* 3D STAGE */
+.stage{background:var(--stage);color:var(--stageink);border-radius:18px;overflow:hidden}
+.stage-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px 10px;align-items:center}
+.stage-head .t{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;opacity:.85}
+.chip{display:inline-flex;align-items:center;gap:7px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 10px}
+.chip i{width:8px;height:8px;border-radius:50%;background:#f5b83d;display:inline-block}
+.viewport{position:relative;background:#0a0c12}
+.viewport canvas{width:100%;height:100%;display:block;touch-action:none}
+.viewport{aspect-ratio:16/9.2}
+@media(max-width:700px){.viewport{aspect-ratio:4/4.6}}
+.hud{position:absolute;left:12px;bottom:12px;background:rgba(8,9,12,.78);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:9px 12px;max-width:min(430px,86%)}
+.hud b{font-size:19px;line-height:1}.hud p{margin:3px 0 0;font-size:13px;opacity:.85}
+.hud .mono{font-size:11px;opacity:.75}
+.err{display:none;background:#5b160c;color:#ffe9e2;padding:10px 14px;font-size:14px}
+.camrow{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid rgba(255,255,255,.12)}
+.camrow .btn{background:transparent;color:var(--stageink);border-color:rgba(255,255,255,.35)}
+.camrow .btn[aria-pressed="true"]{background:#f4efe4;color:#111;border-color:#f4efe4}
+.stage-note{padding:0 16px 14px;font-size:13px;opacity:.8;margin:0}
+
+/* CONTROLS */
+.controls{position:sticky;top:8px;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.controls label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.count{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+
+/* INSPECT */
+.inspect{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:900px){.inspect{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+.card h3{margin:0 0 8px;font-size:16px}
+.card p{margin:0 0 10px;color:var(--muted);font-size:14px}.card p b{color:var(--ink)}
+.card ul{margin:0;padding-left:18px}.card li{margin:6px 0;font-size:14px}
+.slider{margin:10px 0}.slider label{display:flex;justify-content:space-between;font-size:13px;font-weight:700}.slider label output{font-family:"IBM Plex Mono",monospace;color:var(--muted)}
+.chatlog{background:var(--panel2);border-radius:10px;padding:11px 12px;font-size:14px;min-height:64px}
+.chatlog .who{font-family:"IBM Plex Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+/* GRID */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:900px){.grid4{grid-template-columns:repeat(2,1fr)}}
+.cell{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px;text-align:left;width:100%;min-height:44px}
+.cell.active{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.cell .sw{height:10px;border-radius:99px;margin-bottom:9px}
+.cell .who{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.cell .what{font-weight:900;font-size:15px;line-height:1.15;margin:2px 0 4px}
+.cell .st{font-size:11px;font-family:"IBM Plex Mono",monospace}
+.st.ACTIVE{color:var(--teal)}.st.PROPOSED{color:var(--brass)}.st.BLOCKED,.st.REFRESH{color:var(--rust)}
+.rowlabel{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:13px;margin-top:6px}
+.rowlabel:first-child{border-top:none;margin-top:0;padding-top:0}
+.rowlabel b{font-size:18px}.rowlabel span{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.stack{display:grid;gap:8px}.stack div{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:14px}
+.stack i{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:11px;background:var(--ink);color:var(--bg);border-radius:999px;padding:3px 8px;white-space:nowrap;margin-top:1px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{min-height:44px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:700}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+/* GROUP NAV — horizontal: icons and groups run side to side */
+.gnav{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 14px;margin-bottom:2px}
+.gtab{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;font-size:15px}
+.gtab .gico{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:8px;background:var(--panel2);font-size:15px;line-height:1}
+.gtab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gtab[aria-selected="true"] .gico{background:rgba(255,255,255,.18)}
+/* GROUP PANELS — one group in view at a time */
+.gpanel{display:none}.gpanel.active{display:block}
+.gpanel>h2:first-child{margin-top:8px}
+/* ACCORDIONS — vertical: sections stack and expand inside a group */
+.acc{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:0 0 12px;overflow:hidden}
+.acc-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:12px 16px;background:var(--panel2);border:0;color:var(--ink);font-weight:900;font-size:16px;text-align:left}
+.acc-chev{transition:transform .2s ease;font-size:14px}
+.acc:not(.open) .acc-chev{transform:rotate(-90deg)}
+@media(prefers-reduced-motion:reduce){.acc-chev{transition:none}}
+.acc-body{padding:14px}
+.acc-body>.card,.acc-body>.cols,.acc-body>.inspect,.acc-body>.engines,.acc-body>.grid4,.acc-body>div{margin-top:0;margin-bottom:0}
+.cast-toggle{margin:4px 0 12px}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:13px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- GROUP NAV — side to side: icons and groups. Pick a group, then work down its accordions. -->
+  <nav class="gnav" id="gnav" aria-label="Harness groups" role="tablist">
+    <button class="gtab" role="tab" data-g="stage" aria-selected="true"><span class="gico" aria-hidden="true">⬣</span>Stage</button>
+    <button class="gtab" role="tab" data-g="examine" aria-selected="false"><span class="gico" aria-hidden="true">◎</span>Examine</button>
+    <button class="gtab" role="tab" data-g="production" aria-selected="false"><span class="gico" aria-hidden="true">▤</span>Production</button>
+    <button class="gtab" role="tab" data-g="cast" aria-selected="false"><span class="gico" aria-hidden="true">▦</span>4×4 Cast</button>
+    <button class="gtab" role="tab" data-g="versions" aria-selected="false"><span class="gico" aria-hidden="true">▩</span>Versions</button>
+    <button class="gtab" role="tab" data-g="actor" aria-selected="false"><span class="gico" aria-hidden="true">♛</span>Actor Work</button>
+    <button class="gtab" role="tab" data-g="canon" aria-selected="false"><span class="gico" aria-hidden="true">❖</span>Canon</button>
+  </nav>
+
+  <!-- ENGINE STACK -->
+  <div class="engines" aria-label="Engine stack">
+    <div class="engine final"><span>● Final engine</span><b>Unreal Engine 5</b><span style="text-transform:none;letter-spacing:0">Chaos physics · the shipping stage</span></div>
+    <div class="engine legacy"><span>Legacy — donor stock only</span><b>Godot 4</b><span style="text-transform:none;letter-spacing:0">Thank you, Godot 4 — too difficult for this job. Purged from the shipping path; kept only as donor/reference stock.</span></div>
+    <div class="engine planned"><span>Planned layer — not the focus yet</span><b>Vue.js CMS + plugin</b><span style="text-transform:none;letter-spacing:0">Future admin / pages layer to sit over the harness. Later — the 3D stage comes first.</span></div>
+  </div>
+
+  <!-- 3D STAGE / UNREAL EMBED SLOT -->
+  <section class="stage">
+    <div class="stage-head">
+      <span class="t">Unreal Engine 5 · Pixel Streaming embed slot</span>
+      <span class="chip"><i></i><span id="streamState">Stream offline — local 3D preview is the stand-in</span></span>
+    </div>
+    <div class="err" id="glErr"></div>
+    <div class="viewport" id="viewport">
+      <div class="hud">
+        <b id="hudName">Urd — City Club black</b>
+        <p id="hudDesc">Detroit night register · 3D examine view</p>
+        <span class="mono" id="hudMeta">urdDoctorGoddess · Slot 4/4 · State: BLOCKED (design sheet first)</span>
+      </div>
+    </div>
+    <div class="camrow" role="toolbar" aria-label="Camera and examine controls">
+      <button class="btn" data-cam="full" aria-pressed="true">Full body</button>
+      <button class="btn" data-cam="face" aria-pressed="false">Face close-up</button>
+      <button class="btn" data-cam="hand" aria-pressed="false">Hand close-up</button>
+      <button class="btn" id="orbitL">◀ Orbit left</button>
+      <button class="btn" id="orbitR">Orbit right ▶</button>
+      <button class="btn" id="flyIn">Fly closer +</button>
+      <button class="btn" id="flyOut">Fly back −</button>
+      <button class="btn" id="autoOrbit" aria-pressed="false">Auto-orbit: OFF</button>
+    </div>
+    <div class="camrow" role="toolbar" aria-label="Detroit flight route">
+      <span class="mono" style="align-self:center;font-size:11px;letter-spacing:.1em">FLIGHT:</span>
+      <button class="btn" data-loc="ship" aria-pressed="true">⚓ Pirate ship — Belle Isle Aquarium</button>
+      <button class="btn" data-loc="cityclub" aria-pressed="false">City Club</button>
+      <button class="btn" data-loc="harpos" aria-pressed="false">Harpo's</button>
+      <button class="btn" data-loc="masonic" aria-pressed="false">Masonic Temple</button>
+      <button class="btn" data-loc="fox" aria-pressed="false">Fox Theatre</button>
+      <button class="btn" data-loc="riverwalk" aria-pressed="false">Riverwalk</button>
+    </div>
+    <div class="camrow" role="toolbar" aria-label="Street period and version">
+      <span class="mono" style="align-self:center;font-size:11px;letter-spacing:.1em">STREETS:</span>
+      <button class="btn" data-period="1990s" aria-pressed="true">1990s Detroit</button>
+      <button class="btn" data-period="present" aria-pressed="false">Present day</button>
+      <button class="btn" data-period="night" aria-pressed="false">EDM night</button>
+      <span class="mono" style="align-self:center;font-size:11px;letter-spacing:.1em;margin-left:8px">VERSION:</span>
+      <button class="btn" data-version="anime" aria-pressed="true">Anime</button>
+      <button class="btn" data-version="realistic" aria-pressed="false">Realistic</button>
+      <button class="btn" data-version="pirate" aria-pressed="false">WoW pirate</button>
+      <button class="btn" data-version="goth" aria-pressed="false">Sexy goth</button>
+    </div>
+    <p class="stage-note">This frame is the Pixel Streaming slot the live Unreal build will occupy. The stream is <b>not live yet</b> — what you see is an interactive local 3D preview of the same canon flight scene (skybox over Detroit, the pirate-ship opener at Belle Isle Aquarium, then City Club, Harpo's, Masonic Temple, Fox Theatre, Riverwalk) so you can examine the model, fly around her, and test articulation now. Drag on the scene to orbit; use the buttons on a phone. <b>Earth-frame law:</b> Google Earth / Earth Studio frames appear ONLY as held frames with attribution intact — every sub-second flash is the studio's own driven footage, never Street View grabs. No Earth frame is loaded in this preview; the flight stops above are the studio-built stand-ins for those held-frame slots.</p>
+  </section>
+
+  <!-- FLIP CONTROLS -->
+  <div class="controls" role="toolbar" aria-label="Harness controls">
+    <button class="btn primary" id="shuffleBtn">⟳ Shuffle 3D look</button>
+    <button class="btn" id="autoBtn" aria-pressed="true">Auto-flip: ON</button>
+    <label for="taskSel">Canon task</label>
+    <select id="taskSel">
+      <option value="post">Tonight — post / how should she look?</option>
+      <option value="truck">Aimin' Steady — truck video</option>
+      <option value="awareness">Awareness thread — story hour</option>
+      <option value="clinic">Clinic / evidence — doctor's bench</option>
+    </select>
+    <label for="speedSel">Flip</label>
+    <select id="speedSel"><option value="6000" selected>6s</option><option value="10000">10s</option><option value="16000">16s</option></select>
+    <span class="count" id="flipCount">0 flips</span>
+  </div>
+  <p class="sub" style="font-size:16px;color:var(--ink)"><b>Roam mode:</b> leave this open next to chat. The 3D stage keeps flipping through the 4×4 so the current look stays in your eye — in 3D, not cards. Tap any tile below to pin that outfit on the model, or Shuffle to break a drift.</p>
+
+  <!-- ARTICULATION + MIMIC -->
+  <h2>Examine her — face, hands, mimicry</h2>
+  <p class="sub">The two things the eye checks first get their own benches. Sliders drive the actual joints on the 3D model above — scroll up and watch her move, or jump straight there with the camera buttons.</p>
+  <div class="inspect">
+    <div class="card">
+      <h3>Face articulation</h3>
+      <p>Eyeballs seated in their cups, lids at several points, jaw from the palate hinge. Small and true beats puppety.</p>
+      <div class="slider"><label>Smile <output id="oSmile">20%</output></label><input type="range" id="sSmile" min="0" max="100" value="20"></div>
+      <div class="slider"><label>Jaw / mouth open <output id="oJaw">10%</output></label><input type="range" id="sJaw" min="0" max="100" value="10"></div>
+      <div class="slider"><label>Brows — knowing ↔ admonish <output id="oBrow">30%</output></label><input type="range" id="sBrow" min="0" max="100" value="30"></div>
+      <div class="slider"><label>Gaze — left ↔ right <output id="oGaze">50%</output></label><input type="range" id="sGaze" min="0" max="100" value="50"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn small" id="blinkBtn">Blink now</button>
+        <button class="btn small" data-cam-link="face">Go to face camera</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Hand articulation — the pulley</h3>
+      <p>Mitt + three knuckles arcing in a triangle back to the wrist, thumb outside the mitt. Curl far — bend back only to the stop. Her right hand is the demo hand.</p>
+      <div class="slider"><label>Finger curl <output id="oCurl">15%</output></label><input type="range" id="sCurl" min="0" max="100" value="15"></div>
+      <div class="slider"><label>Finger spread <output id="oSpread">40%</output></label><input type="range" id="sSpread" min="0" max="100" value="40"></div>
+      <div class="slider"><label>Thumb opposition <output id="oThumb">30%</output></label><input type="range" id="sThumb" min="0" max="100" value="30"></div>
+      <div class="slider"><label>Wrist bend <output id="oWrist">50%</output></label><input type="range" id="sWrist" min="-50" max="50" value="0"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn small" id="waveBtn">Wave test</button>
+        <button class="btn small" id="gripBtn">Grip test</button>
+        <button class="btn small" data-cam-link="hand">Go to hand camera</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Mimic the chat</h3>
+      <p>Pick a line as if it just landed in chat — she answers it on the model: mouth moves, brows and gaze follow the register. This is the rehearsal for live chat-mimicry in the Unreal stream.</p>
+      <div class="chatlog" id="chatLog"><span class="who">Chat</span><br><span id="chatLine">Professor: “Doctor, you're in. Say hello.”</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn small" data-mimic="tease">Tease line (JP aside)</button>
+        <button class="btn small" data-mimic="verdict">Verdict line (doctor)</button>
+        <button class="btn small" data-mimic="laugh">Laugh beat</button>
+        <button class="btn small" data-mimic="admonish">Admonish line</button>
+      </div>
+      <p style="margin-top:10px" id="mimicNote">Register: teasing — JP for the aside, smile up, gaze at camera, head tilt.</p>
+    </div>
+  </div>
+
+  <!-- PRODUCTION BOARD -->
+  <h2>Aimin' Steady — production board</h2>
+  <p class="sub">What's already set, walkable one stage at a time. This board is under <b>Kai 9000 hardening orchestration</b> — canon in place, agents going — and the priority right now is <b>Urd</b>. Per-cast build order: <b>Urd → Oni twins → Lum → Yume → Belldandy → Skuld → Big Daddy → Anti-Daddy</b>, one plugin + agent + Space view each, directed by you in turn. This Space is Urd's seat in that line.</p>
+  <div class="cols">
+    <div class="card">
+      <h3>The manuscript — story spine</h3>
+      <ul>
+        <li><b>Opener (film-lane signature):</b> a pirate ship at the Belle Isle Aquarium → night flight out toward the Masonic Temple, taking in City Club, Harpo's, Fox Theatre, and the Riverwalk.</li>
+        <li><b>The cruise:</b> Urd is wingman — she takes Eggie place to place trying to set him up; he is the straight man trying to get home. She hangs all over him, much to his unenjoyment; he protects her through it anyway.</li>
+        <li><b>Impact line 1:</b> “I've got bazoombas in the trunk” → both Oni twins revealed in the backseat — Eggie's breakdown <i>begins</i>.</li>
+        <li><b>Impact line 2:</b> “it's just a gun” → Eggie packing — resolve, not menace: he's her bodyguard under the comedy.</li>
+        <li><b>Ending:</b> the bar pickup is a <i>business</i> thing (the twins do Package Forge work). Crescendo: Eggie becomes the man of culture — “I made my choice.”</li>
+      </ul>
+      <p style="border:1px solid var(--rust);border-radius:10px;padding:10px 12px;color:var(--ink)"><b>⚠ OPEN — needs your Crown, not resolved here:</b> <b>Wingman Cruise</b> vs <b>Onyx Club v2</b> story spine — Crown one, or state a merge. The board carries both as open until you rule.</p>
+    </div>
+    <div class="card">
+      <h3>Chevy truck cab setup</h3>
+      <ul>
+        <li><b>Front cab:</b> Eggie driving (fancy suits, downtown register), Urd riding shotgun — escalation wardrobe W.1 Corporate → W.2 Loosening → W.3 Swimsuit covered → W.4 Swimsuit full.</li>
+        <li><b>Backseat:</b> the Oni twins, hidden until the “bazoombas” line — that's their reveal, timed to the lyric, not a moment before.</li>
+        <li><b>Story told through action:</b> only little bits of dialogue; refrains live in the dialogue slots, his words verbatim.</li>
+      </ul>
+      <h3 style="margin-top:16px">The song — mapped</h3>
+      <ul>
+        <li><b>Longest cut: 1:52.6</b> · <b>72 BPM</b> · pacing and story developed around this cut.</li>
+        <li><b>Five stereo stems, always separate:</b> voice · music · ambient spatial · booms · rear — FLAC, muxed at mixdown toward 5.1.</li>
+        <li><b>Beats in:</b> ship opener on the intro · twins' reveal on “bazoombas in the trunk” · gun beat on “it's just a gun” · full break at the crescendo · “I made my choice” as the final beat.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h3>STANDARD APPROACH — walk it one by one</h3>
+    <p>Every stage: developed → drafted → your approval → next stage. <b>Metadata is always last.</b></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">
+      <button class="btn" id="stagePrev">← Prev stage</button>
+      <b id="stageTitle" style="font-size:17px">Stage 1 of 10 — Concept</b>
+      <button class="btn primary" id="stageNext">Next stage →</button>
+      <span class="mono" style="font-size:12px;color:var(--muted)" id="stageDots"></span>
+    </div>
+    <p id="stageBody" style="color:var(--ink);font-size:15px"></p>
+  </div>
+  <div class="cols" style="margin-top:12px">
+    <div class="card">
+      <h3>Scenery sources — honesty board</h3>
+      <p>The “repository that opened up all the scenery” is <b>NOT pinned in canon</b>. Nobody presents any candidate below as the found repo.</p>
+      <ul>
+        <li><b>Quixel Megascans (free on Fab)</b> — candidate, unconfirmed.</li>
+        <li><b>Epic's City Sample, UE 5.8</b> — candidate, unconfirmed.</li>
+        <li><b>OpenRigLogic (GitHub)</b> — candidate, unconfirmed.</li>
+      </ul>
+      <p><b>Wave 1 fill — license-clean, to get close where cast assets aren't developed yet:</b> Quaternius (CC0) · Rocketbox (MIT) · Poly Haven (CC0) · Kenney (CC0) · Detroit open data. Fill is scaffolding, never canon — it gets replaced as the real assets land.</p>
+    </div>
+    <div class="card">
+      <h3>Full cast — one Space each, in order</h3>
+      <ul>
+        <li><b>1 · Urd</b> — THIS SPACE · actor-ready now, design sheet is the gate.</li>
+        <li><b>2 · Oni twins (Red + Blue)</b> — slots open · version set: anime / realistic / WoW pirate / sexy goth — <span class="mono">UNBUILT</span></li>
+        <li><b>3 · Lum</b> — in the 4×4 below · her own Space follows.</li>
+        <li><b>4 · Yume</b> — in the 4×4 below · Art Desk is her working seat.</li>
+        <li><b>5 · Belldandy</b> — slot open · donor decision gates design — <span class="mono">UNBUILT</span></li>
+        <li><b>6 · Skuld</b> — slot open · wardrobe direction is your call — <span class="mono">UNBUILT</span></li>
+        <li><b>7 · Big Daddy</b> — in the 4×4 below · strand pick gates his Space.</li>
+        <li><b>8 · Anti-Daddy</b> — slot open · 4-vs-5 mode conflict open — <span class="mono">UNBUILT</span></li>
+      </ul>
+      <p>Every cast member ultimately gets the same four version treatments — <b>anime · realistic · World of Warcraft pirate · sexy goth</b> — via the VERSION switch on the stage. Unbuilt slots are labelled unbuilt, never dressed up as finished.</p>
+    </div>
+  </div>
+
+  <!-- 4x4 -->
+  <h2>The 4 × 4 — now driving the 3D stage</h2>
+  <p class="sub">Four agents × four outfits, seeded from the real Dec 3 matrix (<span class="mono">cast-agents/ACTOR-AGENTS-AND-AVATAR-4X4-WORKFLOW</span>). Every tile loads that agent + outfit onto the 3D model — outfit colour, hair, and markers change on her, not on a card. States stay honest: BLOCKED still means the finished design sheet comes first.</p>
+  <div class="grid4" id="grid"></div>
+
+  <!-- FULL CAST 4x4: VERSIONS x OUTFITS PER CHARACTER -->
+  <h2>Every cast member — 4 versions × 4 outfits</h2>
+  <p class="sub">Thrown together complete, on your go-ahead — you'll direct corrections one by one. Each character: <b>4 versions</b> (anime · realistic · WoW pirate · sexy goth) × <b>4 canon outfits</b> = their full 16. Tap any cell and that exact version + outfit loads on the 3D stage. Thin-canon characters are built CLOSE from Wave 1 license-clean fill and their filed references, and labelled <b>DRAFT / STUB</b> — a placeholder is never dressed as finished canon.</p>
+  <div id="castSections"></div>
+
+  <!-- SESSIONS -->
+  <h2>Work the actor, not just the picture</h2>
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button class="tab" data-tab="motivation" aria-selected="true">① Motivation interview</button>
+      <button class="tab" data-tab="dialogue" aria-selected="false">② Dialogue pass</button>
+      <button class="tab" data-tab="fitting" aria-selected="false">③ Outfit fitting</button>
+      <button class="tab" data-tab="rehearsal" aria-selected="false">④ Scene rehearsal</button>
+    </div>
+    <p id="tabBody" style="color:var(--ink);font-size:16px"></p>
+    <p class="mono" style="font-size:12px;color:var(--muted)" id="tabRecord"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn small" id="crownBtn">♛ Flag this look for Crown</button>
+      <button class="btn small" id="refreshBtn">Mark slot REFRESH DUE</button>
+    </div>
+    <p class="mono" style="font-size:12px;color:var(--muted);margin-top:8px" id="crownNote">Your pick here only flags it — nothing activates without your word in chat, and Lum writes the record to the cast files.</p>
+  </div>
+
+  <div class="cols" style="margin-top:12px">
+    <div class="card">
+      <h3>Urd — canon stack (Dec 4 audit, your wording on top)</h3>
+      <p>Your line governs the headline: <b>Coco's body, Mona's looks.</b> The reconciled stack underneath it:</p>
+      <div class="stack">
+        <div><i>LOOKS</i><span><b>Mona (Destiny Child)</b> — looks, personality, outfit, attitude. Sleepy-eyed, knows exactly what she's doing, “what — what did I do?”</span></div>
+        <div><i>BODY</i><span><b>Coco's body</b> — the body reference you named, built on the Sloot-lineage body. Detailed measurements stay in the cast file as working rig notes, not Crowned canon.</span></div>
+        <div><i>BASE</i><span><b>Maria Brink</b> — blonde because she's half-American; hair, face, makeup, performance. “Whore” is the animation reference.</span></div>
+        <div><i>SKIN</i><span><b>Hitomi Tanaka + Maō</b> for the anime skin — bust anatomy, weight, presence.</span></div>
+        <div><i>VOICE</i><span>Mona haul local <b>40/40</b>, analysis-only, never a clone. Mona (JP: Ami Koshimizu) + Freyja direct her synthetic voice.</span></div>
+        <div><i>MARKS</i><span>Violet crescent jewel · glasses · heavy smoky makeup.</span></div>
+      </div>
+      <p style="margin-top:12px"><b>Blocker, unchanged:</b> no finished Urd design sheet yet — sheet first, then final model/avatars generate from it. The 3D figure above is an articulated examine stand-in aligned to this stack, not the finished design. Velvet Hex's white-and-red hair is wardrobe evidence only; Brink blonde governs.</p>
+    </div>
+    <div class="card">
+      <h3>Anatomy guardrails — on the wall</h3>
+      <ul>
+        <li><b>Real bust:</b> slope, then a point. Mass low and wide, weight in the lower pole, root wraps neck → armpit. Super-round = fake tell.</li>
+        <li><b>Spine first:</b> ~6 heads tall, golden spiral for angles. Spine sits in the hip like a saucer; split at two, lower lumbar; a little flexible — never crazy.</li>
+        <li><b>Skull out:</b> eyeballs seated and recessed, palate flexible, teeth on their circle, lids at several points.</li>
+        <li><b>Hands are a pulley:</b> mitt + three knuckles, triangle back to the wrist, thumb outside the mitt.</li>
+        <li><b>Flesh decides clothing:</b> hips, gluteus, thighs, breasts — where fat collects is where cloth bends. Cloth + hair physics ride on articulation + weighted flesh (UE5 Chaos is the shipping solver; NVIDIA PhysX is research reference only).</li>
+        <li><b>Uncanny valley is motion:</b> face + hands get the budget. Physics lively, earned by mass — never cartoon jiggle.</li>
+        <li><b>Labor law:</b> you set root articulation points only. Everything downstream — joints, weights, math, textures — is Lum/Urd's shift.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="cols" style="margin-top:12px">
+    <div class="card">
+      <h3>Pipeline — where everything lives now</h3>
+      <ul>
+        <li><b>Unreal Engine 5</b> — final stage. Pixel Streaming feeds the embed slot at the top of this page.</li>
+        <li><b>Godot 4 — LEGACY.</b> Thank you, Godot 4. Donor stock and reference only; nothing ships on it, nothing new is built on it.</li>
+        <li><b>Live2D — not the live lane.</b> Study/donor material for rigs and sprites; the live presentation is 3D.</li>
+        <li><b>Vue.js CMS + plugin — PLANNED.</b> Admins and pages layer, later. Not the current focus.</li>
+        <li><b>GitHub</b> is the production studio; <b>Drive</b> holds the donor haul; SQL audit PASS — Urd = <span class="mono">urdDoctorGoddess</span>, VP, READ_ONLY, PROPOSED.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Open decisions — only you close these</h3>
+      <ul>
+        <li>Commission Urd's finished design sheet — it gates the final model and her finished presentation.</li>
+        <li>Bring the UE5 Pixel Streaming endpoint online — the slot at the top is ready and waiting for its address.</li>
+        <li>Big Daddy's downtown suit: fifth slot, displacing slot, or production-only?</li>
+        <li>Anti-Daddy: matrix four, sheet five, or a stated merge?</li>
+        <li>Eggie: his own design pass, or does Big Daddy cover his on-screen self?</li>
+      </ul>
+      <p>Full roster beyond the pinned four: Belldandy, Skuld, Red Oni, Blue Oni, Anti-Daddy — they join the 4×4 when you Crown their gates; the harness doesn't invent designs for them.</p>
+    </div>
+  </div>
+
+  <footer>Cast 4×4 Avatar Harness · 3D-first build · In-session only — flips, articulation tests, and Crown flags here don't save or publish anything. The record lives in the cast files.</footer>
+</div>
+
+<script src="assets/three.min.js"></script>
+<script>
+/* ============ DATA ============ */
+var AGENTS=[
+ {id:"lum",name:"Lum",role:"President · Switchboard",auth:"Orchestrator",hair:0x2b2118,skin:0xe8c39a,outfits:[
+  {n:"Boardroom suit",c:0x30343c,d:"The president at the table.",s:"ACTIVE"},
+  {n:"NIN clubwear",c:0x14151c,d:"Club-night Lum.",s:"PROPOSED"},
+  {n:"Leather date jacket",c:0x4a2c1a,d:"Off-duty, still in charge.",s:"PROPOSED"},
+  {n:"Red-oni regalia",c:0xb3341f,d:"Ceremony / stage register.",s:"PROPOSED"}],
+  voice:"Warm, sharp, playful.",drift:"One design, exact, everywhere — the file wins."},
+ {id:"urd",name:"Urd",role:"Doctor · VP — urdDoctorGoddess",auth:"READ_ONLY · Evidence",hair:0xe9dcbc,skin:0xf0cfa8,outfits:[
+  {n:"Clinic whites",c:0xe9e6dd,d:"The doctor arriving is a visual event — stillness, glasses, verdict voice.",s:"BLOCKED"},
+  {n:"Racer pin-up",c:0xc23b2a,d:"'70s go-go / racer pin-up register.",s:"BLOCKED"},
+  {n:"Leather and flannel",c:0x3a2a20,d:"Off-duty goddess — black leather, owns the room.",s:"BLOCKED"},
+  {n:"City Club black",c:0x17181d,d:"Detroit night register — the club stage below is dressed for this one.",s:"BLOCKED"}],
+  voice:"Older, lower, unhurried, teasing lilt — JP for the tease, English for the verdict.",drift:"Brink blonde governs; slope-then-point, weight low, root to the armpit. No balloon busts, no red-hair drift."},
+ {id:"yume",name:"Yume",role:"Art Director · The Art Desk",auth:"PLAN_ONLY · via Lum",hair:0x241f2b,skin:0xeec9a3,outfits:[
+  {n:"Grunge cardigan",c:0x4c5548,d:"Studio teacher default.",s:"PROPOSED"},
+  {n:"Paint apron",c:0x7a5c33,d:"Hands-on production.",s:"PROPOSED"},
+  {n:"Studio flannel",c:0x6e2f26,d:"Cockpit days.",s:"PROPOSED"},
+  {n:"Critique-day black",c:0x1d1d22,d:"When the work gets judged.",s:"PROPOSED"}],
+  voice:"Deadpan, blunt about art, unbothered — speaks through Lum.",drift:"Outfit row predates the Rhian × Nana basis — re-derive, don't polish."},
+ {id:"bigdaddy",name:"Big Daddy",role:"Eggie on screen · Downtown",auth:"Crown's own face",hair:0x3a2e22,skin:0xd9a06b,outfits:[
+  {n:"Downtown suit",c:0x27324a,d:"Fancy suits, driving downtown Detroit, Riverwalk.",s:"PROPOSED"},
+  {n:"Mill shift",c:0x5a5148,d:"Working-man base register.",s:"PROPOSED"},
+  {n:"Wilsons biker",c:0x232323,d:"Leather, road register.",s:"PROPOSED"},
+  {n:"Country-bar shirt",c:0x74522c,d:"HARDY 'Jack' country register.",s:"PROPOSED"}],
+  voice:"His own voice. Refrain: “I'm too old for this shit.”",drift:"No look Crowns until the strand pick + likeness approach are decided."},
+ {id:"belldandy",name:"Belldandy",role:"Goddess · Warmth & Propriety",auth:"PROPOSED",hair:0x8a5a33,skin:0xf3d3ac,outfits:[
+  {n:"Red flannel",c:0x8c2f24,d:"Warmth register — the mom of the goddesses.",s:"PROPOSED"},
+  {n:"Tea dress",c:0xcfc4a5,d:"Propriety and care, dressed.",s:"PROPOSED"},
+  {n:"Club-night look",c:0x2c3550,d:"Night register, still Belldandy.",s:"PROPOSED"},
+  {n:"Formal goddess",c:0xe6ddc4,d:"Full goddess formality.",s:"PROPOSED"}],
+  voice:"Warm, proper — teases nobody. Slips into Japanese when flustered; Urd translates.",drift:"Donor stack unnamed — design waits on that decision."},
+ {id:"skuld",name:"Skuld",role:"Goddess · Rigging & Systems",auth:"PROPOSED",hair:0x2e2019,skin:0xeec39b,outfits:[
+  {n:"Rigging workwear",c:0x4c4a42,d:"Bench clothes — she builds the systems.",s:"PROPOSED"},
+  {n:"Red-light EDM stage",c:0x7c1d24,d:"Nightlife register from the matrix row.",s:"PROPOSED"},
+  {n:"Precision tailoring",c:0x37424e,d:"Exact, fitted, engineered.",s:"PROPOSED"},
+  {n:"Arcade casual",c:0x5d6e46,d:"Off-duty youngest sister.",s:"PROPOSED"}],
+  voice:"Bratty sabotage to Urd's smooth instigation. Japanese when flustered; Urd translates.",drift:"Wardrobe conflict OPEN: traditional Japanese vs nightlife/EDM — your call."},
+ {id:"redoni",name:"Red Oni",role:"Oni Twin · Stage Devil",auth:"PROPOSED",hair:0x5c1410,skin:0xe8a184,outfits:[
+  {n:"Stage devil",c:0xa01c14,d:"Red theme, Mai sprite silhouette.",s:"PROPOSED"},
+  {n:"Runaway couture",c:0xc23b6a,d:"Fashion-first chaos.",s:"PROPOSED"},
+  {n:"Prop crew",c:0x3c3c40,d:"Backstage working look.",s:"PROPOSED"},
+  {n:"Mock epic armor",c:0x74522c,d:"Armor as a joke she's in on.",s:"PROPOSED"}],
+  voice:"Arrives arguing — scene rehearsal is her natural session.",drift:"Drawn-design wardrobe thin beyond the red theme — packet approval gates her."},
+ {id:"blueoni",name:"Blue Oni",role:"Oni Twin · Deadpan",auth:"PROPOSED",hair:0x16283f,skin:0xdcc7ae,outfits:[
+  {n:"Stage devil",c:0x1d3f8c,d:"Blue mirror of her sister's stage look.",s:"PROPOSED"},
+  {n:"Deadpan formal",c:0x232c3d,d:"Formal, unimpressed.",s:"PROPOSED"},
+  {n:"Prop crew",c:0x3c3c40,d:"Backstage working look.",s:"PROPOSED"},
+  {n:"Mock epic armor",c:0x3d4a63,d:"Armor, worn deadpan.",s:"PROPOSED"}],
+  voice:"Deadpan against Red's heat.",drift:"Thinnest file in the cast — Cammy is sprite-motion reference; drawn-design donor still OPEN."},
+ {id:"antidaddy",name:"Anti-Daddy",role:"The Rival · Google Facet",auth:"PROPOSED",hair:0xb9bdc4,skin:0xd9b48f,outfits:[
+  {n:"Grunge coder",c:0x3a3f35,d:"20s grunge coder study — ponytail, flannels.",s:"PROPOSED"},
+  {n:"Corporate suit",c:0x2b3040,d:"30s corporate suave study.",s:"PROPOSED"},
+  {n:"Final-boss coat",c:0x1d1d24,d:"40s final boss study — fallen-angel arrogance.",s:"PROPOSED"},
+  {n:"After-hours shirt",c:0x565048,d:"Slacker '90s register.",s:"PROPOSED"}],
+  voice:"Smug, superior — the old rival who still thinks he's hot shit.",drift:"Count conflict OPEN: his sheet shows FIVE modes, the matrix four. Your ruling governs."}
+];
+var CAST_META={
+ lum:{status:"READY — crowned direction",summary:"President and switchboard. The working proof of the whole system: active base avatar, crowned design art on file.",anchors:"IDENTITY/SOUL · PR #602 hair canon · Code Vein cel register"},
+ urd:{status:"PRIORITY — actor-ready, design sheet gates finish",summary:"Doctor, VP, eldest goddess. Deepest cast file after Lum; a live production (Aimin' Steady) already rehearses her beats.",anchors:"Maria Brink (base) · Coco's body · Mona's looks/personality · Tanaka + Maō anime skin · Mona haul 40/40"},
+ yume:{status:"READY — Art Desk seat live",summary:"Art director and preproduction supervisor. Speaks through Lum; her goth variant is drafted at the Art Desk.",anchors:"Rhian Teasdale × Nana basis · Wet Leg register · plugin manifest (Capsule v1)"},
+ belldandy:{status:"DRAFT / STUB — Dec 3 roster",summary:"Warmth and propriety; teases nobody. Matrix wardrobe exists, but no donor stack is named yet — this section is built CLOSE from the matrix row and Wave 1 fill, not from a finished design.",anchors:"Nov 23 matrix row · goddess sisters' family register · Wave 1 fill (CC0/MIT)"},
+ skuld:{status:"DRAFT / STUB — Dec 3 roster",summary:"Youngest goddess, systems and sabotage. Wardrobe direction is an open conflict, so this section carries the EDM-leaning matrix row as a labelled draft.",anchors:"Nov 23 matrix row · EDM/nightlife register (unresolved) · Wave 1 fill (CC0/MIT)"},
+ redoni:{status:"DRAFT — brief + sprite packet",summary:"One half of the backseat reveal. Her beats live in the sprite-fight packet; drawn wardrobe beyond the red theme is still thin.",anchors:"Mai sprite silhouette · oni-twins sprite-fight packet · red theme"},
+ blueoni:{status:"DRAFT / STUB — thinnest file",summary:"The cast's known gap. Deadpan formal register and the twins' shared wardrobe carry her until her own development deepens.",anchors:"Cammy = sprite-motion reference only (donor question OPEN) · twins' packet"},
+ bigdaddy:{status:"DRAFT — strand pick gates finish",summary:"Eggie on screen: fancy suits downtown, the straight man of the Wingman Cruise. Three model studies exist (20s grunge / 30s suave / 40s final boss) — one identity across all three.",anchors:"FullCastCanon studies · downtown suit (Dec 3) · his own likeness — his decisions alone"},
+ antidaddy:{status:"DRAFT / STUB — conflicts enumerated",summary:"The rival facet: Anti-Daddy = Google, 'the six wings of excess, poorly dressed from the 90s.' Sephiroth governs the register, never a literal likeness.",anchors:"Drive design sheet (5 modes) · 20s/30s/40s studies · ponytail canon"}
+};
+var VERSIONS=[["anime","Anime"],["realistic","Realistic"],["pirate","WoW pirate"],["goth","Sexy goth"]];
+var TASKS={
+ post:{label:"POST SESSION",pick:{urd:3,lum:0,yume:0,bigdaddy:0}},
+ truck:{label:"AIMIN' STEADY — TRUCK VIDEO",pick:{urd:0,lum:1,yume:2,bigdaddy:0}},
+ awareness:{label:"AWARENESS THREAD",pick:{urd:2,lum:0,yume:3,bigdaddy:3}},
+ clinic:{label:"CLINIC / EVIDENCE BENCH",pick:{urd:0,lum:0,yume:1,bigdaddy:1}}
+};
+var cur={ai:1,oi:3}, task="post", flips=0, autoFlip=true, flipTimer=null;
+
+/* ============ 3D SCENE ============ */
+var vp=document.getElementById("viewport"), renderer, scene, camera, model={}, fingersR=[], fingersL=[], clockT=0;
+var camTarget={theta:0.55,phi:1.12,r:4.6,look:new THREE.Vector3(0,1.35,0)}, camGoal=JSON.parse(JSON.stringify({theta:0.55,phi:1.12,r:4.6})), lookGoal=new THREE.Vector3(0,1.35,0), autoOrbitOn=false;
+var face={smile:.2,jaw:.1,brow:.3,gaze:.5}, hand={curl:.15,spread:.4,thumb:.3,wrist:0}, mimic=null, mimicUntil=0, blinkAt=2.5, waveUntil=0;
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function mat(c,r,m){return new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?.65:r,metalness:m||0})}
+function buildScene(){
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFShadowMap;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
+ vp.insertBefore(renderer.domElement, vp.firstChild);
+ scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x0a0c14, 14, 34);
+ camera=new THREE.PerspectiveCamera(42, 16/9.2, .1, 100);
+ // skybox — canvas gradient + stars, on a back-side sphere
+ var cv=document.createElement("canvas"); cv.width=1024; cv.height=512; var g=cv.getContext("2d");
+ var gr=g.createLinearGradient(0,0,0,512); gr.addColorStop(0,"#070b1e"); gr.addColorStop(.55,"#16204a"); gr.addColorStop(.78,"#4a2340"); gr.addColorStop(1,"#0a0c14");
+ g.fillStyle=gr; g.fillRect(0,0,1024,512);
+ g.fillStyle="#ffffff"; for(var i=0;i<340;i++){g.globalAlpha=Math.random()*.85+.1; g.fillRect(Math.random()*1024, Math.random()*330, 1.6,1.6);}
+ g.globalAlpha=1;
+ var sky=new THREE.Mesh(new THREE.SphereGeometry(40,32,18), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.BackSide,fog:false}));
+ scene.add(sky);
+ // lights
+ scene.add(new THREE.AmbientLight(0x8899bb,.5));
+ var key=new THREE.DirectionalLight(0xfff1d6,2.2); key.position.set(4,7,5); key.castShadow=true; key.shadow.mapSize.set(1024,1024); scene.add(key);
+ var rim=new THREE.DirectionalLight(0x7fb4ff,1.1); rim.position.set(-5,4,-6); scene.add(rim);
+ var spot=new THREE.SpotLight(0xffd9a0,180,20,.5,.45,1.6); spot.position.set(0,7,3.5); spot.castShadow=true; scene.add(spot);
+ // ground + stage platform
+ var ground=new THREE.Mesh(new THREE.CircleGeometry(30,48), mat(0x11131c,.95)); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+ var plat=new THREE.Mesh(new THREE.CylinderGeometry(2.15,2.35,.22,40), mat(0x232636,.5,.25)); plat.position.y=.11; plat.receiveShadow=true; plat.castShadow=true; scene.add(plat);
+ var ring=new THREE.Mesh(new THREE.TorusGeometry(2.15,.03,10,60), new THREE.MeshStandardMaterial({color:0xd8a83c,roughness:.3,metalness:.8,emissive:0x553a00})); ring.rotation.x=Math.PI/2; ring.position.y=.23; scene.add(ring);
+ // skyline silhouettes + club props
+ var skyMat=mat(0x0d1020,.9);
+ for(var s=0;s<16;s++){var h=1.6+((s*37)%10)*.42; var b=new THREE.Mesh(new THREE.BoxGeometry(1.1,h,.6),skyMat); var a2=s/16*Math.PI*2; b.position.set(Math.cos(a2)*13,h/2,Math.sin(a2)*13-2); b.lookAt(0,h/2,0); scene.add(b);}
+ function prop(x,z,c,e){var p=new THREE.Mesh(new THREE.BoxGeometry(.5,1.5,.5),mat(c,.4,.3)); p.position.set(x,.97,z); p.castShadow=true; scene.add(p); var bulb=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshStandardMaterial({color:0xffffff,emissive:e,emissiveIntensity:2.4})); bulb.position.set(x,1.85,z); scene.add(bulb); model["orb"+x]=bulb;}
+ prop(-2.9,-1.4,0x2a2d3d,0xff4d6d); prop(2.9,-1.4,0x2a2d3d,0x38e0c8); prop(-3.3,1.2,0x2a2d3d,0xffc44d); prop(3.3,1.2,0x2a2d3d,0x8f7bff);
+ // Detroit flight landmarks — stylised stand-ins for the held-frame slots, each labelled
+ function label(text,x,y,z,scale){var c=document.createElement("canvas"); c.width=512; c.height=96; var x2=c.getContext("2d"); x2.fillStyle="rgba(8,10,18,.82)"; x2.fillRect(0,0,512,96); x2.fillStyle="#f4efe4"; x2.font="600 40px Archivo, sans-serif"; x2.textAlign="center"; x2.fillText(text,256,60); var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true})); sp.position.set(x,y,z); sp.scale.set(2.6*(scale||1),.49*(scale||1),1); scene.add(sp); return sp;}
+ // Belle Isle Aquarium — glass dome + pirate ship opener
+ var dome=new THREE.Mesh(new THREE.SphereGeometry(1.15,20,12,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x9fd8e8,roughness:.15,metalness:.1,transparent:true,opacity:.55})); dome.position.set(-8.5,0,-7); scene.add(dome);
+ var ship=new THREE.Group(); var hull=new THREE.Mesh(new THREE.BoxGeometry(1.9,.42,.55),mat(0x4a2f1c,.8)); hull.position.y=.35; ship.add(hull);
+ [-.5,.35].forEach(function(mx){var mast=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,1.9,8),mat(0x5d4028,.8)); mast.position.set(mx,1.3,0); ship.add(mast); var sail=new THREE.Mesh(new THREE.PlaneGeometry(.85,1.15),new THREE.MeshStandardMaterial({color:0xe9e2cf,side:THREE.DoubleSide,roughness:.9})); sail.position.set(mx+.42,1.35,0); ship.add(sail);});
+ ship.position.set(-8.5,0,-4.6); ship.rotation.y=.6; scene.add(ship); model.ship=ship;
+ label("BELLE ISLE AQUARIUM",-8.5,2.2,-7); label("PIRATE SHIP — OPENER",-8.5,1.15,-4.4,.85);
+ // theatre / club landmarks around the skyline ring
+ function tower(x,z,h,c,txt){var t=new THREE.Mesh(new THREE.BoxGeometry(1.5,h,.9),mat(c,.85)); t.position.set(x,h/2,z); scene.add(t); label(txt,x,h+.75,z);}
+ tower(8.6,-6.5,4.6,0x1a1626,"MASONIC TEMPLE"); tower(10.5,-1.5,3.4,0x2a1418,"FOX THEATRE"); tower(-10.5,-1,2.2,0x141c26,"CITY CLUB"); tower(-9.8,4.2,1.7,0x201426,"HARPO'S");
+ // Riverwalk — lit path along the front edge + water plane
+ var walk=new THREE.Mesh(new THREE.BoxGeometry(15,.07,1.1),mat(0x2c3247,.6,.2)); walk.position.set(0,.035,7.6); scene.add(walk);
+ var water=new THREE.Mesh(new THREE.PlaneGeometry(34,7),new THREE.MeshStandardMaterial({color:0x0e2a3d,roughness:.25,metalness:.4})); water.rotation.x=-Math.PI/2; water.position.set(0,.01,12); scene.add(water);
+ label("RIVERWALK",4.6,.85,7.6,.9);
+ // period street props — boxy 90s cars on a street strip (period switch recolours/relabels)
+ model.cars=[];
+ [[-4.5,5.2,.9],[-1.5,5.5,-.4],[2.2,5.3,.3],[5,5.6,-.8]].forEach(function(cp){var car=new THREE.Group(); var bd=new THREE.Mesh(new THREE.BoxGeometry(1.15,.32,.5),mat(0x6e2f26,.45,.3)); bd.position.y=.3; car.add(bd); var tp=new THREE.Mesh(new THREE.BoxGeometry(.62,.24,.46),mat(0x22242e,.3,.3)); tp.position.y=.56; car.add(tp); car.position.set(cp[0],0,cp[1]); car.rotation.y=cp[2]; scene.add(car); model.cars.push(car);});
+ model.periodLabel=label("1990s DETROIT STREETS",0,1.6,5.4,1.05);
+ var table=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,20),mat(0x333747,.35,.4)); table.position.set(1.7,.75,.9); scene.add(table);
+ var leg=new THREE.Mesh(new THREE.CylinderGeometry(.05,.07,.72,10),mat(0x22242f,.4,.5)); leg.position.set(1.7,.37,.9); scene.add(leg);
+ buildModel();
+ resize(); animate();
+}
+function limb(r1,r2,len,c){var grp=new THREE.Group(); var m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,14),c); m.position.y=-len/2; m.castShadow=true; grp.add(m); return grp}
+function buildHand(skinM,side){
+ var hand=new THREE.Group(); var palm=new THREE.Mesh(new THREE.BoxGeometry(.15,.05,.17),skinM); palm.castShadow=true; hand.add(palm);
+ var set=side>0?fingersR:fingersL;
+ for(var f=0;f<4;f++){
+   var base=new THREE.Group(); base.position.set(-.055+f*.037,-.01,-.095); hand.add(base);
+   var prev=base, segs=[];
+   for(var s2=0;s2<3;s2++){var j=new THREE.Group(); if(s2>0)j.position.y=-.052; var seg=new THREE.Mesh(new THREE.CylinderGeometry(.013,.011,.052,8),skinM); seg.position.y=-.026; seg.castShadow=true; j.add(seg); prev.add(j); prev=j; segs.push(j);}
+   set.push({base:base,segs:segs,thumb:false,idx:f});
+ }
+ var tb=new THREE.Group(); tb.position.set(side*.085,.01,-.03); tb.rotation.z=side*.7; hand.add(tb);
+ var tprev=tb, tsegs=[];
+ for(var t=0;t<2;t++){var tj=new THREE.Group(); if(t>0)tj.position.y=-.048; var tseg=new THREE.Mesh(new THREE.CylinderGeometry(.014,.012,.048,8),skinM); tseg.position.y=-.024; tj.add(tseg); tprev.add(tj); tprev=tj; tsegs.push(tj);}
+ set.push({base:tb,segs:tsegs,thumb:true,idx:4});
+ return hand;
+}
+function buildModel(){
+ var a=AGENTS[cur.ai];
+ var skinM=mat(a.skin,.55), hairM=mat(a.hair,.5), clothM=mat(a.outfits[cur.oi].c,.7), darkM=mat(0x1b1b20,.6);
+ var root=new THREE.Group(); root.position.y=.22; scene.add(root); model.root=root;
+ // legs + shoes
+ [-1,1].forEach(function(sd){var hip=new THREE.Group(); hip.position.set(sd*.11,1.02,0); root.add(hip);
+   var th=limb(.085,.065,.44,darkM); hip.add(th);
+   var knee=new THREE.Group(); knee.position.y=-.44; th.add(knee);
+   var sh=limb(.06,.045,.42,darkM); knee.add(sh);
+   var shoe=new THREE.Mesh(new THREE.BoxGeometry(.11,.07,.26),mat(0x101014,.35,.2)); shoe.position.set(0,-.47,.05); shoe.castShadow=true; knee.add(shoe);});
+ // pelvis + torso — lathe profile: hips, waist, bust with slope (mass low, not spheres on a shelf)
+ var pts=[]; [[.001,-.5],[.20,-.48],[.225,-.34],[.175,-.14],[.155,.02],[.20,.16],[.235,.30],[.20,.44],[.10,.55],[.045,.60]].forEach(function(p){pts.push(new THREE.Vector2(p[0],p[1]))});
+ var torso=new THREE.Mesh(new THREE.LatheGeometry(pts,28),clothM); torso.position.y=1.52; torso.scale.z=.78; torso.castShadow=true; root.add(torso); model.torso=torso;
+ // bust mass — two low, wide forms keyed to the torso
+ model.bust=[];
+ [-1,1].forEach(function(sd){var bst=new THREE.Mesh(new THREE.SphereGeometry(.115,20,16),clothM); bst.scale.set(1,.92,0.82); bst.position.set(sd*.105,1.80,.115); bst.castShadow=true; root.add(bst); model.bust.push(bst);});
+ // neck + head
+ var neck=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.12,12),skinM); neck.position.y=2.16; root.add(neck);
+ var head=new THREE.Group(); head.position.y=2.38; root.add(head); model.head=head;
+ var skull=new THREE.Mesh(new THREE.SphereGeometry(.155,28,22),skinM); skull.scale.set(.92,1.08,.98); skull.castShadow=true; head.add(skull);
+ // hair — cap + long back fall
+ var hair=new THREE.Mesh(new THREE.SphereGeometry(.163,28,22),hairM); hair.scale.set(.97,1.1,1.02); hair.position.set(0,.028,-.018); head.add(hair);
+ var fall=new THREE.Mesh(new THREE.BoxGeometry(.27,.52,.07),hairM); fall.position.set(0,-.22,-.125); fall.castShadow=true; head.add(fall);
+ model.hairParts=[hair,fall]; model.clothM=clothM; model.hairM=hairM;
+ // WoW-pirate version hat — hidden unless the pirate version is on
+ var hat=new THREE.Group(); var brim=new THREE.Mesh(new THREE.CylinderGeometry(.21,.23,.025,20),mat(0x1c1410,.7)); hat.add(brim);
+ var crown=new THREE.Mesh(new THREE.SphereGeometry(.145,18,12,0,Math.PI*2,0,Math.PI/2),mat(0x241a12,.7)); crown.position.y=.01; crown.scale.y=.75; hat.add(crown);
+ hat.position.set(0,.155,.01); hat.rotation.x=-.06; hat.visible=false; head.add(hat); model.hat=hat;
+ // face: recessed eyes, lids, brows, nose, mouth/jaw
+ model.eyes=[]; model.lids=[];
+ [-1,1].forEach(function(sd){
+   var sock=new THREE.Mesh(new THREE.SphereGeometry(.034,14,12),mat(0xd8cfc0,.4)); sock.position.set(sd*.058,.012,.128); head.add(sock);
+   var eye=new THREE.Mesh(new THREE.SphereGeometry(.021,14,12),mat(0x2a1c12,.25)); eye.position.set(sd*.058,.012,.148); head.add(eye); model.eyes.push(eye);
+   var lid=new THREE.Mesh(new THREE.SphereGeometry(.024,14,10,0,Math.PI*2,0,Math.PI*.55),skinM); lid.position.set(sd*.058,.016,.146); head.add(lid); model.lids.push(lid);
+   var brow=new THREE.Mesh(new THREE.BoxGeometry(.062,.011,.012),hairM); brow.position.set(sd*.058,.062,.142); brow.rotation.z=-sd*.12; head.add(brow); if(sd<0)model.browL=brow; else model.browR=brow;
+ });
+ var nose=new THREE.Mesh(new THREE.ConeGeometry(.016,.05,10),skinM); nose.position.set(0,-.022,.158); nose.rotation.x=.35; head.add(nose);
+ var jaw=new THREE.Group(); jaw.position.set(0,-.045,.02); head.add(jaw); model.jaw=jaw;
+ var mouth=new THREE.Mesh(new THREE.BoxGeometry(.062,.010,.012),mat(0x8c3a34,.5)); mouth.position.set(0,-.028,.128); jaw.add(mouth); model.mouth=mouth;
+ // jewel marker (Urd) / hair gem (Lum)
+ var jewel=new THREE.Mesh(new THREE.SphereGeometry(.017,12,10),new THREE.MeshStandardMaterial({color:0x8b5cf6,emissive:0x4c1d95,emissiveIntensity:1.4,roughness:.2}));
+ jewel.position.set(0,.085,.148); jewel.visible=(a.id==="urd"||a.id==="lum"); if(a.id==="lum")jewel.material.color.set(0xf59e0b); head.add(jewel);
+ // arms: shoulder -> elbow -> wrist -> articulated hand
+ model.arms=[];
+ [-1,1].forEach(function(sd){
+   var sh2=new THREE.Group(); sh2.position.set(sd*.235,2.02,0); sh2.rotation.z=sd*.38; root.add(sh2);
+   var up=limb(.052,.044,.34, sd<0?clothM:skinM); sh2.add(up);
+   var el=new THREE.Group(); el.position.y=-.34; el.rotation.x=-.5; up.add(el);
+   var fo=limb(.042,.036,.30,skinM); el.add(fo);
+   var wr=new THREE.Group(); wr.position.y=-.32; fo.add(wr);
+   var hd=buildHand(skinM,sd); hd.rotation.x=Math.PI; wr.add(hd);
+   model.arms.push({sh:sh2,el:el,wr:wr,hand:hd,side:sd});
+ });
+ applyLook(false);
+}
+function applyLook(rebuild){
+ var a=AGENTS[cur.ai], o=a.outfits[cur.oi];
+ if(rebuild!==false && scene){ scene.remove(model.root); fingersR=[]; fingersL=[]; buildModel(); }
+ document.getElementById("hudName").textContent=a.name+" — "+o.n;
+ document.getElementById("hudDesc").textContent=o.d;
+ document.getElementById("hudMeta").textContent=(a.id==="urd"?"urdDoctorGoddess · ":"")+a.role+" · Slot "+(cur.oi+1)+"/4 · State: "+o.s+(o.s==="BLOCKED"?" (design sheet first)":"");
+ document.querySelectorAll(".cell").forEach(function(c){c.classList.toggle("active",+c.dataset.ai===cur.ai&&+c.dataset.oi===cur.oi)});
+ renderTab(currentTab);
+ if(typeof applyVersion==="function")applyVersion();
+}
+function setCam(name){
+ document.querySelectorAll("[data-cam]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.cam===name?"true":"false")});
+ if(name==="full"){camGoal={theta:.55,phi:1.12,r:4.6}; lookGoal.set(0,1.35,0);}
+ if(name==="face"){camGoal={theta:.25,phi:1.25,r:1.05}; lookGoal.set(0,2.55,0);}
+ if(name==="hand"){camGoal={theta:-.7,phi:1.35,r:1.15}; lookGoal.set(.55,1.55,.25);}
+}
+function applyArticulation(t){
+ // face
+ if(model.mouth){var s=1+face.smile*.9; model.mouth.scale.set(s,1+face.jaw*2.6,1);}
+ if(model.jaw)model.jaw.position.y=-.045-face.jaw*.022;
+ if(model.browL){model.browL.position.y=.062-face.brow*.016; model.browR.position.y=.062-face.brow*.016; model.browL.rotation.z=.12+face.brow*.25; model.browR.rotation.z=-.12-face.brow*.25;}
+ model.eyes.forEach(function(e){e.position.x=(e.position.x<0?-0.058:0.058)+(face.gaze-.5)*.02;});
+ var blinking=(t%blinkAt)<.09;
+ model.lids.forEach(function(l){l.scale.y=blinking?.25:1;});
+ if(model.head){model.head.rotation.y=Math.sin(t*.4)*.06+(mimic==="tease"?.12:0); model.head.rotation.z=(mimic==="tease"?.07:Math.sin(t*.3)*.015);}
+ // hands — pulley curl: base joints curl most, tips follow; spread fans the bases; thumb opposes separately
+ [fingersR,fingersL].forEach(function(set){
+   set.forEach(function(f){
+     if(f.thumb){f.base.rotation.x=-hand.thumb*.7; f.segs.forEach(function(sg,i){sg.rotation.x=-(hand.curl*(.5+i*.3)+hand.thumb*.25)});}
+     else{ f.base.rotation.y=(f.idx-1.5)*hand.spread*.16; f.base.rotation.x=-hand.curl*.35; f.segs.forEach(function(sg,i){sg.rotation.x=-hand.curl*(.85-i*.12)}); }
+   });
+ });
+ if(model.arms&&model.arms[1]){model.arms[1].wr.rotation.x=hand.wrist*Math.PI/180*3;
+   if(t<waveUntil){model.arms[1].sh.rotation.z=-2.15; model.arms[1].el.rotation.x=-.25+Math.sin(t*9)*.35;}
+   else if(mimic==="laugh"){model.arms[1].sh.rotation.z=.5+Math.sin(t*7)*.08;}
+   else{model.arms[1].sh.rotation.z=.42; model.arms[1].el.rotation.x=-.5;}}
+ // idle life — breathing + weight shift; calm under reduced motion
+ if(model.root){var br=reduced?0:Math.sin(t*1.5)*.008; model.torso.scale.y=1+br; model.root.rotation.y=reduced?0:Math.sin(t*.22)*.05;}
+ if(model["orb-2.9"])model["orb-2.9"].position.y=1.85+Math.sin(t*1.3)*.05;
+ if(model["orb2.9"])model["orb2.9"].position.y=1.85+Math.cos(t*1.1)*.05;
+}
+function animate(){
+ requestAnimationFrame(animate);
+ try{
+  var t=clockT+=.016;
+  if(autoOrbitOn)camGoal.theta+=.004;
+  ["theta","phi","r"].forEach(function(k){camTarget[k]+=(camGoal[k]-camTarget[k])*.07});
+  camTarget.look.lerp(lookGoal,.07);
+  camera.position.set(camTarget.look.x+camTarget.r*Math.sin(camTarget.phi)*Math.sin(camTarget.theta), camTarget.look.y+camTarget.r*Math.cos(camTarget.phi), camTarget.look.z+camTarget.r*Math.sin(camTarget.phi)*Math.cos(camTarget.theta));
+  camera.lookAt(camTarget.look);
+  if(mimic && performance.now()<mimicUntil){ face.jaw=.35+Math.abs(Math.sin(t*11))*.5; syncSliders(); }
+  applyArticulation(t);
+  renderer.render(scene,camera);
+ }catch(e){ showErr(e); }
+}
+function resize(){ if(!renderer)return; var w=vp.clientWidth,h=vp.clientHeight; renderer.setSize(w,h); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+window.addEventListener("resize",resize);
+function showErr(e){var el=document.getElementById("glErr"); el.style.display="block"; el.textContent="3D preview hit a problem: "+(e&&e.message?e.message:e);}
+/* drag orbit */
+(function(){var down=false,lx=0,ly=0;
+ vp.addEventListener("pointerdown",function(e){down=true;lx=e.clientX;ly=e.clientY;});
+ window.addEventListener("pointerup",function(){down=false});
+ window.addEventListener("pointermove",function(e){if(!down)return; camGoal.theta-=(e.clientX-lx)*.006; camGoal.phi=Math.max(.35,Math.min(1.5,camGoal.phi-(e.clientY-ly)*.005)); lx=e.clientX; ly=e.clientY;});
+})();
+
+/* ============ UI ============ */
+function renderGrid(){
+ var g=document.getElementById("grid"); g.innerHTML="";
+ AGENTS.forEach(function(a,ai){
+  var lab=document.createElement("div"); lab.className="rowlabel"; lab.innerHTML="<b>"+a.name+"</b><span>"+a.role+"</span>"; g.appendChild(lab);
+  a.outfits.forEach(function(o,oi){
+   var b=document.createElement("button"); b.className="cell"; b.dataset.ai=ai; b.dataset.oi=oi; b.setAttribute("aria-label",a.name+" — "+o.n+" — load on 3D stage");
+   b.innerHTML='<div class="sw" style="background:#'+o.c.toString(16).padStart(6,"0")+'"></div><div class="who">'+a.name+' · '+(oi+1)+'/4</div><div class="what">'+o.n+'</div><div class="st '+o.s+'">● '+o.s+' — loads on 3D model</div>';
+   b.addEventListener("click",function(){cur={ai:ai,oi:oi}; applyLook(true); document.getElementById("viewport").scrollIntoView({behavior:"smooth",block:"center"});});
+   g.appendChild(b);
+  });
+ });
+}
+var currentTab="motivation";
+var TABS={
+ motivation:[function(a){return "Ask "+a.name+": why do you want what you want in this scene — and what would you never do? Watch her face bench while she answers: the register should stay in the brows and gaze, not slide into puppety."},"Records to: design brief (motivation) + agent file scene-history line."],
+ dialogue:[function(a){return "Try the lines in "+a.name+"'s voice with Mimic the Chat. Your lines stay verbatim — drafts are labelled DRAFT."},"Records to: storyboard dialogue slots — HIS vs DRAFT."],
+ fitting:[function(a){return "Flip "+a.name+" through all four slots on the 3D model: how the outfit sits on the flesh decides where it bends. Each slot gets keep / adjust / replace / define-new."},"Records to: design brief (wardrobe) + matrix — a design change flips the slot to REFRESH DUE."],
+ rehearsal:[function(a){return "Rehearse the scene on the stage: orbit her, set the face and hand benches, run the mimic lines. Blocking first, building second."},"Records to: storyboard / production packet, dated revision notes."]
+};
+function renderTab(t){ currentTab=t; document.querySelectorAll(".tab").forEach(function(x){x.setAttribute("aria-selected",x.dataset.tab===t?"true":"false")});
+ var fn=TABS[t]; document.getElementById("tabBody").textContent=fn[0](AGENTS[cur.ai]); document.getElementById("tabRecord").textContent=fn[1]; }
+document.querySelectorAll(".tab").forEach(function(x){x.addEventListener("click",function(){renderTab(x.dataset.tab)})});
+document.querySelectorAll("[data-cam]").forEach(function(b){b.addEventListener("click",function(){setCam(b.dataset.cam)})});
+document.querySelectorAll("[data-cam-link]").forEach(function(b){b.addEventListener("click",function(){setCam(b.dataset.camLink); document.getElementById("viewport").scrollIntoView({behavior:"smooth",block:"center"});})});
+document.getElementById("orbitL").addEventListener("click",function(){camGoal.theta+=.45});
+document.getElementById("orbitR").addEventListener("click",function(){camGoal.theta-=.45});
+document.getElementById("flyIn").addEventListener("click",function(){camGoal.r=Math.max(.7,camGoal.r-.7)});
+document.getElementById("flyOut").addEventListener("click",function(){camGoal.r=Math.min(9,camGoal.r+.7)});
+document.getElementById("autoOrbit").addEventListener("click",function(e){autoOrbitOn=!autoOrbitOn; e.currentTarget.textContent="Auto-orbit: "+(autoOrbitOn?"ON":"OFF"); e.currentTarget.setAttribute("aria-pressed",autoOrbitOn);});
+/* sliders */
+function bind(id,out,fn){var el=document.getElementById(id); el.addEventListener("input",function(){fn(+el.value); document.getElementById(out).textContent=el.value+"%";});}
+bind("sSmile","oSmile",function(v){face.smile=v/100}); bind("sJaw","oJaw",function(v){face.jaw=v/100});
+bind("sBrow","oBrow",function(v){face.brow=v/100}); bind("sGaze","oGaze",function(v){face.gaze=v/100});
+bind("sCurl","oCurl",function(v){hand.curl=v/100}); bind("sSpread","oSpread",function(v){hand.spread=v/100});
+bind("sThumb","oThumb",function(v){hand.thumb=v/100});
+document.getElementById("sWrist").addEventListener("input",function(e){hand.wrist=+e.target.value; document.getElementById("oWrist").textContent=e.target.value+"°";});
+function syncSliders(){document.getElementById("sJaw").value=Math.round(face.jaw*100); document.getElementById("oJaw").textContent=Math.round(face.jaw*100)+"%";}
+function setSlider(id,out,v){document.getElementById(id).value=v; document.getElementById(out).textContent=v+"%";}
+document.getElementById("blinkBtn").addEventListener("click",function(){blinkAt=clockT+.12; setTimeout(function(){blinkAt=clockT+2.4},350);});
+document.getElementById("waveBtn").addEventListener("click",function(){waveUntil=clockT+1.6; setCam("hand");});
+document.getElementById("gripBtn").addEventListener("click",function(){hand.curl=.92; hand.thumb=.75; setSlider("sCurl","oCurl",92); setSlider("sThumb","oThumb",75); setCam("hand");});
+/* mimic */
+var MIMIC={
+ tease:{line:"Urd: 「まったく…」 — “Honestly, Professor. You called, I came. What more do you want?”",note:"Register: teasing — JP aside first, smile up, gaze at camera, head tilt. Bilingual split working as canon says.",face:{smile:.75,jaw:.15,brow:.15,gaze:.5}},
+ verdict:{line:"Urd: “Audit passes. The evidence holds — proceed.”",note:"Register: verdict — English only, short and exact. Smile down, brows level, stillness.",face:{smile:.1,jaw:.1,brow:.45,gaze:.5}},
+ laugh:{line:"Urd: “Ha — oh, that face. Worth the whole cruise, Professor.”",note:"Register: laugh beat — jaw works, shoulders join in, hand lifts. Earned, never cartoon.",face:{smile:.95,jaw:.5,brow:.2,gaze:.5}},
+ admonish:{line:"Urd: “Stop. That is not safe, and we are not doing it.”",note:"Register: admonishment — teasing stops mid-sentence. Brows down, jaw set, doctor speaking.",face:{smile:0,jaw:.05,brow:.95,gaze:.5}}
+};
+document.querySelectorAll("[data-mimic]").forEach(function(b){b.addEventListener("click",function(){
+ var m=MIMIC[b.dataset.mimic]; mimic=b.dataset.mimic; mimicUntil=performance.now()+2600;
+ face.smile=m.face.smile; face.brow=m.face.brow; face.gaze=m.face.gaze;
+ setSlider("sSmile","oSmile",Math.round(m.face.smile*100)); setSlider("sBrow","oBrow",Math.round(m.face.brow*100));
+ document.getElementById("chatLine").textContent=m.line; document.getElementById("mimicNote").textContent=m.note;
+ setTimeout(function(){if(performance.now()>=mimicUntil){mimic=null; face.jaw=.1; syncSliders();}},2700);
+})});
+/* flip system */
+function flip(){cur={ai:Math.floor(Math.random()*AGENTS.length),oi:Math.floor(Math.random()*4)}; flips++; document.getElementById("flipCount").textContent=flips+" flips"; applyLook(true);}
+/* full-cast sections: 4 versions x 4 outfits per character */
+function renderCastSections(){
+ var wrap=document.getElementById("castSections"); if(!wrap)return; wrap.innerHTML="";
+ AGENTS.forEach(function(a,ai){
+  var meta=CAST_META[a.id]||{status:"—",summary:"",anchors:""};
+  var sec=document.createElement("div"); sec.className="card"; sec.style.marginBottom="12px";
+  var head='<h3 style="font-size:19px">'+a.name+' <span class="mono" style="font-size:11px;color:var(--muted)">'+a.role.toUpperCase()+'</span></h3>'
+   +'<p><b>Status:</b> '+meta.status+'</p><p>'+meta.summary+'</p>'
+   +'<p><b>Reference anchors:</b> '+meta.anchors+'</p>'
+   +'<p><b>Voice:</b> '+a.voice+'<br><b>Drift watch:</b> '+a.drift+'</p>';
+  var grid='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">';
+  VERSIONS.forEach(function(v){
+   a.outfits.forEach(function(o,oi){
+    grid+='<button class="cell" data-cast="'+ai+'" data-ver="'+v[0]+'" data-oi="'+oi+'" style="padding:10px" aria-label="'+a.name+' — '+v[1]+' version — '+o.n+'"><div class="who">'+v[1]+'</div><div class="what" style="font-size:13px">'+o.n+'</div><div class="st '+o.s+'">● '+o.s+'</div></button>';
+   });
+  });
+  grid+='</div>';
+  sec.innerHTML=head+grid; wrap.appendChild(sec);
+ });
+ wrap.querySelectorAll("[data-cast]").forEach(function(b){b.addEventListener("click",function(){
+  cur={ai:+b.dataset.cast,oi:+b.dataset.oi};
+  version=b.dataset.ver;
+  document.querySelectorAll("[data-version]").forEach(function(x){x.setAttribute("aria-pressed",x.dataset.version===version?"true":"false")});
+  applyLook(true);
+  document.getElementById("viewport").scrollIntoView({behavior:"smooth",block:"center"});
+ })});
+}
+function restartFlip(){if(flipTimer)clearInterval(flipTimer); if(autoFlip)flipTimer=setInterval(flip,+document.getElementById("speedSel").value);}
+document.getElementById("shuffleBtn").addEventListener("click",function(){flip(); restartFlip();});
+document.getElementById("autoBtn").addEventListener("click",function(e){autoFlip=!autoFlip; e.currentTarget.textContent="Auto-flip: "+(autoFlip?"ON":"OFF"); e.currentTarget.setAttribute("aria-pressed",autoFlip); restartFlip();});
+document.getElementById("speedSel").addEventListener("change",restartFlip);
+document.getElementById("taskSel").addEventListener("change",function(e){task=e.target.value; var p=TASKS[task].pick[AGENTS[cur.ai].id]; if(p!==undefined)cur.oi=p; applyLook(true);});
+document.getElementById("crownBtn").addEventListener("click",function(){var a=AGENTS[cur.ai],o=a.outfits[cur.oi]; document.getElementById("crownNote").textContent="♛ Flagged for Crown: "+a.name+" — "+o.n+" (3D stage look). Say the word in chat and Lum writes it to the cast file.";});
+document.getElementById("refreshBtn").addEventListener("click",function(){var a=AGENTS[cur.ai],o=a.outfits[cur.oi]; o.s="REFRESH"; renderGrid(); applyLook(false); document.getElementById("crownNote").textContent="Marked REFRESH DUE: "+a.name+" — "+o.n+".";});
+/* scene controls: flight stops, periods, versions */
+var LOCS={ship:{th:-.75,r:7.2},cityclub:{th:-1.35,r:6.4},harpos:{th:-2.3,r:6.4},masonic:{th:.95,r:6.8},fox:{th:1.55,r:6.4},riverwalk:{th:.1,r:6.2}};
+document.querySelectorAll("[data-loc]").forEach(function(b){b.addEventListener("click",function(){
+ document.querySelectorAll("[data-loc]").forEach(function(x){x.setAttribute("aria-pressed","false")}); b.setAttribute("aria-pressed","true");
+ var L=LOCS[b.dataset.loc]; camGoal.theta=L.th; camGoal.r=L.r; camGoal.phi=1.08; lookGoal.set(0,1.3,0);
+ document.querySelectorAll("[data-cam]").forEach(function(x){x.setAttribute("aria-pressed","false")});
+})});
+function labelTexture(text){var c=document.createElement("canvas"); c.width=512; c.height=96; var x=c.getContext("2d"); x.fillStyle="rgba(8,10,18,.82)"; x.fillRect(0,0,512,96); x.fillStyle="#f4efe4"; x.font="600 40px Archivo, sans-serif"; x.textAlign="center"; x.fillText(text,256,60); return new THREE.CanvasTexture(c);}
+document.querySelectorAll("[data-period]").forEach(function(b){b.addEventListener("click",function(){
+ document.querySelectorAll("[data-period]").forEach(function(x){x.setAttribute("aria-pressed","false")}); b.setAttribute("aria-pressed","true");
+ var p=b.dataset.period; if(!model.periodLabel)return;
+ var txt=p==="1990s"?"1990s DETROIT STREETS":(p==="present"?"DETROIT — PRESENT DAY":"DETROIT — EDM NIGHT");
+ model.periodLabel.material.map=labelTexture(txt); model.periodLabel.material.needsUpdate=true;
+ if(scene)scene.fog.color.set(p==="night"?0x05060a:(p==="present"?0x101623:0x0a0c14));
+ model.cars.forEach(function(car,i){car.visible=(p!=="night"||i<2);});
+})});
+var version="anime";
+function applyVersion(){
+ if(!model.clothM)return; var o=AGENTS[cur.ai].outfits[cur.oi]; var col=new THREE.Color(o.c);
+ if(version==="realistic")col.lerp(new THREE.Color(0x8a8578),.35);
+ if(version==="goth")col.lerp(new THREE.Color(0x0a0a0e),.72);
+ if(version==="pirate")col.lerp(new THREE.Color(0x6e1423),.45);
+ model.clothM.color.copy(col);
+ if(model.hat)model.hat.visible=(version==="pirate");
+ if(model.hairM){var hc=new THREE.Color(AGENTS[cur.ai].hair); if(version==="goth")hc.lerp(new THREE.Color(0x0c0c10),.55); if(version==="realistic")hc.lerp(new THREE.Color(0x6b5a44),.25); model.hairM.color.copy(hc);}
+}
+document.querySelectorAll("[data-version]").forEach(function(b){b.addEventListener("click",function(){
+ document.querySelectorAll("[data-version]").forEach(function(x){x.setAttribute("aria-pressed","false")}); b.setAttribute("aria-pressed","true");
+ version=b.dataset.version; applyVersion();
+})});
+/* production stepper — STANDARD APPROACH, metadata last */
+var STAGES=[
+ ["Concept","Story spine and song map locked first. OPEN: Wingman Cruise vs Onyx Club v2 — awaiting your Crown or a merge."],
+ ["Character design","Urd first, from the canon stack — Coco's body, Mona's looks, Brink blonde, Tanaka + Maō anime skin. Design sheet gates the final model."],
+ ["Costume design","Urd's truck escalation W.1→W.4 and her general four: clinic whites, racer pin-up, leather & flannel, City Club black."],
+ ["Scene-by-scene","Flight route: ship at Belle Isle Aquarium → Masonic Temple, City Club, Harpo's, Fox Theatre, Riverwalk. Period streets, 1990s version included."],
+ ["Storyboard / shot list","Beats placed on the song: twins' reveal on the “bazoombas” line, gun beat on “it's just a gun”, full break at the crescendo."],
+ ["Lighting & palette","Night flight, EDM ground, club blacks. Held Earth frames only with attribution; flashes are our own driven footage."],
+ ["Text & sound cues","Five stereo stems — voice, music, ambient, booms, rear. Voice locked to centre at mixdown."],
+ ["Edit rhythm","Cut to 72 BPM on the longest cut, 1:52.6. Impact frames land on lyric cues, not on the grid alone."],
+ ["Export planning","UE5 masters high and uncompressed; H.264/AAC zero-start for social, HEVC for library copies."],
+ ["Metadata — LAST","Post copy, description, hashtags, tags, naming. Always the final stage, never the first. #PirateDaddyFilm #PirateDaddy #PirateDaddyStudios #EggieBagelface"]
+];
+var stageIdx=0;
+function renderStageStep(){document.getElementById("stageTitle").textContent="Stage "+(stageIdx+1)+" of 10 — "+STAGES[stageIdx][0];
+ document.getElementById("stageBody").textContent=STAGES[stageIdx][1];
+ document.getElementById("stageDots").textContent=STAGES.map(function(s,i){return i===stageIdx?"●":"○"}).join(" ");}
+document.getElementById("stagePrev").addEventListener("click",function(){stageIdx=Math.max(0,stageIdx-1); renderStageStep();});
+document.getElementById("stageNext").addEventListener("click",function(){stageIdx=Math.min(9,stageIdx+1); renderStageStep();});
+renderStageStep();
+/* boot — deferred so the page itself paints before WebGL compiles */
+renderGrid(); renderCastSections(); renderTab("motivation"); restartFlip();
+setTimeout(function(){ try{ buildScene(); applyLook(false); applyVersion(); }catch(e){ showErr(e); } },40);
+</script>
+<script>
+/* ============ LAYOUT LAW — horizontal = icon groups, vertical = accordions ============
+   This pass only MOVES the existing sections into group panels and accordion
+   wrappers. No content, IDs, or wiring change: every control keeps working. */
+(function(){
+ var wrap=document.querySelector(".wrap"), nav=document.getElementById("gnav");
+ if(!wrap||!nav)return;
+ function findH2(text){var hs=document.querySelectorAll("h2"); for(var i=0;i<hs.length;i++){ if(hs[i].textContent.indexOf(text)>-1) return hs[i]; } return null;}
+ /* capture every node BEFORE anything moves */
+ var engines=document.querySelector(".engines"),
+     stageSec=document.querySelector("section.stage"),
+     controls=document.querySelector(".controls"),
+     roamP=controls?controls.nextElementSibling:null,
+     exH=findH2("Examine her"), exSub=exH?exH.nextElementSibling:null, inspect=document.querySelector(".inspect"),
+     prH=findH2("Aimin' Steady"), prSub=prH?prH.nextElementSibling:null,
+     stepper=document.getElementById("stagePrev")?document.getElementById("stagePrev").closest(".card"):null,
+     cols=document.querySelectorAll(".cols"),
+     castH=findH2("The 4 × 4"), castSub=castH?castH.nextElementSibling:null, grid=document.getElementById("grid"),
+     verH=findH2("Every cast member"), verSub=verH?verH.nextElementSibling:null, castSections=document.getElementById("castSections"),
+     actH=findH2("Work the actor"), actCard=actH?actH.nextElementSibling:null;
+ var prodCols=cols[0], prodCols2=cols[1], canonCols=cols[2], canonCols2=cols[3];
+ /* group panels */
+ var GROUPS=["stage","examine","production","cast","versions","actor","canon"], panels={}, footer=wrap.querySelector("footer");
+ GROUPS.forEach(function(id){
+   var p=document.createElement("section"); p.className="gpanel"; p.id="gp-"+id; p.setAttribute("role","tabpanel");
+   panels[id]=p; wrap.insertBefore(p,footer);
+ });
+ function put(panel,node){ if(node) panels[panel].appendChild(node); }
+ function acc(title,node,open){
+   if(!node)return null;
+   var d=document.createElement("div"); d.className="acc"+(open?" open":"");
+   var b=document.createElement("button"); b.className="acc-head"; b.setAttribute("aria-expanded",open?"true":"false");
+   b.innerHTML="<span>"+title+'</span><span class="acc-chev" aria-hidden="true">▾</span>';
+   var body=document.createElement("div"); body.className="acc-body"; if(!open)body.hidden=true;
+   body.appendChild(node); d.appendChild(b); d.appendChild(body);
+   b.addEventListener("click",function(){ var o=d.classList.toggle("open"); b.setAttribute("aria-expanded",o?"true":"false"); body.hidden=!o; });
+   return d;
+ }
+ function putAcc(panel,title,node,open){ var a=acc(title,node,open); if(a)panels[panel].appendChild(a); }
+ /* STAGE — engine strip in an accordion, the 3D stage itself stays prominent, controls stay sticky below it */
+ putAcc("stage","Engine stack — Unreal Engine 5 · Godot 4 legacy · Vue.js CMS",engines,true);
+ put("stage",stageSec); put("stage",controls); put("stage",roamP);
+ /* EXAMINE — the three benches in one accordion */
+ put("examine",exH); put("examine",exSub);
+ putAcc("examine","Face bench · hand pulley · mimic the chat",inspect,true);
+ /* PRODUCTION — manuscript, the 10-stage walker, scenery + cast order */
+ put("production",prH); put("production",prSub);
+ putAcc("production","Manuscript — story spine, truck cab & the song map",prodCols,true);
+ putAcc("production","STANDARD APPROACH — walk it one stage at a time",stepper,true);
+ putAcc("production","Scenery honesty board & full-cast order",prodCols2,false);
+ /* 4x4 CAST — the outfit matrix */
+ put("cast",castH); put("cast",castSub);
+ putAcc("cast","Outfit matrix — tap any tile to load it on the 3D stage",grid,true);
+ /* VERSIONS — 4 versions x 4 outfits per cast member */
+ put("versions",verH); put("versions",verSub);
+ putAcc("versions","16 cells per cast member — anime · realistic · WoW pirate · sexy goth",castSections,true);
+ /* per-character collapse inside Versions: first two casts open, the rest one tap away */
+ if(castSections){
+   Array.prototype.forEach.call(castSections.children,function(sec,i){
+     var gridEl=null;
+     for(var j=sec.children.length-1;j>=0;j--){ if(sec.children[j].tagName==="DIV"){ gridEl=sec.children[j]; break; } }
+     if(!gridEl)return;
+     var open=i<2, tb=document.createElement("button");
+     tb.className="btn small cast-toggle"; tb.setAttribute("aria-expanded",open?"true":"false");
+     tb.textContent=(open?"Hide":"Show")+" the 16 cells";
+     if(!open)gridEl.style.display="none";
+     tb.addEventListener("click",function(){
+       var show=gridEl.style.display==="none";
+       gridEl.style.display=show?"grid":"none";
+       tb.textContent=(show?"Hide":"Show")+" the 16 cells";
+       tb.setAttribute("aria-expanded",show?"true":"false");
+     });
+     sec.insertBefore(tb,gridEl);
+   });
+ }
+ /* ACTOR WORK — the session tabs card, as-is */
+ put("actor",actH); put("actor",actCard);
+ /* CANON — Urd stack + guardrails, then pipeline + open decisions */
+ putAcc("canon","Urd canon stack & anatomy guardrails",canonCols,true);
+ putAcc("canon","Pipeline & open decisions",canonCols2,false);
+ /* group switching */
+ var currentGroup="stage";
+ function activate(id){
+   currentGroup=id;
+   GROUPS.forEach(function(g){ panels[g].classList.toggle("active",g===id); });
+   nav.querySelectorAll(".gtab").forEach(function(t){ t.setAttribute("aria-selected",t.dataset.g===id?"true":"false"); });
+   if(id==="stage"&&typeof resize==="function") setTimeout(resize,40);
+ }
+ nav.querySelectorAll(".gtab").forEach(function(t){ t.addEventListener("click",function(){ activate(t.dataset.g); }); });
+ /* any tile or camera-link tap loads on the 3D stage — bring the Stage group into view first */
+ document.addEventListener("click",function(e){
+   var t=e.target&&e.target.closest?e.target.closest(".cell,[data-cam-link]"):null;
+   if(t&&currentGroup!=="stage"){
+     activate("stage");
+     setTimeout(function(){ var v=document.getElementById("viewport"); if(v)v.scrollIntoView({behavior:"smooth",block:"center"}); },90);
+   }
+ },true);
+ activate("stage");
+})();
+</script>
+</body>
+</html>

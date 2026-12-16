@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Harness Package Console</title>
+    <style>
+      :root {
+        --bg: #f4f5f7;
+        --panel: #ffffff;
+        --ink: #1a1d23;
+        --muted: #5b6270;
+        --line: #d8dce3;
+        --amber-bg: #fdf3d7;
+        --amber-ink: #7a5b00;
+        --blue-bg: #e2ecfd;
+        --blue-ink: #1d4fa1;
+        --grey-bg: #eceef1;
+        --grey-ink: #565d68;
+        --mono-bg: #eef1f5;
+        --accent: #1d4fa1;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101216;
+          --panel: #191c21;
+          --ink: #e8eaee;
+          --muted: #9aa1ad;
+          --line: #2c313a;
+          --amber-bg: #3a2f10;
+          --amber-ink: #f0c94f;
+          --blue-bg: #16294d;
+          --blue-ink: #8db4f5;
+          --grey-bg: #262a31;
+          --grey-ink: #aab1bd;
+          --mono-bg: #23272f;
+          --accent: #8db4f5;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+        padding: 16px 14px max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main { max-width: 720px; margin: 0 auto; }
+      h1 { font-size: 1.35rem; margin: 4px 0 6px; letter-spacing: -0.01em; }
+      .lede { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; }
+      .draft {
+        display: inline-block;
+        font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+        background: var(--amber-bg); color: var(--amber-ink);
+        border-radius: 4px; padding: 3px 8px; margin-bottom: 10px;
+      }
+      ul.rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+      li.row {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      summary {
+        list-style: none;
+        cursor: pointer;
+        min-height: 48px;
+        padding: 12px 14px;
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+      }
+      summary::-webkit-details-marker { display: none; }
+      summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
+      .num {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.8rem; color: var(--muted); min-width: 1.4em;
+      }
+      .name { font-weight: 650; flex: 1 1 55%; }
+      .job { flex: 1 1 100%; color: var(--muted); font-size: 0.9rem; order: 3; }
+      .chip {
+        font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em;
+        border-radius: 999px; padding: 3px 9px; white-space: nowrap;
+        background: var(--grey-bg); color: var(--grey-ink);
+      }
+      .chip.testing { background: var(--blue-bg); color: var(--blue-ink); }
+      .chip.eval { background: var(--amber-bg); color: var(--amber-ink); }
+      .meta {
+        flex: 1 1 100%; order: 4;
+        display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+        font-size: 0.8rem; color: var(--muted);
+      }
+      .tag, code {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        background: var(--mono-bg); color: var(--ink);
+        border-radius: 4px; padding: 2px 6px;
+        overflow-wrap: anywhere;
+      }
+      .detail {
+        border-top: 1px solid var(--line);
+        padding: 10px 14px 14px;
+        font-size: 0.9rem; color: var(--muted);
+      }
+      .notes { margin-top: 16px; display: grid; gap: 8px; }
+      .note {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 10px; padding: 12px 14px;
+        font-size: 0.88rem; color: var(--muted);
+      }
+      .note strong { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="draft">DRAFT / TESTING</span>
+      <h1>Harness Package Console</h1>
+      <p class="lede">Static index page. Nothing is hosted or served from here — packages live in the GitHub workspace and run on the harness host. Tap a row to open one package at a time.</p>
+
+      <ul class="rows">
+        <li class="row">
+          <details data-pkg>
+            <summary>
+              <span class="num">01</span>
+              <span class="name">NGINX reverse-proxy config</span>
+              <span class="chip testing">TESTING</span>
+              <span class="job">Routes <code>/factory-api/</code> traffic to the servlet host.</span>
+              <span class="meta"><span class="tag">sec-nginx-proxy</span> <code>nginx-luhm-factory.conf</code></span>
+            </summary>
+            <div class="detail">Config file on disk in the workspace; the proxy path is <code>/factory-api/</code>.</div>
+          </details>
+        </li>
+
+        <li class="row">
+          <details data-pkg>
+            <summary>
+              <span class="num">02</span>
+              <span class="name">Flask servlet host</span>
+              <span class="chip testing">TESTING</span>
+              <span class="job">Hosts the servlet modules behind the proxy.</span>
+              <span class="meta"><span class="tag">sec-servlet-host</span> <code>servlets/app.py</code> · <code>localhost:8932</code></span>
+            </summary>
+            <div class="detail">Binds localhost only — reached through the NGINX proxy, never exposed directly.</div>
+          </details>
+        </li>
+
+        <li class="row">
+          <details data-pkg>
+            <summary>
+              <span class="num">03</span>
+              <span class="name">Timing servlet</span>
+              <span class="chip testing">TESTING</span>
+              <span class="job">Subtitle timing via stable-ts / pysubs2 glue.</span>
+              <span class="meta"><span class="tag">sec-timing</span> output labelled <strong>ESTIMATE</strong></span>
+            </summary>
+            <div class="detail">Timings stay labelled ESTIMATE until checked by ear against the audio.</div>
+          </details>
+        </li>
+
+        <li class="row">
+          <details data-pkg>
+            <summary>
+              <span class="num">04</span>
+              <span class="name">Media servlet</span>
+              <span class="chip testing">TESTING</span>
+              <span class="job">ffprobe inspection and media prep.</span>
+              <span class="meta"><span class="tag">sec-media</span> demux-first: APNG + FLAC</span>
+            </summary>
+            <div class="detail">Demux-first law: split to APNG frames + FLAC audio before any generation or rebuild step.</div>
+          </details>
+        </li>
+
+        <li class="row">
+          <details data-pkg>
+            <summary>
+              <span class="num">05</span>
+              <span class="name">Skins servlet</span>
+              <span class="chip testing">TESTING</span>
+              <span class="job">Serves the switchable page skins.</span>
+              <span class="meta"><span class="tag">sec-skins</span> <code>bone-and-gold</code> <code>studio-desk</code> <code>green-phosphor</code></span>
+            </summary>
+            <div class="detail">Skins switch over the page; the underlying markup is not modified.</div>
+          </details>
+        </li>
+
+        <li class="row">
+          <details data-pkg>
+            <summary>
+              <span class="num">06</span>
+              <span class="name">Live2D manifest servlet</span>
+              <span class="chip testing">TESTING</span>
+              <span class="job">Serves the Live2D model manifest.</span>
+              <span class="meta"><span class="tag">sec-live2d</span> <code>uv</code> · port <code>8933</code></span>
+            </summary>
+            <div class="detail">Manifest only — the model files themselves live in the workspace.</div>
+          </details>
+        </li>
+
+        <li class="row">
+          <details data-pkg>
+            <summary>
+              <span class="num">07</span>
+              <span class="name">JASSUB eval package</span>
+              <span class="chip eval">EVAL</span>
+              <span class="job">Styled subtitle rendering, under evaluation.</span>
+              <span class="meta"><span class="tag">sec-jassub</span> npm · <code>jassub 2.5.38</code> · local preview only · licence flag</span>
+            </summary>
+            <div class="detail">Evaluation seat — check the licence terms before any use beyond local preview.</div>
+          </details>
+        </li>
+
+        <li class="row">
+          <details data-pkg>
+            <summary>
+              <span class="num">08</span>
+              <span class="name">Vue shell package</span>
+              <span class="chip testing">TESTING</span>
+              <span class="job">The cockpit front end — icons in front, modules behind.</span>
+              <span class="meta"><span class="tag">sec-vue-shell</span> npm · <code>vue 3.5.47</code> · <code>@tresjs/core</code> · <code>three</code></span>
+            </summary>
+            <div class="detail">Vue is the headline; TresJS and Three are the 3D layer underneath it.</div>
+          </details>
+        </li>
+
+        <li class="row">
+          <details data-pkg>
+            <summary>
+              <span class="num">09</span>
+              <span class="name">File Browser</span>
+              <span class="chip staged">STAGED</span>
+              <span class="job">Web file lane for the harness drop folder.</span>
+              <span class="meta"><span class="tag">sec-file-browser</span> staged · host go-live only</span>
+            </summary>
+            <div class="detail">Nothing runs from this page — it goes live on the harness host, behind the site login.</div>
+          </details>
+        </li>
+      </ul>
+
+      <div class="notes">
+        <div class="note">
+          <strong>Manifest layer.</strong> Every interactive section is marked with its section id, and each package carries XML + JSON tags with payloads in base64, per <code>~/workspace/luhm-video-factory/manifest-layer/</code>. Tags carry state and skin data only — never secrets.
+        </div>
+        <div class="note">
+          <strong>TLS.</strong> The site zone runs Cloudflare in Strict mode with a Let's Encrypt ECDSA certificate and HTTPS forced — re-verify at go-live.
+        </div>
+        <div class="note">
+          <strong>Workspace.</strong> All nine packages sit as code in <code>~/workspace/luhm-video-factory/</code> on the GitHub workspace VM. This page is an index only; it runs nothing.
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // One package open at a time: opening a row closes the others.
+      var pkgs = document.querySelectorAll('details[data-pkg]');
+      pkgs.forEach(function (d) {
+        d.addEventListener('toggle', function () {
+          if (!d.open) return;
+          pkgs.forEach(function (other) {
+            if (other !== d) other.open = false;
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

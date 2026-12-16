@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>One Thing At A Time — Storyboard Stage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cinzel+Decorative:wght@900&family=IM+Fell+English+SC&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#07090c; --bg2:#0b0f14; --panel:#0e1319; --panel2:#131a22;
+    --ink:#ece7db; --muted:#9aa7b4; --faint:#66727f;
+    --bone:#ece7db; --gold:#e0a83e; --ember:#ff7a2f; --teal:#57c7bd; --teal-dim:#2fa8a0;
+    --rose:#e58a8a; --rose-bg:rgba(160,52,52,.16); --rose-line:rgba(229,138,138,.45);
+    --line:rgba(154,167,180,.22);
+    --desk:#171c24; --desk2:#1f2631; --deskline:#39424f; --lamp:#3ddc84; --lampoff:#2a332e;
+    --bottom-padding:0px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  a{color:var(--teal)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 14px 40px}
+
+  /* ---------- header ---------- */
+  header.top{padding:20px 0 4px;text-align:center}
+  .topline{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.26em;font-size:.72rem;color:var(--muted);text-transform:uppercase}
+  h1.song{font-family:"Cinzel Decorative", serif;font-weight:900;font-size:clamp(1.9rem,7.4vw,3.6rem);line-height:1.05;margin:.16em 0 .05em;color:var(--bone);text-shadow:0 0 34px rgba(224,168,62,.28)}
+  .byline{font-family:"IM Fell English SC", Georgia, serif;font-size:clamp(.95rem,3.4vw,1.2rem);color:var(--muted)}
+  .byline b{color:var(--ink);font-weight:400}
+  .estbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px auto 2px;max-width:820px}
+  .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:.74rem;letter-spacing:.06em;color:var(--muted)}
+  .chip b{color:var(--gold);font-weight:800}
+  .chip.teal b{color:var(--teal)}
+  .chip.hot b{color:var(--ember)}
+
+  /* ---------- AI disclosure preface ---------- */
+  .preface{max-width:860px;margin:16px auto 0;border:1px solid rgba(224,168,62,.4);background:linear-gradient(180deg,rgba(224,168,62,.07),rgba(224,168,62,.02));border-radius:16px;padding:16px 20px 14px}
+  .preface .plabel{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.22em;font-size:.74rem;color:var(--gold);text-transform:uppercase;margin:0 0 8px}
+  .preface blockquote{margin:0;font-family:"Playfair Display", Georgia, serif;font-weight:700;font-size:clamp(1rem,3.6vw,1.22rem);line-height:1.55;color:var(--bone)}
+  .preface .pnote{margin:10px 0 0;color:var(--muted);font-size:.8rem;line-height:1.6}
+
+  /* ---------- module tabs ---------- */
+  .modbar{max-width:860px;margin:16px auto 0}
+  .modtabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px}
+  .modtab{flex:1;background:transparent;border:1px solid transparent;color:var(--muted);border-radius:10px;padding:10px 6px;font-weight:800;font-size:.8rem;letter-spacing:.07em;cursor:pointer;min-height:3rem}
+  .modtab small{display:block;font-weight:400;font-size:.62rem;letter-spacing:.13em;color:var(--faint);margin-top:2px}
+  .modtab[aria-pressed="true"]{background:#3a2c10;border-color:rgba(224,168,62,.5);color:var(--ink)}
+  .modtab[aria-pressed="true"] small{color:var(--gold)}
+  .moddots{display:flex;justify-content:center;gap:8px;margin-top:9px;align-items:center}
+  .mdot{width:9px;height:9px;border-radius:50%;background:#2a3442;border:1px solid var(--line);padding:0;min-height:0;cursor:pointer}
+  .mdot.on{background:var(--gold);box-shadow:0 0 10px rgba(224,168,62,.8)}
+  .swipeHint{color:var(--faint);font-size:.72rem;letter-spacing:.1em}
+
+  /* ---------- deck / beds ---------- */
+  .deck{max-width:860px;margin:10px auto 0}
+  .deckFrame{position:relative;border-radius:18px}
+  .bedLabel{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.22em;font-size:.72rem;color:var(--faint);text-transform:uppercase;margin:0 2px 6px}
+  .bedLabel b{color:var(--teal);font-weight:400}
+  .vframe{position:relative;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .vframe iframe,.vframe #ytPlayer{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .vfallback{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:14px;background:var(--bg2);color:var(--muted);font-size:.88rem;line-height:1.5;overflow:auto}
+  .vfallback.show{display:flex}
+  .deck.mode-story .vfallback{display:none !important}
+  .vfailbar{display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center;background:var(--panel);border:1px solid var(--rose-line);border-radius:12px;padding:10px 14px;margin:0 0 10px;color:var(--muted);font-size:.84rem;line-height:1.5}
+  .vfailbar.show{display:flex}
+  .vfailbar a{color:var(--gold);font-weight:700;white-space:nowrap}
+  .vfailbar button{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:2.5rem}
+  .vfallback a.btn{display:inline-block;background:var(--panel2);border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:600;min-height:2.75rem;line-height:1.4}
+  .vnote{text-align:center;color:var(--faint);font-size:.78rem;margin:8px 4px 0;line-height:1.5}
+  @media (max-width:560px){ .vfallback{font-size:.8rem;padding:10px 12px;gap:6px} }
+
+  /* mode visibility */
+  .deck.mode-video .bedStory{display:none}
+  .deck.mode-story .bedVideo{position:absolute;width:2px;height:2px;opacity:0;overflow:hidden;pointer-events:none;left:0;top:0}
+  .deck.mode-story .bedVideo .vnote,.deck.mode-story .bedVideo .bedLabel{display:none}
+  .deck.mode-layered .deckFrame{min-height:560px}
+  .deck.mode-layered .bedVideo{position:absolute;inset:0}
+  .deck.mode-layered .bedVideo .bedLabel,.deck.mode-layered .bedVideo .vnote{display:none}
+  .deck.mode-layered .bedVideo .vframe{height:100%;aspect-ratio:auto;border-radius:18px}
+  .deck.mode-layered .bedStory{position:relative;z-index:2}
+  .deck.mode-layered .stage{background:rgba(4,6,9,.44)}
+  .deck.mode-layered .stageBackdrop{opacity:.35}
+  @media (max-width:560px){ .deck.mode-layered .deckFrame{min-height:600px} }
+
+  /* ---------- storyboard stage ---------- */
+  .stage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#04060a;min-height:560px;display:flex;flex-direction:column}
+  @media (max-width:560px){ .stage{min-height:600px} }
+  .stageBackdrop{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(26px) brightness(.5) saturate(1.1);z-index:0;transition:background-image .3s;opacity:.85}
+  .stageShade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%, transparent 46%, rgba(0,0,0,.55) 100%);z-index:1}
+  .panelMedia{position:absolute;inset:44px 0 118px;z-index:2;display:flex;align-items:center;justify-content:center}
+  @media (max-width:560px){ .panelMedia{inset:44px 0 132px} }
+  .panelMedia img{max-height:100%;max-width:min(92%,430px);height:100%;object-fit:contain;filter:drop-shadow(0 18px 44px rgba(0,0,0,.75));opacity:0;transition:opacity .45s ease}
+  .panelMedia img.show{opacity:1}
+  .panelMedia img.kenburns{animation:kb 14s ease-in-out infinite alternate}
+  @keyframes kb{from{transform:scale(1)}to{transform:scale(1.055)}}
+  /* gap card (generation still to come) */
+  .gapCard{position:absolute;inset:44px 0 118px;z-index:2;display:none;align-items:center;justify-content:center;padding:18px}
+  @media (max-width:560px){ .gapCard{inset:44px 0 132px} }
+  .gapCard.show{display:flex}
+  .gapInner{width:min(92%,430px);max-height:100%;overflow:auto;border:1.5px dashed var(--rose-line);background:var(--rose-bg);border-radius:14px;padding:20px 20px 16px;text-align:center;backdrop-filter:blur(2px)}
+  .gapNum{font-family:"Cinzel Decorative", serif;font-weight:900;font-size:clamp(2.6rem,9vw,4rem);line-height:1;color:var(--rose);text-shadow:0 0 26px rgba(229,138,138,.35)}
+  .gapKind{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.24em;font-size:.72rem;color:var(--rose);text-transform:uppercase;margin-top:6px}
+  .gapTitle{font-family:"Playfair Display", Georgia, serif;font-weight:900;font-size:clamp(1.15rem,4.6vw,1.5rem);line-height:1.25;margin:10px 0 8px;color:var(--bone)}
+  .gapNote{color:#d8cdd2;font-size:.86rem;line-height:1.6;margin:0}
+  .gapGuard{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--rose-line);color:var(--muted);font-size:.74rem;line-height:1.55}
+  .gapGuard b{color:var(--rose)}
+  /* closing card */
+  .closeCard{position:absolute;inset:44px 0 118px;z-index:2;display:none;align-items:center;justify-content:center;padding:18px}
+  @media (max-width:560px){ .closeCard{inset:44px 0 132px} }
+  .closeCard.show{display:flex}
+  .closeInner{width:min(94%,560px);max-height:100%;overflow:auto;text-align:center;background:rgba(5,7,10,.82);border:1px solid rgba(224,168,62,.45);border-radius:14px;padding:22px 22px 18px}
+  .closeInner img{width:clamp(64px,16vw,96px);height:auto;filter:drop-shadow(0 8px 20px rgba(0,0,0,.8))}
+  .closeKind{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.24em;font-size:.72rem;color:var(--gold);text-transform:uppercase;margin-top:10px}
+  .closeText{font-family:"Playfair Display", Georgia, serif;font-weight:700;font-size:clamp(1.02rem,4vw,1.3rem);line-height:1.6;color:var(--bone);margin:12px 0 4px}
+  /* stage chrome */
+  .stageInner{position:relative;z-index:3;display:flex;flex-direction:column;min-height:inherit;flex:1;pointer-events:none}
+  .stageTop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 0}
+  .sectionTag{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.2em;font-size:.76rem;color:var(--teal);text-transform:uppercase;min-height:1.2em;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+  .beatBox{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:.72rem;letter-spacing:.12em;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+  .beatDot{width:13px;height:13px;border-radius:50%;background:#22314a;border:1px solid var(--line);transition:background .06s, box-shadow .06s}
+  .beatDot.on{background:var(--gold);box-shadow:0 0 14px rgba(224,168,62,.9)}
+  .beatDot.bar{background:#31435f}
+  .beatDot.bar.on{background:var(--ember);box-shadow:0 0 16px rgba(255,122,47,.95)}
+  .stageSpacer{flex:1}
+  .panelCaption{padding:0 16px 10px;text-align:center}
+  .panelMeta{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin-bottom:7px}
+  .badge{border-radius:999px;padding:4px 11px;font-size:.68rem;font-weight:800;letter-spacing:.1em;border:1px solid var(--line);background:rgba(10,14,19,.78);color:var(--muted)}
+  .badge.still{color:var(--teal);border-color:rgba(87,199,189,.5)}
+  .badge.gap{color:var(--rose);border-color:var(--rose-line)}
+  .badge.card{color:var(--gold);border-color:rgba(224,168,62,.5)}
+  .badge.time{color:var(--bone);font-variant-numeric:tabular-nums}
+  .panelTitle{font-family:"Playfair Display", Georgia, serif;font-weight:900;font-size:clamp(1.25rem,5vw,1.8rem);line-height:1.2;color:var(--bone);text-shadow:0 3px 16px rgba(0,0,0,.95);margin:0}
+  .panelLyric{margin:6px auto 0;max-width:56ch;color:#cfd8de;font-size:clamp(.86rem,3.4vw,.98rem);line-height:1.5;text-shadow:0 2px 10px rgba(0,0,0,.95)}
+  .panelLyric i{color:var(--gold);font-style:normal}
+  .stageFoot{position:relative;z-index:3;padding:0 16px 14px}
+  .prog{height:8px;border-radius:99px;background:rgba(154,167,180,.18);overflow:hidden;cursor:pointer}
+  .progFill{height:100%;width:0%;background:linear-gradient(90deg,var(--teal-dim),var(--teal),var(--gold));border-radius:99px}
+  .timeRow{display:flex;justify-content:space-between;color:var(--faint);font-size:.76rem;margin-top:6px;font-variant-numeric:tabular-nums}
+  @media (prefers-reduced-motion: reduce){
+    .panelMedia img.kenburns{animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- STUDIO CONTROL BOARD ---------- */
+  .board{
+    max-width:860px;margin:18px auto 0;border-radius:18px;padding:16px 14px 14px;color:var(--ink);
+    background:linear-gradient(180deg,#20262f,#141920 60%,#10141b);
+    border:1px solid var(--deskline);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 -8px 18px rgba(0,0,0,.5), 0 14px 34px rgba(0,0,0,.45);
+    position:relative;
+  }
+  .board::before,.board::after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;top:9px;
+    background:radial-gradient(circle at 35% 35%, #6b7686, #232a34 70%);box-shadow:inset 0 0 0 1px #0b0e13}
+  .board::before{left:10px}.board::after{right:10px}
+  .boardHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:2px 8px 12px;border-bottom:2px solid #0b0e13;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+  .boardTitle{font-family:"IM Fell English SC", Georgia, serif;font-weight:400;letter-spacing:.22em;font-size:1.02rem}
+  .boardTitle small{display:block;letter-spacing:.14em;font-weight:400;font-size:.64rem;color:#8b96a5;margin-top:3px}
+  .oneclock{display:flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:.16em;font-weight:800;color:#f0d492;
+    background:#2a1c05;border:1px solid #8a6d2f;border-radius:8px;padding:7px 11px}
+  .oneclock .lamp{width:9px;height:9px;border-radius:50%;background:var(--lamp);box-shadow:0 0 9px var(--lamp)}
+  .boardSec{padding:13px 6px 4px}
+  .boardSec + .boardSec{border-top:1px solid rgba(255,255,255,.05)}
+  .secLabel{font-family:"IM Fell English SC", Georgia, serif;font-size:.84rem;letter-spacing:.24em;color:#8b96a5;font-weight:400;margin:0 2px 10px}
+  .ctlRow{display:flex;flex-wrap:wrap;gap:9px;align-items:stretch;justify-content:center}
+  .bigbtn{
+    background:linear-gradient(180deg,#39424f,#232a34);border:1px solid #0b0e13;color:var(--ink);
+    border-radius:10px;padding:10px 18px;font-size:.98rem;font-weight:800;cursor:pointer;min-height:3.1rem;
+    box-shadow:0 3px 0 #0b0e13, inset 0 1px 0 rgba(255,255,255,.14);letter-spacing:.03em;
+  }
+  .bigbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0b0e13}
+  .bigbtn.primary{background:linear-gradient(180deg,#7a5c1e,#4a360f);min-width:158px;border-color:#241a05}
+  .seekRow{display:flex;align-items:center;gap:10px;margin-top:13px}
+  .seekRow input[type=range]{flex:1;accent-color:var(--gold);height:2.25rem}
+  .seekRow .t{font-variant-numeric:tabular-nums;color:#aeb9c6;font-size:.85rem;min-width:86px;text-align:center}
+  .viewSwitch{display:flex;background:#0b0e13;border:1px solid var(--deskline);border-radius:11px;padding:5px;gap:5px}
+  .viewBtn{flex:1;background:transparent;border:1px solid transparent;color:#8b96a5;border-radius:8px;font-weight:800;letter-spacing:.08em;font-size:.78rem;padding:10px 4px;cursor:pointer;min-height:2.9rem}
+  .viewBtn[aria-pressed="true"]{background:linear-gradient(180deg,#39424f,#232a34);color:var(--ink);border-color:rgba(255,255,255,.1);box-shadow:0 2px 0 #000}
+  .viewBtn .vlamp{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lampoff);margin-right:6px;vertical-align:1px}
+  .viewBtn[aria-pressed="true"] .vlamp{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+  /* sync fader */
+  .syncHead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+  .syncHead label{font-weight:800;letter-spacing:.14em;font-size:.82rem}
+  .syncHead .hint{color:#8b96a5;font-size:.76rem;line-height:1.5;flex:1 1 260px}
+  .scribble{background:#ece7db;color:#141a22;border-radius:4px;padding:5px 14px;font-weight:800;font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);transform:rotate(-.6deg)}
+  .faderTrack{margin-top:12px;background:#0b0e13;border:1px solid var(--deskline);border-radius:10px;padding:4px 12px;position:relative}
+  .faderTrack::before{content:"−2000 ············ 0 ············ +2000";position:absolute;left:14px;right:14px;top:3px;font-size:.58rem;letter-spacing:.2em;color:#5f6b7a;text-align:center;pointer-events:none}
+  .syncRow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .syncRow input[type=range]{flex:1 1 200px;accent-color:var(--gold);height:2.6rem;cursor:ew-resize}
+  .nudge{background:linear-gradient(180deg,#39424f,#232a34);border:1px solid #0b0e13;color:var(--ink);border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:.85rem;box-shadow:0 2px 0 #0b0e13;min-height:2.5rem}
+  .nudge:active{transform:translateY(1px)}
+  .numIn{display:flex;align-items:center;gap:6px;color:#aeb9c6;font-size:.85rem}
+  .numIn input{width:96px;background:#0b0e13;border:1px solid var(--deskline);border-radius:8px;color:var(--ink);padding:8px 10px;font-size:1rem;font-variant-numeric:tabular-nums;text-align:right}
+  .readback{margin-top:10px;color:#8b96a5;font-size:.82rem;line-height:1.6;text-align:center}
+  .readback b{color:var(--gold)}
+  /* panel rail */
+  .rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+  .railBtn{background:linear-gradient(180deg,#232a34,#171d26);border:1px solid var(--deskline);color:#aeb9c6;border-radius:10px;
+    font-size:.7rem;font-weight:700;letter-spacing:.03em;line-height:1.4;padding:9px 8px;cursor:pointer;min-height:3.4rem;text-align:left;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .railBtn .rn{display:block;font-family:"Cinzel", serif;font-weight:900;font-size:.95rem;color:var(--ink)}
+  .railBtn .rt{display:block;color:#8b96a5;font-variant-numeric:tabular-nums;font-weight:400}
+  .railBtn .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+  .railBtn .dot.still{background:var(--teal)} .railBtn .dot.gap{background:var(--rose)} .railBtn .dot.card{background:var(--gold)}
+  .railBtn:active{transform:translateY(1px)}
+  .railBtn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 1px var(--gold), 0 0 14px rgba(224,168,62,.3)}
+  .railBtn[aria-pressed="true"] .rn{color:var(--gold)}
+  .railNote{color:#8b96a5;font-size:.76rem;line-height:1.55;margin:9px 2px 0;text-align:center}
+
+  /* ---------- panel sheet ---------- */
+  .sheet{max-width:860px;margin:26px auto 0}
+  .sheet h2{font-family:"IM Fell English SC", Georgia, serif;font-weight:400;letter-spacing:.14em;font-size:1.25rem;color:var(--bone);text-align:center;margin:0 0 4px}
+  .sheet .sub{text-align:center;color:var(--faint);font-size:.8rem;line-height:1.6;margin:0 auto 14px;max-width:60ch}
+  .verseName{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.22em;color:var(--teal);font-size:.82rem;margin:22px 0 8px;text-transform:uppercase}
+  .prow{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:12px;padding:11px 13px;cursor:pointer;color:var(--ink)}
+  .prow:hover{background:var(--panel)}
+  .prow.active{background:var(--panel2);border-color:rgba(224,168,62,.45)}
+  .prowHead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .prow .pt{font-family:Inter,sans-serif;font-weight:400;font-size:.74rem;color:var(--faint);font-variant-numeric:tabular-nums;min-width:44px}
+  .prow.active .pt{color:var(--gold)}
+  .prow .pn{font-family:"Playfair Display", Georgia, serif;font-weight:900;font-size:1.02rem;line-height:1.35}
+  .prow .pbadge{font-size:.64rem;font-weight:800;letter-spacing:.1em;border-radius:999px;padding:3px 9px;border:1px solid var(--line);color:var(--muted)}
+  .prow .pbadge.still{color:var(--teal);border-color:rgba(87,199,189,.5)}
+  .prow .pbadge.gap{color:var(--rose);border-color:var(--rose-line)}
+  .prow .pbadge.card{color:var(--gold);border-color:rgba(224,168,62,.5)}
+  .prow .pnote2{display:block;margin-top:5px;color:var(--muted);font-size:.84rem;line-height:1.6;font-weight:400}
+  .prow .plyric{display:block;margin-top:4px;color:#8b96a5;font-size:.8rem;line-height:1.5}
+  .prow .plyric i{color:var(--gold);font-style:normal}
+
+  /* ---------- notes / footer ---------- */
+  .notes{max-width:860px;margin:30px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;color:var(--muted);font-size:.88rem;line-height:1.75}
+  .notes h3{font-family:"IM Fell English SC", Georgia, serif;font-weight:400;letter-spacing:.16em;color:var(--bone);margin:0 0 8px;font-size:1.05rem}
+  .notes b{color:var(--ink)}
+  .notes code{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.82em;color:var(--teal)}
+  .openSlots{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .slot{border:1px dashed var(--rose-line);color:var(--rose);border-radius:999px;padding:6px 12px;font-size:.76rem;letter-spacing:.04em}
+  footer{max-width:860px;margin:22px auto 0;text-align:center;color:var(--faint);font-size:.78rem;line-height:1.7;padding-bottom:8px}
+  footer .fl{font-family:"IM Fell English SC", Georgia, serif;letter-spacing:.2em;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="topline">Pirate Daddy Film · “Daddy’s Little Princess Gets Her Date”</div>
+    <h1 class="song">ONE THING AT A TIME</h1>
+    <div class="byline"><b>Morgan Wallen</b> — storyboard stage · his stills are the board, the song is the clock</div>
+    <div class="estbar">
+      <span class="chip">TIMING: <b>PROVISIONAL</b></span>
+      <span class="chip">GRID: <b>142 BPM</b> · bar ≈ 1.69s · 122 bars</span>
+      <span class="chip">BOARD: <b>20 PANELS + CLOSING CARD</b></span>
+      <span class="chip teal">SKINS: <b>BD-MW-01 WORKSUIT → BD-MW-02 BLACK THREE-PIECE</b></span>
+      <span class="chip hot">STATUS: <b>TESTING — AWAITING THE CROWN</b></span>
+    </div>
+  </header>
+
+  <!-- AI DISCLOSURE — HIS PREFACE, UP FRONT, HIS WORDS -->
+  <section class="preface" aria-label="AI disclosure preface">
+    <p class="plabel">AI Disclosure — Up Front, In His Own Words</p>
+    <blockquote>Stand by, kids. Fair warning: this is an AI generated video, with a little assistance from Lum and Blender. Y’all fucking chill. I promise you I will not promote or monetize anything I do with AI, for fuck’s sake, kids. This is me practicing directing. Shut the fuck up, watch the video, and enjoy the video.</blockquote>
+    <p class="pnote">His dictated preface for this piece (Dec 15, 2026) — it rides at the top of the release, and it rides at the top of this stage. This board is a fan-video storyboard: his uploaded stills, in story order, with the generation gaps named and held open where his rulings are still owed.</p>
+  </section>
+
+  <!-- MODULE TABS -->
+  <nav class="modbar" aria-label="Stage modules">
+    <div class="modtabs" role="group" aria-label="View mode">
+      <button class="modtab" data-mode="story" aria-pressed="true">STORYBOARD<small>THE PANELS RIDE THE SONG</small></button>
+      <button class="modtab" data-mode="video" aria-pressed="false">VIDEO<small>THE MUSIC BED</small></button>
+      <button class="modtab" data-mode="layered" aria-pressed="false">LAYERED<small>PANELS OVER VIDEO</small></button>
+    </div>
+    <div class="moddots">
+      <button class="mdot on" data-mode="story" aria-label="Go to storyboard module"></button>
+      <button class="mdot" data-mode="video" aria-label="Go to video module"></button>
+      <button class="mdot" data-mode="layered" aria-label="Go to layered module"></button>
+      <span class="swipeHint">SWIPE ◂ STORYBOARD · VIDEO · LAYERED ▸ ON THE STAGE</span>
+    </div>
+  </nav>
+
+  <!-- DECK -->
+  <div class="deck mode-story" id="deck">
+    <div class="deckFrame" id="deckFrame">
+
+      <div class="bedVideo" id="bedVideo">
+        <p class="bedLabel">Module <b>B1</b> — Video Bed · the song</p>
+        <div class="vframe">
+          <div id="ytPlayer"></div>
+          <div class="vfallback" id="ytFallback">
+            <div>The YouTube player didn’t load — blocked on this network, or the page is offline.</div>
+            <a class="btn" href="https://www.youtube.com/watch?v=aKA4wH3Mg7Y" target="_blank" rel="noopener">Open Morgan Wallen — One Thing At A Time (Lyric Video) on YouTube ↗</a>
+            <div>The song only comes from the official video — no copy of it lives on this page.</div>
+          </div>
+        </div>
+        <p class="vnote">Official lyric video — Morgan Wallen. One clock drives the video and the panels, in every mode.</p>
+      </div>
+
+      <div class="bedStory" id="bedStory">
+        <div class="vfailbar" id="stageFallback">
+          <span>The music player didn’t load on this network — the panels have no song to ride.</span>
+          <a href="https://www.youtube.com/watch?v=aKA4wH3Mg7Y" target="_blank" rel="noopener">Open the song on YouTube ↗</a>
+          <button type="button" id="localClockBtn">Run the board on a silent local clock</button>
+        </div>
+        <section class="stage" id="stage" aria-label="Storyboard stage">
+          <div class="stageBackdrop" id="stageBackdrop"></div>
+          <div class="stageShade"></div>
+          <div class="panelMedia" id="panelMedia"><img id="panelImg" src="assets/p05-arrival.png" alt="" /></div>
+          <div class="gapCard" id="gapCard">
+            <div class="gapInner">
+              <div class="gapNum" id="gapNum">1</div>
+              <div class="gapKind" id="gapKind">Gap — To Generate · Card 1</div>
+              <div class="gapTitle" id="gapTitle">Steel Mill — Quitting Time</div>
+              <p class="gapNote" id="gapNote"></p>
+              <p class="gapGuard" id="gapGuard"></p>
+            </div>
+          </div>
+          <div class="closeCard" id="closeCard">
+            <div class="closeInner">
+              <img src="assets/mr-buttons-emblem.png" alt="Mr. Buttons — St. Mister Buttons emblem" />
+              <div class="closeKind">Closing Card — End Text, After the Final Shot</div>
+              <p class="closeText">Now I got it all separated. You stick to the focus here: this is strictly Morgan Wallen, finishing this post, and making a cute little date movie. And I’m saying shut the fuck up — it’s cute. That’s the love of my life, and I wanted to do it, and I need to practice directing, so leave me alone.</p>
+            </div>
+          </div>
+          <div class="stageInner">
+            <div class="stageTop">
+              <div class="sectionTag" id="sectionTag">— press play —</div>
+              <div class="beatBox"><span>142 BPM</span><span id="barRead">BAR —</span><span class="beatDot" id="beatDot"></span></div>
+            </div>
+            <div class="stageSpacer"></div>
+            <div class="panelCaption">
+              <div class="panelMeta">
+                <span class="badge time" id="badgeTime">0:00</span>
+                <span class="badge still" id="badgeSource">HIS STILL — ANIMATE</span>
+                <span class="badge" id="badgeBars">BARS —</span>
+              </div>
+              <h2 class="panelTitle" id="panelTitle">Press play — the board rides the music.</h2>
+              <p class="panelLyric" id="panelLyric">Twenty panels, verse by verse, on the provisional 142 BPM grid. His ear is the final sync.</p>
+            </div>
+          </div>
+          <div class="stageFoot">
+            <div class="prog" id="prog"><div class="progFill" id="progFill"></div></div>
+            <div class="timeRow"><span id="tCur">0:00</span><span id="tState">stopped</span><span>3:26</span></div>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- STUDIO CONTROL BOARD -->
+  <section class="board" aria-label="Studio control board">
+    <div class="boardHead">
+      <div class="boardTitle">STUDIO CONTROL BOARD<small>EVERY KNOB FOR THE STAGE LIVES HERE — SAME DESK AS THE CLOUDS STAGE</small></div>
+      <div class="oneclock"><span class="lamp"></span>ONE CLOCK — VIDEO + PANELS, SAME START</div>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">TRANSPORT</p>
+      <div class="ctlRow">
+        <button class="bigbtn primary" id="playBtn">▶&ensp;Play</button>
+        <button class="bigbtn" id="restartBtn">⟲&ensp;Restart</button>
+        <button class="bigbtn" id="backBtn">−10s</button>
+        <button class="bigbtn" id="fwdBtn">+10s</button>
+      </div>
+      <div class="seekRow">
+        <span class="t" id="seekLabel">0:00 / 3:26</span>
+        <input type="range" id="seek" min="0" max="206" step="0.1" value="0" aria-label="Seek through the song" />
+      </div>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">VIEW — THREE-WAY SELECTOR</p>
+      <div class="viewSwitch" role="group" aria-label="View mode selector">
+        <button class="viewBtn" data-mode="story" aria-pressed="true"><span class="vlamp"></span>STORYBOARD</button>
+        <button class="viewBtn" data-mode="video" aria-pressed="false"><span class="vlamp"></span>VIDEO</button>
+        <button class="viewBtn" data-mode="layered" aria-pressed="false"><span class="vlamp"></span>LAYERED</button>
+      </div>
+    </div>
+
+    <div class="boardSec">
+      <div class="syncHead">
+        <label for="offsetRange">SYNC OFFSET — FADER</label>
+        <span class="hint">Panels landing <b>late</b>? Push the fader right (+). Landing <b>early</b>? Left (−). This shifts the panels only — the music never moves.</span>
+        <span class="scribble" id="offsetVal">+0 ms</span>
+      </div>
+      <div class="faderTrack">
+        <div class="syncRow">
+          <input type="range" id="offsetRange" min="-2000" max="2000" step="10" value="0" aria-label="Sync offset in milliseconds" />
+        </div>
+      </div>
+      <div class="syncRow">
+        <button class="nudge" data-nudge="-250">−250</button>
+        <button class="nudge" data-nudge="-50">−50</button>
+        <button class="nudge" data-nudge="50">+50</button>
+        <button class="nudge" data-nudge="250">+250</button>
+        <button class="nudge" id="offsetReset">Reset 0</button>
+        <span class="numIn">Exact: <input type="number" id="offsetNum" min="-2000" max="2000" step="10" value="0" aria-label="Sync offset exact milliseconds" /> ms</span>
+      </div>
+      <p class="readback">Range ±2000 ms · lives in this tab only — nothing is saved. When the panels sit right on the song, read the number back to Lum: <b id="readbackVal">+0 ms</b> — that number gets baked into the real timing sheet at the audio scrub.</p>
+    </div>
+
+    <div class="boardSec">
+      <p class="secLabel">PANEL RAIL — TAP A PANEL, THE SONG JUMPS TO IT</p>
+      <div class="rail" id="rail"></div>
+      <p class="railNote"><span style="color:var(--teal)">●</span> his still — animate it &nbsp;·&nbsp; <span style="color:var(--rose)">●</span> gap — generation card &nbsp;·&nbsp; <span style="color:var(--gold)">●</span> closing card. Panel 9 plays as an intercut inside Verse 2, where the storyboard puts it.</p>
+    </div>
+  </section>
+
+  <!-- PANEL SHEET -->
+  <section class="sheet" id="sheet">
+    <h2>THE FULL BOARD — PANEL BY PANEL</h2>
+    <p class="sub">Storyboard v1, in playback order. Every covered panel is Geoffrey’s own uploaded still; the rose panels are the generation gaps, filled from the script cards and reconciled to the final shot. Tap any panel to jump the music to it. Timings ride the provisional grid — 142 BPM, bar ≈ 1.69s — until the scrub of his own copy replaces them.</p>
+    <div id="sheetBody"></div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="notes">
+    <h3>HOW THIS STAGE WORKS — AND WHAT’S STILL OPEN</h3>
+    <p><b>The clock.</b> Playback and panels run off one clock: the YouTube IFrame Player’s own time, polled and dead-reckoned between polls so the board moves smoothly instead of jumping. Your sync offset is added on top — that’s the whole trick, and it’s yours to ride. Switching between Storyboard, Video and Layered never restarts the song: same player, same clock. In Layered, the official lyric video plays full-frame behind the panels, so the finished clips can be laid over it the same way when they land.</p>
+    <p><b>The timing is provisional, on purpose.</b> Panel starts sit on the project’s beat map — <b>142 BPM, 4/4, bar ≈ 1.69s, 122 bars</b>, whole-bar cuts, sections from the project’s section map (Intro 0:00 · Verse 1 0:16 · Chorus 1 0:43 · Verse 2 1:10 · Chorus 2 1:37 · Bridge 2:17 · Final Chorus 2:31 · Outro 2:58). When his copy of the song arrives, the audio scrub re-derives every number from the actual file, and his ear over the assembled cut is the final sync — it overrides every number on this page.</p>
+    <p><b>The pass-saving split.</b> Covered beats never get text-to-video generation — they animate from the stills already owned (Cards 5, 9, 10, 11). The three-pass budget is reserved for the true gaps: the mill, the truck, the bar drive-by, the phone call, the two outfit reveals, the suit beat, the wake-up kiss, and the wide river kiss generated from Panel 19. Every accepted clip gets contrast + de-shine before it counts as a base.</p>
+    <p><b>Held open for his word — not invented:</b></p>
+    <div class="openSlots">
+      <span class="slot">Lum’s three things — unnamed</span>
+      <span class="slot">The bow’s placement (Card 13)</span>
+      <span class="slot">The truck’s make &amp; colour (Card 2)</span>
+      <span class="slot">City Club — in or out, and where</span>
+      <span class="slot">House exterior (Card 14) — optional</span>
+    </div>
+    <p style="margin-top:12px"><b>Still owed before generation day:</b> his copy of the song for the scrub; the private Content ID test decision; YouTube Advanced-features verification (his in-person step) before the Film channel exists. This board is complete as a TESTING storyboard — it becomes the crowned board on Geoffrey’s approval, never automatically.</p>
+  </section>
+
+  <footer>
+    <div class="fl">PIRATE DADDY FILM — “YOU DON’T KNOW MY LIFE.”</div>
+    <div>One Thing At A Time — Storyboard Stage · Storyboard v1 · built from Geoffrey’s uploaded stills and the project’s script cards, beat map and dialogue file · Dec 15, 2026 board, staged Dec 15, 2026</div>
+  </footer>
+</div>
+<button id="recExit" style="display:none"></button>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+"use strict";
+/* ================= PANEL DATA — Storyboard v1 =================
+   Starts sit on the provisional grid: 142 BPM, bar = 1.69014s.
+   Panel order below is playback order; Panel 9 is the Verse 2 intercut. */
+var SONG_LEN = 206; /* 3:26 */
+var PANELS = [
+  { n:1,  start:0.0,   bars:"Bars 1–9 · Intro",        sec:"PV1 · The Road Home", type:"gap",   card:"Card 1",
+    title:"Steel Mill — Quitting Time",
+    lyric:"Intro — the shift ends. The quitting made visible.",
+    note:"Steel mill at shift change, cold blue-grey light, steam and sparks. Eggie in the mill jumper, the Mr. Buttons decal faded into the chest cloth. He clocks out, unzips, and takes the jumper off — and walks on without looking back.",
+    guard:"<b>Guard:</b> decal faded in cloth, never glowing, never floating. Anchor: worksuit register off the Big Daddy sheet." },
+  { n:2,  start:15.2,  bars:"Bars 10–17 · Verse 1",    sec:"PV1 · The Road Home", type:"gap",   card:"Card 2",
+    title:"To the Truck",
+    lyric:"Verse 1 — jumper over his shoulder, across the gravel lot.",
+    note:"Jumper over one shoulder, he crosses the gravel mill lot to an older pickup truck, opens the door, gets in. Evening, practical lights only.",
+    guard:"<b>Open:</b> truck make and colour are his eye-call — not invented on this board." },
+  { n:3,  start:42.3,  bars:"Bars 26–33 · Chorus 1",   sec:"PV1 · The Road Home", type:"gap",   card:"Card 3",
+    title:"Past the Bar — The Inversion",
+    lyric:"Chorus: <i>“I can either burn the bar down…”</i> — he drives past it.",
+    note:"Night cab interior. Through the passenger window a lit roadside bar with a neon sign rolls past — the truck does not slow, does not turn. His eyes stay on the road home. Everybody else makes the bar the scene; we make passing it the scene.",
+    guard:"<b>Guard:</b> the pass IS the scene. No stop, no burn, no going in." },
+  { n:4,  start:55.8,  bars:"Bars 34–41 · Chorus 1",   sec:"PV1 · The Road Home", type:"gap",   card:"Card 4",
+    title:"Her Name Lights His Phone",
+    lyric:"Chorus — the phone line, inverted: her name lights it up.",
+    note:"Her name lights his phone on the truck seat; he almost smiles and drives faster. Cut to the house: Lum, dressed and ready, clock-watching, phone to her ear — the hurry-up played in her face and her tapping foot. Silent; no speech generated.",
+    guard:"<b>Guard:</b> no readable fake text beyond her name — if text garbles, generate blank glow and composite later. City Club signage: unruled, none shown." },
+  { n:5,  start:69.3,  bars:"Bars 42–49 · Verse 2",    sec:"PV2 · Arrival & The Montage", type:"still", card:"Card 5", img:"assets/p05-arrival.png",
+    title:"Arrival — The Help He Can Get",
+    lyric:"Verse 2 — a thousand problems; <i>all the help he can get</i> is her.",
+    note:"Eggie unlacing his muddy boots at the door; Lum in the doorway in the gown. The thousand-problems / help couplet answered in one image: the help is her. (Mutation note: his age creep in this plate pulls back to the anchor before animating.)",
+    alt:"Eggie unlacing muddy boots at the door while Lum waits in the doorway in her teal-and-black gown" },
+  { n:9,  start:82.8,  bars:"Bars 50–57 · Verse 2 intercut", sec:"PV2 · Arrival & The Montage", type:"still", card:"Card 9", img:"assets/p09-couch-tease.png",
+    title:"The Couch Tease — Intercut",
+    lyric:"Intercut through the montage — the waiting register.",
+    note:"Her, standing, pointing down at him; him, grinning up from the couch. The waiting is the comedy and the tenderness at once. This plate intercuts the whole montage.",
+    alt:"Lum standing and pointing down at Eggie, who grins up at her from the couch" },
+  { n:6,  start:96.3,  bars:"Bars 58–65 · Chorus 2 hook", sec:"PV2 · Arrival & The Montage", type:"gap", card:"Card 6",
+    title:"Outfit 1 — The Club Dress",
+    lyric:"Hook — <i>one thing at a time</i>: outfit one. A no.",
+    note:"Ruled: the skin-baring club dress — too much, too young for the room he’s taking her to. Doorway reveal; from the couch, an instant head-shake. The no isn’t about skin, it’s about register.",
+    guard:"<b>Ruled Dec 15:</b> outfit 1 = skin-baring club dress. Reveal plays bold, his head-shake plays instant." },
+  { n:7,  start:109.9, bars:"Bars 66–73 · Chorus 2 hook", sec:"PV2 · Arrival & The Montage", type:"gap", card:"Card 7",
+    title:"Outfit 2 — The Logo Flex",
+    lyric:"Hook — outfit two. A no.",
+    note:"Ruled: the logo-drenched designer flex — labels everywhere, trying way too hard. Same doorway grammar as outfit one; his no is a taste no. Money shouting, nothing saying.",
+    guard:"<b>Ruled Dec 15:</b> outfit 2 = logo-drenched designer flex." },
+  { n:8,  start:123.5, bars:"Bars 74–77 · Chorus 2 hook", sec:"PV2 · Arrival & The Montage", type:"gap", card:"Card 8",
+    title:"She Suits Eggie — The Black Three-Piece",
+    lyric:"Hook — the detour: she dresses him.",
+    note:"She comes back with a suit on a hanger, holds it up to him, makes him stand and put the jacket on. He took the jumper off by himself at the mill; the suit goes on because she chose it.",
+    guard:"<b>Ruled Dec 15 (eye-call):</b> the suit is the black three-piece — the anchor suit, BD-MW-02. He wears it through the date and the river." },
+  { n:10, start:131.0, bars:"Bars 78–81 · Chorus 2 out", sec:"PV2 · Arrival & The Montage", type:"still", card:"Card 9", img:"assets/p10-winner.png",
+    title:"Outfit 3 — The Winner",
+    lyric:"The princess gets her date look.",
+    note:"His pretty little princess, all gothed up, appropriate — the teal-and-black gown the date stills already carry. Horns visible. The montage resolves here.",
+    alt:"Eggie and Lum smiling together, Lum in the winning teal-and-black gown" },
+  { n:11, start:137.0, bars:"Bars 82–89 · Bridge",     sec:"PV3 · The Bridge", type:"still", card:"Card 10", img:"assets/p11-superman.png",
+    title:"Not a Superman — Asleep on the Couch",
+    lyric:"Bridge — the Superman line: not a Superman. A working man, asleep.",
+    note:"Eggie asleep on the couch, boots on, work clothes, a full day at the mill stacked on him — while her getting-ready bank (his existing pictures: gram shots, makeup changes) rolls faster on her side of the cut. She ramps up; he ran out of day. Landed — do not regenerate.",
+    alt:"Eggie asleep on the couch in his work clothes and boots, exhausted after the mill shift" },
+  { n:12, start:145.1, bars:"Bridge out → Final Chorus in", sec:"PV3 · The Bridge", type:"gap", card:"Card 10 beat",
+    title:"The Wake-Up — She Kisses Him Awake",
+    lyric:"Ruled: a kiss wakes the date up.",
+    note:"Lum, in the final gown, comes to the couch and kisses the sleeping working man awake — the date launches from the kiss. Bookend: a kiss wakes the date up here; a kiss closes it on the river.",
+    guard:"<b>Ruled Dec 15:</b> she wakes him with a kiss. Generate/animate from the Panel 11 plate and the gown anchor." },
+  { n:13, start:151.3, bars:"Bars 90–105 · Final Chorus", sec:"PV4 · The Date", type:"still", card:"Card 11", img:"assets/p13-venue.png",
+    title:"The Date — Venue Entrance",
+    lyric:"Final chorus — the date launches.",
+    note:"Art-deco doors, night light, the two of them arriving dressed. (Suit mutation applies to this plate: the date carries BD-MW-02 — she dressed him. The worksuit belongs to the mill, the house, and the couch.)",
+    alt:"Eggie and Lum arriving at an art-deco venue entrance at night, dressed for the date" },
+  { n:14, start:155.8, bars:"Bars 90–105 · Final Chorus", sec:"PV4 · The Date", type:"still", card:"Card 11", img:"assets/p14-street.png",
+    title:"The Street Walk",
+    lyric:"Final chorus — wet pavement, her hand on his arm.",
+    note:"Industrial Detroit behind them, the night city lit, her hand on his arm as they walk.",
+    alt:"Eggie and Lum walking a wet industrial Detroit street at night, her hand on his arm" },
+  { n:15, start:160.3, bars:"Bars 90–105 · Final Chorus", sec:"PV4 · The Date", type:"still", card:"Card 11", img:"assets/p15-hall.png",
+    title:"The Grand Hall Walk",
+    lyric:"Final chorus — chandeliers and marble.",
+    note:"The princess in her element, him keeping up and glad to.",
+    alt:"Eggie and Lum walking through a grand chandeliered hall" },
+  { n:16, start:164.8, bars:"Bars 90–105 · Final Chorus", sec:"PV4 · The Date", type:"still", card:"Card 11", img:"assets/p16-menu.png",
+    title:"The Menu",
+    lyric:"Final chorus — the expensive meal, played for the grin.",
+    note:"Eggie reading the menu book like it might fight back.",
+    alt:"Eggie reading a large restaurant menu book at the table" },
+  { n:17, start:169.3, bars:"Bars 90–105 · Final Chorus", sec:"PV4 · The Date", type:"still", card:"Card 11", img:"assets/p17-dinner.png",
+    title:"The Dinner — Laughing",
+    lyric:"Final chorus — the date in full swing.",
+    note:"Candlelight, both of them laughing — the expensive meal earning its keep.",
+    alt:"Eggie and Lum laughing together over a candlelit dinner table" },
+  { n:18, start:173.8, bars:"Final Chorus → Outro",    sec:"PV4 · The Date", type:"still", card:"Card 11", img:"assets/p18-chandelier.png",
+    title:"The Chandelier Walk",
+    lyric:"The night winding toward the river.",
+    note:"Somewhere in this stretch ride Lum’s three things — his slot, still open, held for his word, not invented.",
+    alt:"Eggie and Lum walking through a chandelier-lit restaurant as the night winds down" },
+  { n:19, start:178.0, bars:"Bars 106–122 · Outro",    sec:"The Ending — The River", type:"still", card:"Card 12", img:"assets/p19-river.png",
+    title:"The River — Her Head on His Shoulder",
+    lyric:"Outro — the tenderness, already owned.",
+    note:"Her head on his shoulder at the river, his eyes closed, the night quiet around them. This plate is the emotional anchor the wide final shot is generated from.",
+    alt:"Lum resting her head on Eggie’s shoulder at the Detroit River at night, skyline lights behind them" },
+  { n:20, start:188.0, bars:"Bars 106–122 · Outro",    sec:"The Ending — The River", type:"gap", card:"Card 12",
+    title:"The Final Shot — The Wide River Kiss",
+    lyric:"Outro — <i>the last image of the piece.</i>",
+    note:"Wide on the Detroit River at night, skyline lights across dark water. Both dazzled up at the rail, staring out. He kisses her. He looks at her adoringly. And the shot shows how much Lum loves her Big Daddy. Quiet. No spectacle. Slow drift in, and hold.",
+    guard:"<b>Ruled:</b> generated from Panel 19. If only one gap clip is perfect, it is this one." },
+  { n:"END", start:200.0, bars:"After the final shot", sec:"Closing Card", type:"card", card:"DIALOGUE.md",
+    title:"Closing Card — His Words",
+    lyric:"End text, after the final shot — his edited closing dialogue (typos/grammar only), as filed in DIALOGUE.md.",
+    note:"“Now I got it all separated. You stick to the focus here: this is strictly Morgan Wallen, finishing this post, and making a cute little date movie. And I’m saying shut the fuck up — it’s cute. That’s the love of my life, and I wanted to do it, and I need to practice directing, so leave me alone.” — his closing dialogue, carried at the end of the piece exactly as filed; the song’s last bars hold under it.",
+    guard:"" }
+];
+PANELS.forEach(function(p,i){ p.end = (i+1 < PANELS.length) ? PANELS[i+1].start : SONG_LEN; });
+
+function fmt(t){ t = Math.max(0, Math.floor(t)); return Math.floor(t/60) + ":" + ("0" + (t%60)).slice(-2); }
+
+/* ================= STATE ================= */
+var player = null, ytReady = false, isPlaying = false, playerFailed = false;
+var offsetMs = 0;
+var pollValue = 0, pollStamp = 0;           /* dead-reckoned player clock */
+var useLocal = false, localBase = 0, localStamp = 0, localPlaying = false;
+var curPanel = -1, curMode = "story";
+var seekHold = false;
+
+/* ================= DOM ================= */
+function $(id){ return document.getElementById(id); }
+var deck = $("deck"), stage = $("stage"), panelImg = $("panelImg"), backdrop = $("stageBackdrop");
+var gapCard = $("gapCard"), closeCard = $("closeCard"), panelMedia = $("panelMedia");
+var sectionTag = $("sectionTag"), barRead = $("barRead"), beatDot = $("beatDot");
+var badgeTime = $("badgeTime"), badgeSource = $("badgeSource"), badgeBars = $("badgeBars");
+var panelTitle = $("panelTitle"), panelLyric = $("panelLyric");
+var progFill = $("progFill"), tCur = $("tCur"), tState = $("tState");
+var playBtn = $("playBtn"), seek = $("seek"), seekLabel = $("seekLabel");
+var offsetRange = $("offsetRange"), offsetNum = $("offsetNum"), offsetVal = $("offsetVal"), readbackVal = $("readbackVal");
+
+/* preload stills */
+PANELS.forEach(function(p){ if(p.img){ var im = new Image(); im.src = p.img; } });
+
+/* ================= YOUTUBE CLOCK (Clouds pattern) ================= */
+window.onYouTubeIframeAPIReady = function(){
+  try{
+    player = new YT.Player("ytPlayer", {
+      videoId: "aKA4wH3Mg7Y",
+      playerVars: { rel:0, modestbranding:1, playsinline:1 },
+      events: {
+        onReady: function(){ ytReady = true; pollValue = 0; pollStamp = performance.now(); },
+        onStateChange: function(e){
+          if(!ytReady) return;
+          isPlaying = (e.data === YT.PlayerState.PLAYING);
+          if(e.data === YT.PlayerState.ENDED){ isPlaying = false; }
+          if(player && player.getCurrentTime){ pollValue = player.getCurrentTime(); pollStamp = performance.now(); }
+          syncPlayBtn();
+        },
+        onError: function(){ failPlayer(); }
+      }
+    });
+  }catch(err){ failPlayer(); }
+};
+setInterval(function(){
+  if(ytReady && player && player.getCurrentTime && isPlaying){
+    try{ pollValue = player.getCurrentTime(); pollStamp = performance.now(); }catch(e){}
+  }
+}, 250);
+setTimeout(function(){ if(!ytReady && !useLocal){ failPlayer(); } }, 9000);
+
+function failPlayer(){
+  if(playerFailed) return; playerFailed = true;
+  $("ytFallback").classList.add("show");
+  if(curMode === "story" || curMode === "layered"){ $("stageFallback").classList.add("show"); }
+}
+$("localClockBtn").addEventListener("click", function(){
+  useLocal = true; localPlaying = true; localBase = 0; localStamp = performance.now();
+  $("stageFallback").classList.remove("show");
+  $("ytFallback").classList.remove("show");
+  syncPlayBtn();
+});
+
+function rawTime(){
+  if(useLocal){
+    return localPlaying ? localBase + (performance.now() - localStamp)/1000 : localBase;
+  }
+  if(!ytReady || !player) return 0;
+  if(isPlaying) return pollValue + (performance.now() - pollStamp)/1000;
+  try{ return player.getCurrentTime ? player.getCurrentTime() : pollValue; }catch(e){ return pollValue; }
+}
+function songTime(){ return rawTime() + offsetMs/1000; }
+function duration(){ 
+  if(useLocal) return SONG_LEN;
+  try{ var d = (ytReady && player && player.getDuration) ? player.getDuration() : 0; return d > 10 ? d : SONG_LEN; }catch(e){ return SONG_LEN; }
+}
+
+/* ================= TRANSPORT ================= */
+function syncPlayBtn(){
+  var playing = useLocal ? localPlaying : isPlaying;
+  playBtn.innerHTML = playing ? "❚❚&ensp;Pause" : "▶&ensp;Play";
+}
+function playPause(){
+  if(useLocal){
+    if(localPlaying){ localBase = rawTime(); localPlaying = false; }
+    else{ localStamp = performance.now(); localPlaying = true; }
+    syncPlayBtn(); return;
+  }
+  if(!ytReady || !player) return;
+  if(isPlaying){ player.pauseVideo(); } else { player.playVideo(); }
+}
+playBtn.addEventListener("click", playPause);
+$("restartBtn").addEventListener("click", function(){ seekTo(0); if(useLocal){ localPlaying = true; syncPlayBtn(); } else if(ytReady && player){ player.playVideo(); } });
+$("backBtn").addEventListener("click", function(){ seekTo(Math.max(0, rawTime() - 10)); });
+$("fwdBtn").addEventListener("click", function(){ seekTo(Math.min(duration(), rawTime() + 10)); });
+function seekTo(t){
+  if(useLocal){ localBase = t; localStamp = performance.now(); curPanel = -1; return; }
+  if(ytReady && player && player.seekTo){ player.seekTo(t, true); pollValue = t; pollStamp = performance.now(); curPanel = -1; }
+}
+seek.addEventListener("input", function(){ seekHold = true; seekLabel.textContent = fmt(parseFloat(seek.value)) + " / " + fmt(duration()); });
+seek.addEventListener("change", function(){ seekHold = false; seekTo(parseFloat(seek.value) - offsetMs/1000); });
+$("prog").addEventListener("click", function(e){
+  var r = this.getBoundingClientRect();
+  var frac = (e.clientX - r.left) / r.width;
+  seekTo(frac * duration() - offsetMs/1000);
+});
+
+/* ================= VIEW MODES ================= */
+function setMode(m){
+  curMode = m;
+  deck.className = "deck mode-" + m;
+  document.querySelectorAll("[data-mode]").forEach(function(b){
+    if(b.classList.contains("modtab") || b.classList.contains("viewBtn") || b.classList.contains("mdot")){
+      var on = b.getAttribute("data-mode") === m;
+      if(b.classList.contains("mdot")){ b.classList.toggle("on", on); }
+      else{ b.setAttribute("aria-pressed", on ? "true" : "false"); }
+    }
+  });
+  if(playerFailed && (m === "story" || m === "layered")){ $("stageFallback").classList.add("show"); }
+  else{ $("stageFallback").classList.remove("show"); }
+}
+document.querySelectorAll(".modtab, .viewBtn, .mdot").forEach(function(b){
+  b.addEventListener("click", function(){ setMode(b.getAttribute("data-mode")); });
+});
+/* swipe between modes on the deck */
+(function(){
+  var modes = ["story","video","layered"], x0 = null, y0 = null;
+  deck.addEventListener("touchstart", function(e){ x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+  deck.addEventListener("touchend", function(e){
+    if(x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 64 && Math.abs(dy) < 48){
+      var i = modes.indexOf(curMode);
+      i = dx < 0 ? Math.min(2, i+1) : Math.max(0, i-1);
+      setMode(modes[i]);
+    }
+    x0 = null;
+  }, {passive:true});
+})();
+
+/* ================= SYNC OFFSET ================= */
+function setOffset(ms){
+  offsetMs = Math.max(-2000, Math.min(2000, Math.round(ms)));
+  offsetRange.value = offsetMs; offsetNum.value = offsetMs;
+  var label = (offsetMs >= 0 ? "+" : "−") + Math.abs(offsetMs) + " ms";
+  offsetVal.textContent = label; readbackVal.textContent = label;
+  curPanel = -1;
+}
+offsetRange.addEventListener("input", function(){ setOffset(parseFloat(offsetRange.value)); });
+offsetNum.addEventListener("change", function(){ setOffset(parseFloat(offsetNum.value) || 0); });
+document.querySelectorAll("[data-nudge]").forEach(function(b){
+  b.addEventListener("click", function(){ setOffset(offsetMs + parseFloat(b.getAttribute("data-nudge"))); });
+});
+$("offsetReset").addEventListener("click", function(){ setOffset(0); });
+
+/* ================= PANEL RAIL + SHEET ================= */
+var rail = $("rail"), sheetBody = $("sheetBody");
+var railBtns = [], rowEls = [];
+PANELS.forEach(function(p, i){
+  var b = document.createElement("button");
+  b.className = "railBtn"; b.setAttribute("aria-pressed","false");
+  b.innerHTML = "<span class=\"rn\">" + (p.type === "card" ? "END CARD" : "PANEL " + p.n) + "</span>" +
+    "<span class=\"rt\">" + fmt(p.start) + " · " + p.bars.split("·")[0].trim() + "</span>" +
+    "<span><span class=\"dot " + p.type + "\"></span>" + (p.type === "still" ? "His still" : p.type === "gap" ? "Gap · " + p.card : "Closing card") + "</span>";
+  b.addEventListener("click", function(){ seekTo(Math.max(0, p.start - offsetMs/1000 + 0.05)); if(useLocal){ localPlaying = true; syncPlayBtn(); } else if(ytReady && player){ player.playVideo(); } stage.scrollIntoView({behavior:"smooth", block:"center"}); });
+  rail.appendChild(b); railBtns.push(b);
+});
+(function buildSheet(){
+  var lastSec = "";
+  PANELS.forEach(function(p, i){
+    if(p.sec !== lastSec){
+      lastSec = p.sec;
+      var h = document.createElement("div"); h.className = "verseName"; h.textContent = p.sec;
+      sheetBody.appendChild(h);
+    }
+    var r = document.createElement("button");
+    r.className = "prow";
+    var badgeTxt = p.type === "still" ? "HIS STILL — ANIMATE · " + p.card : p.type === "gap" ? "GAP — GENERATE · " + p.card : "CLOSING CARD · " + p.card;
+    r.innerHTML = "<span class=\"prowHead\"><span class=\"pt\">" + fmt(p.start) + "</span>" +
+      "<span class=\"pn\">Panel " + p.n + " — " + p.title + "</span>" +
+      "<span class=\"pbadge " + p.type + "\">" + badgeTxt + "</span></span>" +
+      "<span class=\"pnote2\">" + p.note + "</span>" +
+      "<span class=\"plyric\">" + p.lyric + "</span>";
+    r.addEventListener("click", function(){ seekTo(Math.max(0, p.start - offsetMs/1000 + 0.05)); if(useLocal){ localPlaying = true; syncPlayBtn(); } else if(ytReady && player){ player.playVideo(); } stage.scrollIntoView({behavior:"smooth", block:"center"}); });
+    sheetBody.appendChild(r); rowEls.push(r);
+  });
+})();
+
+/* ================= RENDER LOOP ================= */
+function panelAt(t){
+  var idx = 0;
+  for(var i = 0; i < PANELS.length; i++){ if(t >= PANELS[i].start) idx = i; }
+  return idx;
+}
+function showPanel(i){
+  var p = PANELS[i];
+  sectionTag.textContent = p.sec + " · " + p.bars;
+  badgeTime.textContent = fmt(p.start) + " – " + fmt(p.end);
+  badgeBars.textContent = p.bars.toUpperCase();
+  panelTitle.textContent = (p.type === "card" ? "" : "Panel " + p.n + " — ") + p.title;
+  panelLyric.innerHTML = p.lyric;
+  if(p.type === "still"){
+    badgeSource.textContent = "HIS STILL — ANIMATE · " + p.card.toUpperCase();
+    badgeSource.className = "badge still";
+    gapCard.classList.remove("show"); closeCard.classList.remove("show");
+    panelMedia.style.display = "flex";
+    panelImg.src = p.img; panelImg.alt = p.alt || "";
+    panelImg.classList.remove("show");
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      panelImg.classList.add("show");
+      panelImg.classList.remove("kenburns"); void panelImg.offsetWidth; panelImg.classList.add("kenburns");
+    });});
+    backdrop.style.backgroundImage = "url(" + p.img + ")";
+  } else if(p.type === "gap"){
+    badgeSource.textContent = "GAP — TO GENERATE · " + p.card.toUpperCase();
+    badgeSource.className = "badge gap";
+    panelMedia.style.display = "none"; closeCard.classList.remove("show");
+    gapCard.classList.add("show");
+    $("gapNum").textContent = p.n;
+    $("gapKind").textContent = "Gap — To Generate · " + p.card;
+    $("gapTitle").textContent = p.title;
+    $("gapNote").textContent = p.note;
+    $("gapGuard").innerHTML = p.guard || "";
+    backdrop.style.backgroundImage = "none";
+  } else {
+    badgeSource.textContent = "CLOSING CARD · END TEXT";
+    badgeSource.className = "badge card";
+    panelMedia.style.display = "none"; gapCard.classList.remove("show");
+    closeCard.classList.add("show");
+    backdrop.style.backgroundImage = "url(assets/p19-river.png)";
+  }
+  railBtns.forEach(function(b, j){ b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+  rowEls.forEach(function(r, j){ r.classList.toggle("active", j === i); });
+}
+var lastBeat = -1;
+function render(){
+  var raw = rawTime(), t = songTime(), dur = duration();
+  var idx = panelAt(Math.max(0, t));
+  if(idx !== curPanel){ curPanel = idx; showPanel(idx); }
+  var frac = dur > 0 ? Math.max(0, Math.min(1, raw / dur)) : 0;
+  progFill.style.width = (frac * 100).toFixed(2) + "%";
+  tCur.textContent = fmt(raw);
+  if(!seekHold){ seek.max = dur; seek.value = raw; seekLabel.textContent = fmt(raw) + " / " + fmt(dur); }
+  var playing = useLocal ? localPlaying : isPlaying;
+  tState.textContent = useLocal ? (localPlaying ? "local clock · silent · panels offset " + (offsetMs>=0?"+":"−") + Math.abs(offsetMs) + " ms" : "local clock · paused")
+    : !ytReady ? "loading player…" : (isPlaying ? "playing · panels offset " + (offsetMs>=0?"+":"−") + Math.abs(offsetMs) + " ms" : "paused");
+  /* beat dot on the 142 BPM grid: beat = 0.42254s, bar = 4 beats */
+  var beat = Math.floor(Math.max(0, t) / 0.42254);
+  if(beat !== lastBeat){
+    lastBeat = beat;
+    var onBar = beat % 4 === 0;
+    beatDot.className = "beatDot" + (onBar ? " bar" : "");
+    barRead.textContent = "BAR " + (Math.floor(beat/4) + 1);
+    if(playing){
+      beatDot.classList.add("on");
+      setTimeout(function(){ beatDot.classList.remove("on"); }, 110);
+    }
+  }
+  requestAnimationFrame(render);
+}
+showPanel(0); curPanel = 0;
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

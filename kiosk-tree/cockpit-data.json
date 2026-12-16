@@ -1,0 +1,181 @@
+{
+ "icons": [
+  {
+   "iconId": "branding",
+   "classId": "luHmOsBranding",
+   "displayName": "Branding",
+   "hexIntegerTag": "0x0000",
+   "sortOrder": 0,
+   "isDefault": true,
+   "isPlugin": true,
+   "accordionItems": [
+    {
+     "itemId": "appName",
+     "label": "App Name",
+     "value": "LuHm-OS"
+    },
+    {
+     "itemId": "workingTitle",
+     "label": "Working Title",
+     "value": "Project Hydra"
+    },
+    {
+     "itemId": "pronouncedPhonetically",
+     "label": "Pronounced",
+     "value": "Lum OS"
+    },
+    {
+     "itemId": "acronym",
+     "label": "Acronym",
+     "value": "Linux Unix Hydra manifest Operating System"
+    }
+   ]
+  },
+  {
+   "iconId": "witching-hour",
+   "classId": "witchingHourPlugin",
+   "displayName": "Witching Hour",
+   "hexIntegerTag": "0x0030",
+   "sortOrder": 1,
+   "isDefault": false,
+   "isPlugin": true,
+   "accordionItems": [
+    {
+     "itemId": "remit",
+     "label": "Remit",
+     "value": "Adding new features, mutation and modification, getting the build config in place \u2014 YAML and all of that. The mutation workshop mode."
+    },
+    {
+     "itemId": "ownerAgent",
+     "label": "Owner",
+     "value": "oniTwins"
+    },
+    {
+     "itemId": "language",
+     "label": "Language",
+     "value": null
+    },
+    {
+     "itemId": "modeId",
+     "label": "Mode",
+     "value": "witching-hour"
+    }
+   ]
+  },
+  {
+   "iconId": "company",
+   "classId": "companyPythonPlugin",
+   "displayName": "Company",
+   "hexIntegerTag": "0x0031",
+   "sortOrder": 2,
+   "isDefault": false,
+   "isPlugin": true,
+   "accordionItems": [
+    {
+     "itemId": "remit",
+     "label": "Remit",
+     "value": "Developing the back end and the front end: workspaces, doctrine, the studio machinery of the system."
+    },
+    {
+     "itemId": "ownerAgent",
+     "label": "Owner",
+     "value": "lum"
+    },
+    {
+     "itemId": "language",
+     "label": "Language",
+     "value": "Python 3"
+    },
+    {
+     "itemId": "modeId",
+     "label": "Mode",
+     "value": "company"
+    }
+   ]
+  },
+  {
+   "iconId": "art",
+   "classId": "yumeArtPlugin",
+   "displayName": "Yume Art",
+   "hexIntegerTag": "0x0032",
+   "sortOrder": 3,
+   "isDefault": false,
+   "isPlugin": true,
+   "accordionItems": [
+    {
+     "itemId": "remit",
+     "label": "Remit",
+     "value": "ART ONLY, under Yume-chan: art, 3D, Live2D, PNG and video work \u2014 the material meant to become a posted film or video-game art."
+    },
+    {
+     "itemId": "ownerAgent",
+     "label": "Owner",
+     "value": "yume"
+    },
+    {
+     "itemId": "language",
+     "label": "Language",
+     "value": null
+    },
+    {
+     "itemId": "modeId",
+     "label": "Mode",
+     "value": "art"
+    }
+   ]
+  }
+ ],
+ "modes": [
+  {
+   "modeId": "irl",
+   "displayName": "IRL",
+   "world": "Momotaro Masamune Forge",
+   "hexIntegerTag": "0x0033",
+   "isDefault": true,
+   "isPlugin": false
+  }
+ ],
+ "cast": [
+  {
+   "agentId": "lum",
+   "seatId": "switchboard",
+   "displayName": "Lum",
+   "isSwitchboard": true,
+   "remit": "Switchboard and main thread: routes every conversation, labels who is speaking, carries the cockpit.",
+   "hexIntegerTag": "0x00A0"
+  },
+  {
+   "agentId": "urdDoctorGoddess",
+   "seatId": "urd",
+   "displayName": "Urd",
+   "isSwitchboard": false,
+   "remit": "Health and dictation: the doctor of the cast; checks everything, guardrails on dictated text.",
+   "hexIntegerTag": "0x00A1"
+  },
+  {
+   "agentId": "belldandySecretary",
+   "seatId": "belldandy",
+   "displayName": "Belldandy",
+   "isSwitchboard": false,
+   "remit": "Records and secretary: files, canon documents, scheduling, the written record.",
+   "hexIntegerTag": "0x00A2"
+  },
+  {
+   "agentId": "skuldResearch",
+   "seatId": "skuld",
+   "displayName": "Skuld",
+   "isSwitchboard": false,
+   "remit": "Tech, research and architecture: build config, systems design, the deep dives.",
+   "hexIntegerTag": "0x00A3"
+  },
+  {
+   "agentId": "yume",
+   "seatId": "yume",
+   "displayName": "Yume",
+   "isSwitchboard": false,
+   "remit": "Art: art, 3D, Live2D, PNG and video work meant to become a posted film or video-game art.",
+   "hexIntegerTag": "0x00A4"
+  }
+ ],
+ "hexTag": "0x00A5"
+}

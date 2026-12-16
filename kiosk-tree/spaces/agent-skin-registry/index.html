@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Agent &amp; Skin Registry</title>
+    <style>
+      :root {
+        --bg: #eceef1;
+        --panel: #ffffff;
+        --panel-2: #e2e5ea;
+        --ink: #171a20;
+        --ink-2: #4c5563;
+        --line: #c9ced6;
+        --accent: #b30d28;
+        --accent-ink: #ffffff;
+        --teal: #0b6e6e;
+        --amber: #9a6206;
+        --amber-bg: #fdf3e0;
+        --green: #1c7a3d;
+        --shadow: 0 1px 2px rgb(20 24 32 / 0.08), 0 8px 24px rgb(20 24 32 / 0.07);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1114;
+          --panel: #181b20;
+          --panel-2: #22262e;
+          --ink: #eceef2;
+          --ink-2: #a7aeb9;
+          --line: #333842;
+          --accent: #e3354f;
+          --teal: #3fb8b2;
+          --amber: #e0a83e;
+          --amber-bg: #2b2110;
+          --green: #4cc06e;
+          --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      h1, h2, h3, .serif {
+        font-family: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      img { display: block; max-width: 100%; }
+      code, .mono {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 0.82em;
+        overflow-wrap: anywhere;
+      }
+
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      /* ---------- header ---------- */
+      .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; margin-bottom: 18px; }
+      .page-head h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); margin: 0; line-height: 1.12; }
+      .page-head .sub { color: var(--ink-2); margin: 4px 0 0; max-width: 56ch; }
+      .stamp {
+        margin-left: auto; border: 1px solid var(--line); background: var(--panel);
+        border-radius: 999px; padding: 7px 14px; font-size: 0.82rem; color: var(--ink-2);
+        display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+      }
+      .stamp .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); flex: none; }
+
+      /* ---------- live slot spotlight ---------- */
+      .live-slot {
+        display: grid; grid-template-columns: 300px 1fr; gap: 0;
+        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+        overflow: hidden; box-shadow: var(--shadow); margin-bottom: 22px;
+      }
+      .live-slot figure { margin: 0; position: relative; min-height: 300px; }
+      .live-slot figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+      .live-body { padding: 22px 24px; }
+      .live-kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+      .pill {
+        display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+        padding: 4px 12px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      }
+      .pill-live { background: var(--accent); color: var(--accent-ink); }
+      .pill-on { background: color-mix(in srgb, var(--teal) 16%, transparent); color: var(--teal); }
+      .pill-warn { background: var(--amber-bg); color: var(--amber); }
+      .pill-quiet { background: var(--panel-2); color: var(--ink-2); }
+      .live-body h2 { font-size: 1.65rem; margin: 0; }
+      .live-body h2 .cid { font-size: 0.95rem; color: var(--ink-2); font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 400; }
+      .live-desc { color: var(--ink-2); margin: 8px 0 16px; max-width: 62ch; }
+      dl.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; margin: 0; }
+      dl.facts dt { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 2px; }
+      dl.facts dd { margin: 0; font-size: 0.93rem; }
+
+      /* ---------- three columns explainer ---------- */
+      .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 26px; }
+      .trio article { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 10px; padding: 14px 16px; }
+      .trio article:nth-child(2) { border-top-color: var(--teal); }
+      .trio article:nth-child(3) { border-top-color: var(--accent); }
+      .trio h3 { margin: 0 0 4px; font-size: 1.05rem; }
+      .trio p { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+
+      /* ---------- controls ---------- */
+      .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+      .controls input[type="search"] {
+        flex: 1 1 220px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line);
+        background: var(--panel); color: var(--ink); font-size: 1rem; min-height: 2.5rem;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 999px; padding: 8px 16px; font-size: 0.9rem; cursor: pointer; min-height: 2.5rem;
+      }
+      .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .count-line { color: var(--ink-2); font-size: 0.88rem; margin: 0 0 12px; }
+
+      /* ---------- agent cards ---------- */
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+      .card {
+        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+        overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+      }
+      .card.is-live { outline: 2px solid var(--accent); outline-offset: -2px; }
+      .card-top { display: flex; gap: 14px; padding: 16px 16px 10px; align-items: flex-start; }
+      .card-top img { width: 76px; height: 76px; border-radius: 10px; object-fit: cover; object-position: top center; flex: none; background: var(--panel-2); }
+      .no-design {
+        width: 76px; height: 76px; border-radius: 10px; flex: none; background: var(--panel-2);
+        border: 1.5px dashed var(--line); display: flex; align-items: center; justify-content: center;
+        text-align: center; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); padding: 6px;
+      }
+      .card-top h3 { margin: 0; font-size: 1.25rem; line-height: 1.2; }
+      .card-top .cid { color: var(--ink-2); font-size: 0.8rem; }
+      .card-top .pill { margin-top: 7px; }
+      .card dl { margin: 0; padding: 4px 16px 16px; display: grid; gap: 10px; }
+      .card dt { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-2); }
+      .card dd { margin: 1px 0 0; font-size: 0.92rem; }
+      .warn {
+        margin: 0 16px 16px; background: var(--amber-bg); border-radius: 8px; padding: 10px 12px;
+        font-size: 0.88rem; color: var(--ink);
+      }
+      .warn strong { color: var(--amber); }
+      .empty-note { display: none; color: var(--ink-2); padding: 18px 4px; }
+
+      /* ---------- accordions ---------- */
+      .stack { display: grid; gap: 12px; margin-top: 30px; }
+      details.acc {
+        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+      }
+      details.acc summary {
+        cursor: pointer; list-style: none; padding: 16px 20px; display: flex; align-items: center; gap: 10px;
+        font-family: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif; font-size: 1.15rem; font-weight: 600;
+      }
+      details.acc summary::-webkit-details-marker { display: none; }
+      details.acc summary .chev { margin-left: auto; color: var(--ink-2); transition: transform 0.18s ease; font-family: system-ui, sans-serif; }
+      details.acc[open ] summary .chev { transform: rotate(90deg); }
+      @media (prefers-reduced-motion: reduce) { details.acc summary .chev { transition: none; } }
+      .acc-body { padding: 0 20px 18px; }
+      ol.log { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+      ol.log li { display: grid; grid-template-columns: 168px 1fr; gap: 6px 18px; padding: 11px 0; border-top: 1px solid var(--line); }
+      ol.log li:first-child { border-top: none; }
+      ol.log .when { font-size: 0.82rem; font-weight: 700; color: var(--ink-2); }
+      ol.log p { margin: 0; font-size: 0.94rem; }
+      ol.rules { margin: 0; padding-left: 1.3em; display: grid; gap: 9px; font-size: 0.95rem; }
+      ol.rules strong { font-weight: 700; }
+      .foot { margin-top: 26px; color: var(--ink-2); font-size: 0.85rem; }
+      .foot p { margin: 4px 0; }
+
+      @media (max-width: 720px) {
+        .live-slot { grid-template-columns: 1fr; }
+        .live-slot figure { min-height: 260px; max-height: 320px; }
+        .trio { grid-template-columns: 1fr; }
+        ol.log li { grid-template-columns: 1fr; }
+        .stamp { margin-left: 0; }
+      }
+
+      /* ---------- widget ---------- */
+      .widget { display: none; }
+      html[data-hatch-view="widget"] .app { display: none; }
+      html[data-hatch-view="widget"] body { padding-bottom: 0; }
+      html[data-hatch-view="widget"] .widget {
+        display: flex; position: fixed; inset: 0; overflow: hidden; color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      .w-photo { position: relative; flex: none; overflow: hidden; }
+      .w-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+      .w-text { padding: 16px 12px 12px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+      .w-live { align-self: flex-start; background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 9px; font-size: 11px; line-height: 13px; font-weight: 700; letter-spacing: 0.06em; }
+      .w-name { font-size: 30px; line-height: 34px; font-weight: 500; margin-top: 4px; }
+      .w-line { font-size: 14px; line-height: 20px; color: var(--ink-2); }
+      .w-small-line { font-size: 13px; line-height: 18px; color: var(--ink-2); }
+      .w-line-short { display: none; font-size: 12px; line-height: 16px; color: rgb(255 255 255 / 0.85); }
+      .w-rows { margin-top: 8px; display: none; flex-direction: column; gap: 5px; }
+      .w-rows div { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; line-height: 18px; border-top: 1px solid var(--line); padding-top: 5px; }
+      .w-rows span:last-child { color: var(--ink-2); text-align: right; }
+
+      /* small / watch: photo fills, name on scrim */
+      html[data-hatch-size="small"] .widget, html[data-hatch-size="watch"] .widget, html[data-hatch-size="watch_round"] .widget { flex-direction: column; }
+      html[data-hatch-size="small"] .w-photo, html[data-hatch-size="watch"] .w-photo, html[data-hatch-size="watch_round"] .w-photo { position: absolute; inset: 0; }
+      html[data-hatch-size="small"] .w-text, html[data-hatch-size="watch"] .w-text, html[data-hatch-size="watch_round"] .w-text {
+        position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 24px 14px; color: #fff;
+        background: linear-gradient(to top, rgb(0 0 0 / 0.68) 55%, transparent);
+      }
+      html[data-hatch-size="small"] .w-name, html[data-hatch-size="watch"] .w-name, html[data-hatch-size="watch_round"] .w-name { font-size: 22px; line-height: 28px; margin-top: 5px; }
+      html[data-hatch-size="small"] .w-line, html[data-hatch-size="watch"] .w-line, html[data-hatch-size="watch_round"] .w-line { display: none; }
+      html[data-hatch-size="small"] .w-line-short, html[data-hatch-size="watch"] .w-line-short, html[data-hatch-size="watch_round"] .w-line-short { display: block; }
+      html[data-hatch-size="small"] .w-small-line, html[data-hatch-size="small"] .w-rows,
+      html[data-hatch-size="watch"] .w-small-line, html[data-hatch-size="watch"] .w-rows,
+      html[data-hatch-size="watch_round"] .w-small-line, html[data-hatch-size="watch_round"] .w-rows { display: none; }
+      html[data-hatch-size="watch_round"] .w-text { padding-left: 34px; padding-right: 34px; text-align: center; align-items: center; }
+
+      /* medium: photo left, text right */
+      html[data-hatch-size="medium"] .widget { flex-direction: row; }
+      html[data-hatch-size="medium"] .w-photo { width: 42%; height: 100%; }
+      html[data-hatch-size="medium"] .w-text { flex: 1; justify-content: center; padding-right: 24px; }
+
+      /* large: photo top, text + rows below */
+      html[data-hatch-size="large"] .widget { flex-direction: column; }
+      html[data-hatch-size="large"] .w-photo { width: 100%; height: 33%; }
+      html[data-hatch-size="large"] .w-text { padding: 12px 24px 10px; }
+      html[data-hatch-size="large"] .w-name { font-size: 34px; line-height: 38px; }
+      html[data-hatch-size="large"] .w-rows { display: flex; margin-top: 6px; gap: 4px; }
+      html[data-hatch-size="large"] .w-rows div { font-size: 12px; line-height: 16px; padding-top: 4px; }
+      html[data-hatch-size="large"] .w-rows div:nth-child(4) { display: none; }
+    </style>
+  </head>
+  <body>
+
+    <!-- ================= APP ================= -->
+    <div class="app">
+      <main class="wrap">
+
+        <header class="page-head">
+          <div>
+            <h1>Agent &amp; Skin Registry</h1>
+            <p class="sub">One page that answers three questions separately — who the agent is, what their canon design is, and which skin file is actually live — so the three never get mixed again.</p>
+          </div>
+          <span class="stamp"><span class="dot" aria-hidden="true"></span>State verified Dec 14, 2026 · ~04:09 EST</span>
+        </header>
+
+        <!-- Live slot -->
+        <section class="live-slot" aria-label="The one live avatar slot">
+          <figure>
+            <img src="assets/yume-live.webp" alt="Yume's live avatar skin: platinum messy bob, smoked eyes, true-red lips, rhinestone-cross tank under a plaid vest, spiked choker, tattoo sleeves" />
+          </figure>
+          <div class="live-body">
+            <div class="live-kicker">
+              <span class="pill pill-live">● Live now — the one slot</span>
+              <span class="pill pill-quiet">1 of 1 in-app avatar slots</span>
+            </div>
+            <h2>Yume <span class="cid">yume · yumeArtOni — art desk</span></h2>
+            <p class="live-desc">Platinum messy bob, smoked lined eyes, true-red lips. CPR White retained — rhinestone-cross tank, plaid layer worn as a safety-pinned vest, spiked choker — with full tattoo sleeves. Waking video variant present. Picked as Option 1 of a 4-option set and confirmed in words against the crowned design.</p>
+            <dl class="facts">
+              <div>
+                <dt>Agent / seat</dt>
+                <dd>Muse seat, seated with Lum — PLAN_ONLY, speaks through Lum</dd>
+              </div>
+              <div>
+                <dt>Governing design</dt>
+                <dd>Final design <strong>crowned Dec 14, 02:17</strong> — Brody Dalle donor, MetaHuman / UE5 register</dd>
+              </div>
+              <div>
+                <dt>Skin file (live)</dt>
+                <dd><code>workspace/avatars/avatar-1797239289626476079-0.webp</code></dd>
+              </div>
+              <div>
+                <dt>Designated seat file</dt>
+                <dd><code>design-references/yume-seated-avatar-2026-12-14-final.png</code></dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <!-- The three things -->
+        <section class="trio" aria-label="The three things this registry keeps separate">
+          <article>
+            <h3>1 · Agent</h3>
+            <p>The brain — seat, lane, backend, authority. Skuld the agent really runs now, on the OpenAI sidecar.</p>
+          </article>
+          <article>
+            <h3>2 · Design</h3>
+            <p>The canon look — the crowned or sealed design a skin has to match. A design can exist with no skin live.</p>
+          </article>
+          <article>
+            <h3>3 · Skin</h3>
+            <p>The actual image file in the live in-app avatar slot. There is exactly one slot, so exactly one skin is ever live.</p>
+          </article>
+        </section>
+
+        <!-- Controls -->
+        <div class="controls">
+          <input type="search" id="q" placeholder="Search agents, seats, designs…" aria-label="Search the registry" />
+          <div class="chips" role="group" aria-label="Filter agents">
+            <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-filter="live" aria-pressed="false">Live slot</button>
+            <button type="button" class="chip" data-filter="Muse" aria-pressed="false">Muse seats</button>
+            <button type="button" class="chip" data-filter="sidecar" aria-pressed="false">OpenAI sidecar</button>
+            <button type="button" class="chip" data-filter="attention" aria-pressed="false">Needs attention</button>
+          </div>
+        </div>
+        <p class="count-line" id="countLine" aria-live="polite"></p>
+
+        <!-- Registry grid -->
+        <section class="grid" id="grid" aria-label="Agent registry">
+
+          <article class="card is-live" data-seat="Muse" data-name="yume art desk muse plan_only crowned brody dalle metahuman live">
+            <div class="card-top">
+              <img src="assets/yume-live.webp" alt="Yume's live skin" />
+              <div>
+                <h3>Yume</h3>
+                <div class="cid mono">yume · yumeArtOni</div>
+                <span class="pill pill-live">Live</span>
+              </div>
+            </div>
+            <dl>
+              <div><dt>Agent / seat</dt><dd>Muse seat, with Lum — PLAN_ONLY, art direction lane</dd></div>
+              <div><dt>Governing design</dt><dd>Final design crowned Dec 14 — Brody Dalle donor, MetaHuman/UE5 register</dd></div>
+              <div><dt>Skin on file</dt><dd><code>yume-seated-avatar-2026-12-14-final.png</code> — applied live, verified by avatar check this sitting</dd></div>
+            </dl>
+          </article>
+
+          <article class="card" data-seat="Muse" data-name="lum orchestrator muse cockpit boss master">
+            <div class="card-top">
+              <img src="assets/lum.jpg" alt="Lum's filed canon master design" />
+              <div>
+                <h3>Lum</h3>
+                <div class="cid mono">lum · orchestrator</div>
+                <span class="pill pill-quiet">Filed — not live</span>
+              </div>
+            </div>
+            <dl>
+              <div><dt>Agent / seat</dt><dd>Muse cockpit — the boss, the only conversational seat</dd></div>
+              <div><dt>Governing design</dt><dd>Lum master v1 — <code>cast-agents/lum-master-2026-12-13/</code></dd></div>
+              <div><dt>Skin on file</dt><dd>Filed masters and refs. Her crowned face held the header avatar earlier tonight (02:02) — superseded by Yume's live skin at 04:08</dd></div>
+            </dl>
+          </article>
+
+          <article class="card" data-seat="sidecar" data-name="urd doctor goddess sidecar openai medical evidence sealed">
+            <div class="card-top">
+              <img src="assets/urd.jpg" alt="Urd's sealed seated avatar design" />
+              <div>
+                <h3>Urd</h3>
+                <div class="cid mono">urdDoctorGoddess · doctor</div>
+                <span class="pill pill-on">Sidecar · enabled</span>
+              </div>
+            </div>
+            <dl>
+              <div><dt>Agent / seat</dt><dd>OpenAI sidecar — enabled, verified live Dec 14, 01:58. Text seat: no in-app skin slot</dd></div>
+              <div><dt>Governing design</dt><dd>Sealed design, Dec 5–7</dd></div>
+              <div><dt>Skin on file</dt><dd><code>urd-seated-avatar-sealed-2026-12-05.webp</code>; master in <code>cast-agents/urd-master-2026-12-13/</code></dd></div>
+            </dl>
+          </article>
+
+          <article class="card" data-seat="sidecar" data-flag="attention" data-name="skuld research sidecar openai no approved design yet open">
+            <div class="card-top">
+              <div class="no-design">No approved design</div>
+              <div>
+                <h3>Skuld</h3>
+                <div class="cid mono">skuldResearch · R&amp;D</div>
+                <span class="pill pill-on">Sidecar · enabled</span>
+                <span class="pill pill-warn">No design yet</span>
+              </div>
+            </div>
+            <dl>
+              <div><dt>Agent / seat</dt><dd>OpenAI sidecar — enabled, verified live Dec 14, 01:58. Text seat: no in-app skin slot</dd></div>
+              <div><dt>Governing design</dt><dd><strong>None approved yet</strong> — her file is spec / open status only; no rig, no sprites</dd></div>
+              <div><dt>Skin on file</dt><dd>None seated — and the registry says so plainly rather than implying one</dd></div>
+            </dl>
+          </article>
+
+          <article class="card" data-seat="sidecar" data-flag="attention" data-name="belldandy secretary sidecar openai quarantined crowned victorian placeholder not canon">
+            <div class="card-top">
+              <img src="assets/belldandy.jpg" alt="Belldandy's crowned sealed design" />
+              <div>
+                <h3>Belldandy</h3>
+                <div class="cid mono">belldandySecretary · secretary</div>
+                <span class="pill pill-warn">Sidecar · quarantined</span>
+              </div>
+            </div>
+            <dl>
+              <div><dt>Agent / seat</dt><dd>OpenAI sidecar — built, <strong>quarantined</strong>. Release = Urd receipt + Professor Crown; not lifted</dd></div>
+              <div><dt>Governing design</dt><dd>Crowned Dec 5 — dark Victorian corset gown, white hip wings, Darkness-line body, no tattoos</dd></div>
+              <div><dt>Skin on file</dt><dd><code>belldandy-sealed-design-2026-12-05.webp</code></dd></div>
+            </dl>
+            <p class="warn"><strong>Warning:</strong> the Dec 5 working seat (anchored regen, Option 2) is a <strong>placeholder, not canon</strong> — it carries Urd-trait contamination. Never present it as her design.</p>
+          </article>
+
+          <article class="card" data-seat="forge" data-name="aka red oni twin mai forge github sealed cathedral">
+            <div class="card-top">
+              <img src="assets/aka.jpg" alt="Aka's sealed canon final design" />
+              <div>
+                <h3>Aka / Red Oni</h3>
+                <div class="cid mono">twin · Mai basis</div>
+                <span class="pill pill-quiet">Filed — not live</span>
+              </div>
+            </div>
+            <dl>
+              <div><dt>Agent / seat</dt><dd>Canon seat on the GitHub Forge; no live worker (activeOniWorkers = 0)</dd></div>
+              <div><dt>Governing design</dt><dd>Sealed — master v4 crowned Dec 11; governing anchor is the realistic Cathedral render</dd></div>
+              <div><dt>Skin on file</dt><dd><code>aka-canon-final-2026-12-05.webp</code>; live seatings Dec 12–13 were per-sitting picks (see red-oni.md log)</dd></div>
+            </dl>
+          </article>
+
+          <article class="card" data-seat="forge" data-name="aoi blue oni twin cammy forge github sealed">
+            <div class="card-top">
+              <img src="assets/aoi.jpg" alt="Aoi's sealed canon final design" />
+              <div>
+                <h3>Aoi / Blue Oni</h3>
+                <div class="cid mono">twin · Cammy basis</div>
+                <span class="pill pill-quiet">Filed — not live</span>
+              </div>
+            </div>
+            <dl>
+              <div><dt>Agent / seat</dt><dd>Canon seat on the GitHub Forge; no live worker</dd></div>
+              <div><dt>Governing design</dt><dd>Sealed canon final, Dec 5</dd></div>
+              <div><dt>Skin on file</dt><dd><code>aoi-canon-final-2026-12-05.webp</code>; master in <code>cast-agents/aoi-master-2026-12-13/</code></dd></div>
+            </dl>
+          </article>
+
+          <article class="card" data-seat="none" data-name="shitsuki harness pet oni supporting cast ref sheet">
+            <div class="card-top">
+              <img src="assets/shitsuki.jpg" alt="Shitsuki reference sheet" />
+              <div>
+                <h3>Shitsuki</h3>
+                <div class="cid mono">harness pet Oni</div>
+                <span class="pill pill-quiet">Supporting cast</span>
+              </div>
+            </div>
+            <dl>
+              <div><dt>Agent / seat</dt><dd>No seat — supporting cast</dd></div>
+              <div><dt>Governing design</dt><dd>Reference sheet only</dd></div>
+              <div><dt>Skin on file</dt><dd><code>blue-oni-ref-shitsuki-sheet-2026-12-05.png</code>, <code>lum-ref-shitsuki-sheet-2026-12-05.png</code></dd></div>
+            </dl>
+          </article>
+
+        </section>
+        <p class="empty-note" id="emptyNote">No agents match that filter. Clear the search or pick “All”.</p>
+
+        <!-- Accordions -->
+        <div class="stack">
+          <details class="acc">
+            <summary>Change log — newest first <span class="chev" aria-hidden="true">›</span></summary>
+            <div class="acc-body">
+              <ol class="log">
+                <li>
+                  <span class="when">Dec 14, ~04:08 EST</span>
+                  <p><strong>Yume final skin set LIVE</strong> (pinup desk chat). The Professor picked Option 1 of 4 from the crowned Brody final design, confirmed against the set in words; applied, then verified again by avatar check at 04:09 in the orchestrator chat — file and visual description match the crowned design. Supersedes every earlier live skin, including Lum's header seat earlier tonight.</p>
+                </li>
+                <li>
+                  <span class="when">Dec 14, 02:17 EST</span>
+                  <p><strong>Yume final design CROWNED</strong> — Brody Dalle donor, MetaHuman register. Settles the Dec 13 register tension: she converts; she is not the anime exception. Seated skin file designated in yume.md; rig package built (17-layer PSD; .moc3 pending the batched Win/Mac Cubism sitting).</p>
+                </li>
+                <li>
+                  <span class="when">Dec 14, 01:58 EST</span>
+                  <p><strong>Goddess sidecar verified</strong> — Urd and Skuld seats live on OpenAI; Belldandy built but quarantined (an ask for her makes no API call, by design).</p>
+                </li>
+                <li>
+                  <span class="when">Dec 14, 01:21 EST</span>
+                  <p><strong>Yume MetaHuman pass</strong> generated in the main chat (“that's what I want”) — a candidate at the time. Its register is the one the 02:17 crown adopted, but the crowned plates govern, not this pass.</p>
+                </li>
+                <li>
+                  <span class="when">Dec 13, 21:32 EST</span>
+                  <p><strong>Yume atelier v2 seated</strong> (<code>yume-seated-avatar-2026-12-13-v2.webp</code>), superseding v1 the same evening. Both superseded Dec 14 by the crowned final skin.</p>
+                </li>
+                <li>
+                  <span class="when">Dec 5, 2026</span>
+                  <p><strong>Designs sealed / crowned</strong> for Urd, Belldandy, Aka, and Aoi. Belldandy's working-seat placeholder flagged NOT canon the same evening.</p>
+                </li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="acc">
+            <summary>The standing protocol — 5 rules <span class="chev" aria-hidden="true">›</span></summary>
+            <div class="acc-body">
+              <ol class="rules">
+                <li><strong>One registry.</strong> The registry file is updated in the same sitting as any seat, skin, or design change — never later, never from memory.</li>
+                <li><strong>Three columns, never merged.</strong> Agent (backend), design (canon look), and skin (live file) are logged separately; a change to one never silently implies another.</li>
+                <li><strong>LIVE means verified.</strong> Only a fresh avatar check in that sitting can mark the live row. Chat claims, screenshots, and older verifications are evidence, not the mark.</li>
+                <li><strong>No bare numbers.</strong> A skin is applied only after the set and the exact item are confirmed in words — never an option number alone.</li>
+                <li><strong>Superseded stays on file.</strong> Old skins are never deleted; their line is marked superseded with the date, so “which one is current?” always has exactly one answer per agent.</li>
+              </ol>
+            </div>
+          </details>
+        </div>
+
+        <footer class="foot">
+          <p>Source of truth: <code>~/workspace/cast-agents/AGENT-AND-SKIN-REGISTRY.md</code> — this page is its glanceable face. Each agent's own file in <code>cast-agents/</code> stays their detailed record.</p>
+          <p>An agent switch never changes the skin. A skin changes only when the exact item is named in words, applied, verified, and logged — one line, same sitting.</p>
+        </footer>
+
+      </main>
+    </div>
+
+    <!-- ================= WIDGET ================= -->
+    <section class="widget" aria-label="Live avatar slot">
+      <div class="w-photo">
+        <img src="assets/yume-live.webp" alt="" />
+      </div>
+      <div class="w-text">
+        <span class="w-live">● LIVE SLOT</span>
+        <div class="w-name">Yume</div>
+        <div class="w-line">Crowned final skin — Brody design, MetaHuman register</div>
+        <div class="w-line-short">Crowned final skin</div>
+        <div class="w-small-line">Verified Dec 14, 2026 · 04:09 EST</div>
+        <div class="w-rows">
+          <div><span>Lum</span><span>Filed — not live</span></div>
+          <div><span>Urd · Skuld</span><span>Sidecar text seats</span></div>
+          <div><span>Belldandy</span><span>Quarantined</span></div>
+          <div><span>Aka · Aoi</span><span>Designs sealed, filed</span></div>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        var grid = document.getElementById('grid');
+        var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+        var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+        var q = document.getElementById('q');
+        var countLine = document.getElementById('countLine');
+        var emptyNote = document.getElementById('emptyNote');
+        var filter = 'all';
+
+        function matches(card) {
+          if (filter === 'live' && !card.classList.contains('is-live')) return false;
+          if (filter === 'Muse' && card.getAttribute('data-seat') !== 'Muse') return false;
+          if (filter === 'sidecar' && card.getAttribute('data-seat') !== 'sidecar') return false;
+          if (filter === 'attention' && card.getAttribute('data-flag') !== 'attention') return false;
+          var term = q.value.trim().toLowerCase();
+          if (term) {
+            var hay = (card.getAttribute('data-name') + ' ' + card.textContent).toLowerCase();
+            if (hay.indexOf(term) === -1) return false;
+          }
+          return true;
+        }
+
+        function render() {
+          var shown = 0;
+          cards.forEach(function (card) {
+            var ok = matches(card);
+            card.style.display = ok ? '' : 'none';
+            if (ok) shown++;
+          });
+          countLine.textContent = 'Showing ' + shown + ' of ' + cards.length + ' registry entries · 1 live slot';
+          emptyNote.style.display = shown === 0 ? 'block' : 'none';
+        }
+
+        chips.forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            filter = chip.getAttribute('data-filter');
+            chips.forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+            render();
+          });
+        });
+        q.addEventListener('input', render);
+        render();
+      })();
+    </script>
+  </body>
+</html>

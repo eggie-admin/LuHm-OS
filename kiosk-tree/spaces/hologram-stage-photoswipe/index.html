@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><link rel="icon" href="data:,">
+<title>Hologram Stage — PhotoSwipe</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.css">
+<script src="https://cdn.jsdelivr.net/npm/photoswipe@5.4.4/dist/photoswipe.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<style>
+:root{--bg:#070a14;--bg2:#0e1628;--glass:rgba(255,255,255,.09);--glass2:rgba(255,255,255,.14);--line:rgba(255,255,255,.18);--text:#eef6ff;--muted:#9fb3c8;--cyan:#22d3ee;--gold:#f5c451;--pink:#f472b6;--accent:#22d3ee;--radius:22px}
+@media(prefers-color-scheme:light){:root{--bg:#dbeafe;--bg2:#fef3c7;--glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.75);--line:rgba(15,23,42,.12);--text:#0f172a;--muted:#475569}}
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(800px 500px at 20% 0%,#164e63,var(--bg) 55%),linear-gradient(180deg,var(--bg),var(--bg2));color:var(--text);min-height:100dvh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{min-height:44px;min-width:44px}
+#layer-bed{position:fixed;inset:0;z-index:0;background:radial-gradient(600px 300px at 80% 20%,rgba(34,211,238,.25),transparent 60%),radial-gradient(500px 400px at 10% 90%,rgba(244,114,182,.18),transparent 60%);pointer-events:none}
+#layer-bed:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,transparent 55%,black 100%)}
+#layer-parallax{position:fixed;inset:-30px;z-index:1;pointer-events:none;transition:transform .35s ease-out}
+.orb{position:absolute;border-radius:50%;filter:blur(1px);opacity:.5}.o1{width:180px;height:180px;left:6%;top:18%;background:radial-gradient(circle,var(--cyan),transparent 70%)}.o2{width:120px;height:120px;right:8%;top:32%;background:radial-gradient(circle,var(--gold),transparent 70%)}.o3{width:90px;height:90px;left:60%;bottom:18%;background:radial-gradient(circle,var(--pink),transparent 70%)}
+.wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:16px 14px 130px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px}
+.top>div:first-child{min-width:0;flex:1 1 260px}
+#clock{white-space:normal;text-align:center;max-width:180px;line-height:1.3}
+.xmb{display:flex;gap:6px;overflow-x:auto;padding:12px;margin:16px 0 4px;scrollbar-width:none}.xmb::-webkit-scrollbar{display:none}
+.xmb button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;background:transparent;border:0;color:var(--text);font-size:11px;font-weight:800;cursor:pointer;padding:6px 10px;border-radius:14px;min-width:72px}.xmb button span:first-child{font-size:24px}.xmb button.active{background:var(--glass2);outline:1px solid var(--line)}
+.live2d-box{margin-top:14px;border:1px dashed var(--line);border-radius:16px;padding:12px;background:rgba(0,0,0,.16)}
+#live2d-stage{position:relative;height:150px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+#l2d-head{width:110px;height:110px;border-radius:50% 50% 46% 46%;background:linear-gradient(180deg,#fde68a 0 28%,#ffe4e6 28%);position:relative;transition:transform .18s ease-out;box-shadow:inset 0 -10px 20px rgba(0,0,0,.12)}
+.eye{position:absolute;top:52px;width:16px;height:20px;background:white;border-radius:50%;overflow:hidden}.eye i{position:absolute;width:8px;height:8px;background:#111827;border-radius:50%;left:4px;top:6px}.eye.l{left:26px}.eye.r{right:26px}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12px}.pipe b{background:var(--glass2);border:1px solid var(--line);padding:7px 9px;border-radius:999px}.pipe span{opacity:.7}
+h1{font-size:28px;line-height:.95;margin:4px 0 6px;letter-spacing:-.03em}h1 span{color:var(--accent)}
+.sub{color:var(--muted);font-size:14px;line-height:1.45;max-width:560px}
+.badge{font-size:11px;letter-spacing:.14em;font-weight:800;border:1px solid var(--line);padding:8px 10px;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);white-space:nowrap}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border-radius:var(--radius);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.drift{animation:drift 5s ease-in-out infinite}.drift2{animation:drift 6.5s ease-in-out infinite reverse}
+/* MAIN STAGE — real Lum in scene */
+.stage-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin:20px 2px 10px}
+.stage{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(700px 340px at 50% 0%,#1e3a5f,#0a1120 70%);box-shadow:0 24px 50px rgba(0,0,0,.35)}
+#stage-canvas{width:100%;height:500px;display:block}
+@media(max-width:600px){#stage-canvas{height:430px}}
+.stage-ui{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+.stage-tag{font-size:11px;font-weight:900;letter-spacing:.08em;background:rgba(6,16,26,.78);color:#cffafe;border:1px solid rgba(165,243,252,.35);padding:7px 10px;border-radius:999px;backdrop-filter:blur(8px)}
+.stage-tag b{color:var(--gold)}
+#stage-status{position:absolute;top:10px;left:10px;font-size:11px;font-weight:900;letter-spacing:.08em;background:rgba(6,16,26,.78);color:#a5f3fc;border:1px solid rgba(165,243,252,.35);padding:7px 10px;border-radius:999px}
+.checks{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0}
+.checks li{font-size:12px;font-weight:700;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:8px 11px;backdrop-filter:blur(10px)}
+.checks li b{color:#4ade80;margin-right:4px}
+.checks li.warn b{color:var(--gold)}
+/* gallery */
+.gallery-head{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 10px}
+.gallery{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;scrollbar-width:none}.gallery::-webkit-scrollbar{display:none}
+.slide{flex:0 0 72%;max-width:340px;scroll-snap-align:start;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000;cursor:pointer;text-align:left;padding:0;color:white;position:relative}
+.slide img{width:100%;height:190px;object-fit:cover;display:block}.slide figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-weight:700;font-size:14px}
+.slide small{display:block;font-weight:500;opacity:.8}
+.pager-nav{display:flex;gap:8px;margin:16px 0 10px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:1;border-radius:999px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px);color:var(--text);font-weight:800;font-size:13px;padding:0 10px;cursor:pointer;white-space:nowrap}.chip.active{background:var(--text);color:var(--bg)}
+.pager{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 8px}.pager::-webkit-scrollbar{display:none}
+.panel{flex:0 0 88%;max-width:520px;scroll-snap-align:start;padding:18px;max-height:460px;overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:760px){.panel{flex-basis:46%}.slide{flex-basis:31%}}
+.panel h2{margin:0 0 4px;font-size:20px}.panel p{color:var(--muted);font-size:14px;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border-radius:999px;border:1px solid var(--line);background:var(--glass2);color:var(--text);padding:0 16px;font-weight:800;cursor:pointer}.btn.primary{background:var(--accent);color:#082f3a;border-color:transparent}
+input[type=range]{width:100%;accent-color:var(--accent);height:36px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}.kv b{color:var(--accent);text-align:right}
+.swatch{width:52px;height:52px;border-radius:16px;border:2px solid white;cursor:pointer}
+.status{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.dot{width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.15);flex:none}
+.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px;background:rgba(0,0,0,.18);padding:10px;border-radius:12px}
+/* hologram follower */
+#holo-wrap{position:fixed;z-index:50;width:168px;height:210px;pointer-events:none;left:0;top:0;will-change:transform;filter:drop-shadow(0 0 18px rgba(34,211,238,.45))}
+#holo-canvas{width:168px;height:168px;display:block}
+#holo-label{margin:-8px auto 0;width:max-content;max-width:160px;text-align:center;font-size:10px;letter-spacing:.12em;font-weight:900;background:rgba(8,20,30,.72);color:#a5f3fc;border:1px solid rgba(165,243,252,.35);padding:6px 8px;border-radius:999px;backdrop-filter:blur(8px)}
+#trail{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}.spark{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--cyan);opacity:.7;animation:fade .9s forwards}@keyframes fade{to{transform:translateY(14px) scale(.2);opacity:0}}
+.bottombar{position:fixed;left:12px;right:12px;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px);z-index:40;display:flex;justify-content:space-between;align-items:center;padding:10px 12px}
+.bottombar button{border-radius:999px;padding:0 16px;font-weight:900}
+@media(max-width:600px){#holo-wrap{scale:.62;opacity:.94}}
+@media(prefers-reduced-motion:reduce){.drift,.drift2{animation:none}}
+</style></head>
+<body>
+<div id="layer-bed"></div><div id="layer-parallax"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<div id="trail"></div>
+<div id="holo-wrap"><canvas id="holo-canvas" width="336" height="336"></canvas><div id="holo-label">LUM • CAST STUDIO<br><span id="holo-state">LOADING MODEL…</span></div></div>
+
+<div class="wrap">
+<header class="top"><div><div class="badge">✦ 4 × 4 • FLOATING GLASS • DRAFT / TESTING</div><h1>Hologram Stage<br><span>PhotoSwipe</span></h1><p class="sub">The real Lum — Geoffrey's own rigged Cast Studio model, her own animation clip playing — standing in the Detroit River Bar, not floating in a void. Her original GLB materials, untouched: the hologram lives in the ring, scanlines and glow around her. The mini-Lum chases your pointer; tap any slide for the PhotoSwipe zoom gallery.</p></div><div class="badge" id="clock">● HARNESS · PROTOTYPE / SIMULATED</div></header>
+<div class="xmb glass" role="navigation" aria-label="XMB Cross Media Bar">
+<button class="xmb-btn active" data-i="0"><span>▶️</span>Transport</button>
+<button class="xmb-btn" data-i="1"><span>🎨</span>Skin</button>
+<button class="xmb-btn" data-i="2"><span>⏱️</span>Timing</button>
+<button class="xmb-btn" data-i="3"><span>🧬</span>Harness</button>
+<button class="xmb-btn" data-i="1"><span>👧</span>Live2D</button>
+<button class="xmb-btn" data-i="3"><span>☁️</span>Pipeline</button>
+</div>
+<p style="font-size:12px;color:var(--muted);margin:6px 2px 0">XMB Cross Media Bar — horizontal categories, vertical options inside each glass panel below. Kodi / XMB lineage. Behind it: Python-mutation + NPM backend servlets (one job per servlet, behind reverse proxy).</p>
+
+<div class="stage-head"><strong>Main Stage — Lum, live in the Detroit River Bar</strong><span style="color:var(--muted);font-size:13px">Rigged • Animated • In a scene</span></div>
+<div class="stage">
+<canvas id="stage-canvas" width="1100" height="1000"></canvas>
+<div id="stage-status">● LOADING LUM…</div>
+<div class="stage-ui"><span class="stage-tag">MODEL <b>Lum_cast_studio.glb</b></span><span class="stage-tag">SCENE <b>detroit-river-bar.glb</b></span><span class="stage-tag">CLIP <b>Armature|clip0|baselayer</b></span></div>
+</div>
+<ul class="checks" aria-label="Stage checklist">
+<li><b>✓</b>Rigged — skin + armature in the GLB</li>
+<li><b>✓</b>Animated — her embedded clip plays on a loop</li>
+<li><b>✓</b>In a scene — Detroit River Bar, floor under her feet</li>
+<li><b>✓</b>Grounded — stage platform + contact shadow</li>
+<li><b>✓</b>Original materials — no emissive override, no transparency wash</li>
+<li class="warn"><b>◐</b>Body alignment — FO4 CBBE BodySlide haul, TESTING lane (Harness panel)</li>
+</ul>
+
+<div class="gallery-head"><strong>Layer 3 — Gallery</strong><span style="color:var(--muted);font-size:13px">Tap to zoom • Pinch • Flick</span></div>
+<div class="gallery" id="gallery">
+<a class="slide" href="assets/slide-1.jpg" data-pswp-width="1200" data-pswp-height="800"><img src="assets/slide-1.jpg" alt="Abstract hologram stage with glowing ring"><figcaption>01 — Stage Bed<small>Scene bed + grid floor</small></figcaption></a>
+<a class="slide" href="assets/slide-2.jpg" data-pswp-width="1200" data-pswp-height="800"><img src="assets/slide-2.jpg" alt="Purple neon hologram rings"><figcaption>02 — Neon Bloom<small>Staging textures</small></figcaption></a>
+<a class="slide" href="assets/slide-3.jpg" data-pswp-width="1200" data-pswp-height="800"><img src="assets/slide-3.jpg" alt="Teal hologram figure study"><figcaption>03 — Holo Study<small>Transparency + scanlines</small></figcaption></a>
+<a class="slide" href="assets/slide-4.jpg" data-pswp-width="1200" data-pswp-height="800"><img src="assets/slide-4.jpg" alt="Warm prism stage visual"><figcaption>04 — Prism Warm<small>Light leak layer</small></figcaption></a>
+<a class="slide" href="assets/slide-5.jpg" data-pswp-width="1200" data-pswp-height="800"><img src="assets/slide-5.jpg" alt="Blue and pink wave stage"><figcaption>05 — Wave Field<small>Parallax texture</small></figcaption></a>
+<a class="slide" href="assets/slide-6.jpg" data-pswp-width="1200" data-pswp-height="800"><img src="assets/slide-6.jpg" alt="Green orbit stage visual"><figcaption>06 — Orbit<small>Idle drift test</small></figcaption></a>
+</div>
+<p class="hint">Engine note: <b>PhotoSwipe v5</b> (MIT, npm) drives this gallery — pinch zoom, pan, flick to advance, GPU transforms, phone-first. <b>Embla</b> is noted in the Harness panel as the headless carousel alternative if we need a custom pager engine later.</p>
+
+<nav class="pager-nav" id="pagerNav">
+<button class="chip active" data-i="0">Transport</button><button class="chip" data-i="1">Skin</button><button class="chip" data-i="2">Timing</button><button class="chip" data-i="3">Harness</button>
+</nav>
+
+<div class="pager" id="pager">
+<section class="panel glass drift"><h2>🚀 Transport</h2><p>Layer 4 GUI 1 of 4 — filled. Controls the stage clock and Lum's state. Options scroll up / down inside this glass only.</p><div class="kv"><span>Stage clock</span><b id="timeRead">00:00.0</b></div><div class="kv"><span>State</span><b id="playState">PAUSED</b></div><div class="kv"><span>Lum's clip</span><b>PLAYING · LOOP</b></div><div class="kv"><span>Loop</span><b>24.4s bed</b></div><div class="row"><button class="btn primary" id="playBtn">▶ Play</button><button class="btn" id="rewBtn">⟲ Restart</button><button class="btn" id="followBtn">◎ Follow: ON</button></div><div class="hint">Motion 1: swipe ◀ ▶ between GUIs. Motion 4: when Follow is ON, mini-Lum chases the pointer with smooth lag + spark trail. Her animation clip runs independent of the bed clock — she never freezes mid-pose.</div></section>
+
+<section class="panel glass drift2"><h2>🎨 Skin / Style + Live2D</h2><p>Layer 4 GUI 2 of 4 — filled. Winamp logic — one engine, swappable skins. Pick an accent: the stage ring, platform glow and page accent re-tint instantly. Lum's own materials never change.</p>
+<div class="live2d-box"><strong>Priority 2 — Live2D Lum (prototype / test model)</strong><p style="margin:6px 0">Always wanted right under the 3D hologram (Priority 1). Engine: <b>pixi-live2d-display</b> (PixiJS) — separate cubism2 + cubism4 bundles, runs old Cubism 2 <i>.moc</i> AND modern Cubism 4 <i>.moc3</i>. This spot is a labelled prototype/test model — not a final canon model. Destiny Child-derived models are private reference only, never public.</p><div id="live2d-stage"><div id="l2d-head"><div class="eye l"><i id="eyeL"></i></div><div class="eye r"><i id="eyeR"></i></div><div style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:18px;height:8px;border-bottom:3px solid #be123c;border-radius:50%"></div><div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;letter-spacing:.1em">LIVE2D TEST</div></div></div><p style="font-size:12px;margin:8px 0 0">👀 Her eyes &amp; head follow your pointer — same harness signal as the 3D hologram. Real .moc/.moc3 swaps into this exact spot later.</p></div><div class="row"><button class="swatch" data-accent="#22d3ee" style="background:#22d3ee" aria-label="Cyan skin"></button><button class="swatch" data-accent="#f5c451" style="background:#f5c451" aria-label="Gold skin"></button><button class="swatch" data-accent="#f472b6" style="background:#f472b6" aria-label="Pink skin"></button><button class="swatch" data-accent="#a78bfa" style="background:#a78bfa" aria-label="Violet skin"></button></div><div class="kv"><span>Glass blur</span><b>18px</b></div><div class="kv"><span>Current skin</span><b id="skinName">Cyan Holo</b></div><div class="kv"><span>Parallax lean</span><b>ON</b></div><p>Motion 2: move pointer — background orbs lean opposite, glass catches light. Motion 3: every panel floats on its own idle drift.</p></section>
+
+<section class="panel glass"><h2>⏱️ Timing / Sync</h2><p>Layer 4 GUI 3 of 4 — filled. The sealed pattern: poll + dead reckoning, one clock. Dial the offset by ear — Lum's bob syncs to it.</p><label style="font-weight:800;font-size:14px">Sync offset <span id="offsetRead">+0.00s</span></label><input type="range" id="offset" min="-1000" max="1000" value="0" step="50"><div class="kv"><span>Poll rate</span><b>100ms</b></div><div class="kv"><span>Lag comp</span><b>250ms</b></div><div class="kv"><span>Follower lag</span><b id="lagRead">0.08 lerp</b></div><label style="font-weight:800;font-size:14px">Follower smoothness</label><input type="range" id="lag" min="3" max="20" value="8"><div class="hint">Slower = dreamier GeoCities trail. Faster = tight tracking.</div></section>
+
+<section class="panel glass drift"><h2>🧬 System Harness</h2><p>Layer 4 GUI 4 of 4 — filled. Every layer, motion &amp; engine — live status.</p>
+<div class="status"><span class="dot"></span><span><b>Layer 1</b> — Scene bed</span><b style="margin-left:auto">OK</b></div>
+<div class="status"><span class="dot"></span><span><b>Layer 2</b> — Parallax textures</span><b style="margin-left:auto">OK</b></div>
+<div class="status"><span class="dot"></span><span><b>Layer 3</b> — PhotoSwipe gallery + main stage</span><b style="margin-left:auto">OK</b></div>
+<div class="status"><span class="dot"></span><span><b>Layer 4</b> — Glass + real Lum (GLB)</span><b style="margin-left:auto" id="harnessState">LOADING</b></div>
+<div class="kv"><span>Model</span><b>Lum_cast_studio.glb · 8.8 MB</b></div>
+<div class="kv"><span>Rig</span><b>Skin + armature · clip plays via AnimationMixer</b></div>
+<div class="kv"><span>Scene</span><b>detroit-river-bar.glb · floor at y=0</b></div>
+<div class="kv"><span>Materials</span><b>Original GLB — no override, no wash</b></div>
+<div class="kv"><span>On the shelf</span><b>lum_txtr.glb · 114 MB high-poly — not bundled</b></div>
+<strong style="display:block;margin-top:14px">Canvas / alignment settings (shared)</strong>
+<div class="kv"><span>Renderer</span><b>Three.js WebGL · antialias · DPR ≤ 2</b></div>
+<div class="kv"><span>Camera</span><b>FOV 40° · Lum framed full-figure</b></div>
+<div class="kv"><span>Ground rule</span><b>Feet at y=0 · bar floor aligned to y=0</b></div>
+<div class="kv"><span>Body alignment base</span><b>FO4 CBBE via BodySlide (below)</b></div>
+<strong style="display:block;margin-top:14px">Bodies — Fallout 4 / BodySlide haul</strong>
+<p style="font-size:13px">On disk at <b>lum-character/nexus-haul/</b> (pulled Dec 1, TESTING lane only — nothing published or merged to canon):</p>
+<div class="kv"><span>Base body</span><b>SoftBody-FO4 — CBBE BodySlide project (.osd + .nif) + physics</b></div>
+<div class="kv"><span>Presets</span><b>235 FO4 CBBE BodySlide preset XMLs</b></div>
+<div class="kv"><span>Also on disk</span><b>BodySlide v6.2.0 source · FSMP 4.1.1 · OpenCBP FO4 · Dizona body · stocking outfit</b></div>
+<div class="kv"><span>Alignment path</span><b>Preset XML → BodySlide shape → PyNifly → Blender → GLB rig</b></div>
+<p style="font-size:12px">Nexus-login items stay <b>gated — Geoffrey's manual download only</b>: CBBE installer (FO4 mods/15), BodySlide compiled binary (mods/25), OCBP LPCE, LooksMenu, MCM. Nothing was pulled from unofficial mirrors.</p>
+<strong style="display:block;margin-top:14px">Engines</strong>
+<div class="kv"><span>Gallery engine</span><b>PhotoSwipe 5.4.4</b></div><div class="kv"><span>Alternative noted</span><b>Embla (headless)</b></div><div class="kv"><span>Renderer</span><b>Three.js WebGL + GLTFLoader</b></div><div class="kv"><span>Live2D engine</span><b>pixi-live2d-display</b></div><div class="kv"><span>Cubism</span><b>2 (.moc) + 4 (.moc3)</b></div>
+<strong style="display:block;margin-top:14px">Serving pipeline — where the 3D files live</strong>
+<div class="pipe"><b>Google Drive — 3D file server (interim, solo, light traffic)</b><span>→ rsync →</span><b>GitHub workspace remote</b><span>→</span><b>Cloudflare — serving only</b></div>
+<p style="font-size:12px">Drive holds the 3D files and is not the authority — GitHub is. The two GLBs on this stage were rsynced from that chain into this page's own assets so she loads same-origin. Cloudflare never authors, only serves. Backend: Python-mutation servlets + NPM servlets behind the XMB, one job per unit.</p>
+<p class="hint">Honest label: the GLB on stage is Geoffrey's crowned <b>working</b> Cast Studio model — rigged and animated, original materials. The canon design sheets (Midnight 1996, neon rebel) remain the design canon she is judged against.</p></section>
+</div>
+</div>
+
+<div class="bottombar glass"><button class="btn" id="prevBtn">◀ Prev GUI</button><span id="pageRead" style="font-weight:900;font-size:13px">1 / 4 · Transport</span><button class="btn primary" id="nextBtn">Next ▶</button></div>
+
+<script>
+// PhotoSwipe
+try{var lightbox=new PhotoSwipeLightbox({gallery:'#gallery',children:'a.slide',pswpModule:PhotoSwipe,bgOpacity:.92});lightbox.init();}catch(e){console.warn(e)}
+// Pager
+var pager=document.getElementById('pager'),chips=[].slice.call(document.querySelectorAll('.chip')),names=['Transport','Skin / Style','Timing / Sync','Harness'],idx=0;
+function go(i){idx=Math.max(0,Math.min(3,i));pager.scrollTo({left:pager.children[idx].offsetLeft-14,behavior:'smooth'});sync()}
+function sync(){chips.forEach(function(c,j){c.classList.toggle('active',j===idx)});document.getElementById('pageRead').textContent=(idx+1)+' / 4 · '+names[idx]}
+pager.addEventListener('scroll',function(){var w=pager.children[0].offsetWidth+14;var n=Math.round(pager.scrollLeft/w);if(n!==idx){idx=n;sync()}},{passive:true});
+chips.forEach(function(c){c.onclick=function(){go(+c.dataset.i)}});
+var xmbBtns=[].slice.call(document.querySelectorAll('.xmb-btn'));xmbBtns.forEach(function(b){b.onclick=function(){go(+b.dataset.i);xmbBtns.forEach(function(x){x.classList.remove('active')});b.classList.add('active')}});
+document.getElementById('prevBtn').onclick=function(){go(idx-1)};document.getElementById('nextBtn').onclick=function(){go(idx+1)};
+// Transport clock
+var playing=false,startAt=0,elapsed=0;
+var playBtn=document.getElementById('playBtn');
+function fmt(t){var m=Math.floor(t/60),s=(t%60).toFixed(1);return String(m).padStart(2,'0')+':'+String(s).padStart(4,'0')}
+setInterval(function(){if(playing)elapsed=(performance.now()-startAt)/1000;document.getElementById('timeRead').textContent=fmt(elapsed%24.4)},100);
+function setState(s){document.getElementById('holo-state').textContent=s;document.getElementById('harnessState').textContent=s.split(' ')[0];document.getElementById('playState').textContent=playing?'PLAYING':'PAUSED'}
+playBtn.onclick=function(){playing=!playing;if(playing){startAt=performance.now()-elapsed*1000;playBtn.textContent='⏸ Pause';setState('PLAYING / FOLLOWING YOU')}else{playBtn.textContent='▶ Play';setState('IDLE / FOLLOWING YOU')}};
+document.getElementById('rewBtn').onclick=function(){elapsed=0;startAt=performance.now()};
+// Skin — tints ring / platform glow ONLY, never Lum's materials
+window.__glowMats=[];
+document.querySelectorAll('.swatch').forEach(function(b){b.onclick=function(){document.documentElement.style.setProperty('--accent',b.dataset.accent);var n={'#22d3ee':'Cyan Holo','#f5c451':'Bone & Gold','#f472b6':'Pink Neon','#a78bfa':'Violet Holo'}[b.dataset.accent];document.getElementById('skinName').textContent=n;window.__glowMats.forEach(function(m){m.color.set(b.dataset.accent)})}});
+// Timing
+var off=document.getElementById('offset');off.oninput=function(){document.getElementById('offsetRead').textContent=(off.value>=0?'+':'')+(off.value/1000).toFixed(2)+'s'};
+var lagInput=document.getElementById('lag'),lerpFactor=.08;lagInput.oninput=function(){lerpFactor=lagInput.value/100;document.getElementById('lagRead').textContent=lerpFactor.toFixed(2)+' lerp'};
+// Follow toggle
+var follow=true;document.getElementById('followBtn').onclick=function(e){follow=!follow;e.target.textContent=follow?'◎ Follow: ON':'○ Follow: OFF';setState(follow?(playing?'PLAYING / FOLLOWING YOU':'IDLE / FOLLOWING YOU'):'PARKED / CENTER STAGE')};
+// Parallax + follower targets
+var tx=innerWidth*.72,ty=innerHeight*.28,cx=tx,cy=ty,lastSpark=0;
+addEventListener('pointermove',function(e){tx=e.clientX;ty=e.clientY;var dx=(e.clientX/innerWidth-.5),dy=(e.clientY/innerHeight-.5);var head=document.getElementById('l2d-head');if(head)head.style.transform='translateX('+(dx*14)+'px) rotate('+(dx*8)+'deg) translateY('+(dy*6)+'px)';['eyeL','eyeR'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.transform='translate('+(dx*4)+'px,'+(dy*4)+'px)'});document.getElementById('layer-parallax').style.transform='translate('+(dx*-18)+'px,'+(dy*-12)+'px)';
+if(Date.now()-lastSpark>90){lastSpark=Date.now();var s=document.createElement('div');s.className='spark';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.getElementById('trail').appendChild(s);setTimeout(function(){s.remove()},900)}},{passive:true});
+</script>
+
+<script>
+// ===== REAL LUM — Cast Studio GLB, rigged + animated, IN A SCENE =====
+// Original GLB materials only. Hologram feel = ring / scanlines / glow AROUND her.
+(function(){
+var statusEl=document.getElementById('stage-status');
+function setStatus(t){if(statusEl)statusEl.textContent=t}
+if(!window.THREE||!THREE.GLTFLoader){setStatus('● 3D ENGINE BLOCKED — MODEL NOT LOADED');document.getElementById('harnessState').textContent='BLOCKED';return}
+var loader=new THREE.GLTFLoader();
+var clock=new THREE.Clock();
+var stages=[]; // {renderer,scene,camera,mixer,rings:[],lum}
+
+function lights(scene){
+  scene.add(new THREE.HemisphereLight(0xcfefff,0x241533,0.95));
+  scene.add(new THREE.AmbientLight(0xffffff,0.45));
+  var key=new THREE.DirectionalLight(0xffffff,1.25);key.position.set(2.5,4,3.5);scene.add(key);
+  var rim=new THREE.DirectionalLight(0x7dd3fc,0.7);rim.position.set(-3,2.5,-2.5);scene.add(rim);
+  var warm=new THREE.PointLight(0xf5c451,0.9,12);warm.position.set(0,2.2,2.2);scene.add(warm);
+}
+function platform(scene,scale){
+  var grp=new THREE.Group();
+  var glowMat=new THREE.MeshBasicMaterial({color:0x22d3ee,transparent:true,opacity:.9});
+  window.__glowMats.push(glowMat);
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(0.85*scale,0.028*scale,10,64),glowMat);
+  ring.rotation.x=Math.PI/2;ring.position.y=0.02;grp.add(ring);
+  var ring2=new THREE.Mesh(new THREE.TorusGeometry(0.66*scale,0.014*scale,8,56),new THREE.MeshBasicMaterial({color:0xf5c451,transparent:true,opacity:.75}));
+  ring2.rotation.x=Math.PI/2;ring2.position.y=0.02;grp.add(ring2);
+  var disc=new THREE.Mesh(new THREE.CircleGeometry(0.85*scale,48),new THREE.MeshBasicMaterial({color:0x0b2436,transparent:true,opacity:.85}));
+  disc.rotation.x=-Math.PI/2;disc.position.y=0.012;grp.add(disc);
+  var shadow=new THREE.Mesh(new THREE.CircleGeometry(0.42*scale,32),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.45}));
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=0.025;grp.add(shadow);
+  // scanline rings floating around her (never on her)
+  var scans=[];
+  for(var i=0;i<4;i++){var sm=new THREE.MeshBasicMaterial({color:0xa5f3fc,transparent:true,opacity:.30});var l=new THREE.Mesh(new THREE.TorusGeometry(0.62*scale,0.006*scale,6,48),sm);l.rotation.x=Math.PI/2;l.position.y=0.25+i*0.38*scale;grp.add(l);scans.push(l)}
+  scene.add(grp);
+  return {ring:ring,ring2:ring2,scans:scans};
+}
+function loadLum(scene,done){
+  loader.load('assets/lum-cast-studio.glb',function(gltf){
+    var lum=gltf.scene;scene.add(lum);
+    var mixer=null;
+    if(gltf.animations&&gltf.animations.length){mixer=new THREE.AnimationMixer(lum);var act=mixer.clipAction(gltf.animations[0]);act.reset();act.setLoop(THREE.LoopRepeat);act.play()}
+    done(mixer,lum);
+  },undefined,function(err){console.warn('Lum load failed',err);done(null,null)});
+}
+function fallbackRoom(scene){
+  // Cathedral-style stage set if the bar GLB cannot load: floor, back wall, glowing arch windows.
+  var floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x111a2c,roughness:.9}));
+  floor.rotation.x=-Math.PI/2;floor.position.y=-0.01;scene.add(floor);
+  var wallMat=new THREE.MeshStandardMaterial({color:0x1b2740,roughness:.85});
+  var wall=new THREE.Mesh(new THREE.BoxGeometry(16,6,0.4),wallMat);wall.position.set(0,3,-4.2);scene.add(wall);
+  for(var i=-2;i<=2;i++){var win=new THREE.Mesh(new THREE.PlaneGeometry(1.1,3.4),new THREE.MeshBasicMaterial({color:i%2?0x164e63:0x3b2f16}));win.position.set(i*2.6,2.9,-3.95);scene.add(win);
+    var arch=new THREE.Mesh(new THREE.TorusGeometry(0.55,0.05,8,24,Math.PI),new THREE.MeshBasicMaterial({color:0x22d3ee}));arch.position.set(i*2.6,4.6,-3.95);scene.add(arch);window.__glowMats.push(arch.material)}
+}
+
+// ---- MAIN STAGE ----
+(function(){
+  var canvas=document.getElementById('stage-canvas');
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+  var scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x0a1120);
+  scene.fog=new THREE.Fog(0x0a1120,9,22);
+  var camera=new THREE.PerspectiveCamera(40,2,0.1,100);
+  camera.position.set(0.4,1.15,3.6);camera.lookAt(0,0.85,0);
+  lights(scene);
+  var plat=platform(scene,1);
+  var st={renderer:renderer,scene:scene,camera:camera,mixer:null,plat:plat,lum:null};
+  stages.push(st);
+  function sizeIt(){var w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+  sizeIt();addEventListener('resize',sizeIt);
+  // Scene first: Detroit River Bar as the set behind her; fallback room if it fails.
+  loader.load('assets/detroit-river-bar.glb',function(gltf){
+    var bar=gltf.scene;
+    var box=new THREE.Box3().setFromObject(bar);
+    var size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+    var s=16/Math.max(size.x,0.001);
+    bar.scale.setScalar(s);
+    bar.position.set(-center.x*s,-box.min.y*s,-center.z*s-(size.z*s)/2-1.1);
+    scene.add(bar);
+    if(gltf.animations&&gltf.animations.length){var bm=new THREE.AnimationMixer(bar);gltf.animations.forEach(function(a){bm.clipAction(a).play()});st.barMixer=bm}
+    setStatus('● LIVE — LUM IN THE DETROIT RIVER BAR');
+  },undefined,function(err){console.warn('Bar load failed, fallback room',err);fallbackRoom(scene);setStatus('● LIVE — LUM ON THE CATHEDRAL STAGE (BAR SET OFFLINE)')});
+  loadLum(scene,function(mixer,lum){st.mixer=mixer;st.lum=lum;if(!lum){setStatus('● MODEL FAILED TO LOAD');document.getElementById('harnessState').textContent='ERROR'}else{document.getElementById('harnessState').textContent='LIVE'}});
+})();
+
+// ---- FOLLOWER (mini-Lum, same real model, on her own platform) ----
+(function(){
+  var wrapEl=document.getElementById('holo-wrap');
+  var canvas=document.getElementById('holo-canvas');
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+  renderer.setSize(336,336,false);renderer.setPixelRatio(2);
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(38,1,0.1,100);
+  camera.position.set(0.3,1.0,3.1);camera.lookAt(0,0.82,0);
+  lights(scene);
+  var backdrop=new THREE.Mesh(new THREE.CircleGeometry(1.15,40),new THREE.MeshBasicMaterial({color:0x0e2a3f,transparent:true,opacity:.55}));
+  backdrop.position.set(0,0.9,-1.1);scene.add(backdrop);
+  var plat=platform(scene,1);
+  var st={renderer:renderer,scene:scene,camera:camera,mixer:null,plat:plat,lum:null,follower:true};
+  stages.push(st);
+  loadLum(scene,function(mixer,lum){st.mixer=mixer;st.lum=lum;if(lum)setState(follow?(playing?'PLAYING / FOLLOWING YOU':'IDLE / FOLLOWING YOU'):'PARKED / CENTER STAGE')});
+  st.wrapEl=wrapEl;
+})();
+
+// ---- shared render loop ----
+(function tick(){
+  requestAnimationFrame(tick);
+  var dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
+  stages.forEach(function(st){
+    if(st.mixer)st.mixer.update(dt);
+    if(st.barMixer)st.barMixer.update(dt);
+    if(st.plat){st.plat.ring.rotation.z=t*0.5;st.plat.ring2.rotation.z=-t*0.8;
+      st.plat.scans.forEach(function(l,i){l.position.y=0.2+((t*0.18+i*0.42)%1.5);l.material.opacity=0.30*(1-((t*0.18+i*0.42)%1.5)/1.6)})}
+    if(st.lum){st.lum.rotation.y=Math.sin(t*0.4)*0.14}
+    if(st.follower){
+      var targetX=follow?tx:innerWidth/2,targetY=follow?ty:innerHeight*0.38;
+      cx+=(targetX-cx)*lerpFactor;cy+=(targetY-cy)*lerpFactor;
+      var clX=Math.max(90,Math.min(innerWidth-90,cx)),clY=Math.max(115,Math.min(innerHeight-30,cy));
+      st.wrapEl.style.transform='translate('+(clX-84)+'px,'+(clY-105+Math.sin(t*1.6)*6)+'px)';
+    }
+    st.renderer.render(st.scene,st.camera);
+  });
+})();
+})();
+</script>
+</body></html>

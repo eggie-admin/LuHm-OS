@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en" data-skin="holo">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>LuHm Front End — Icon Shell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --accent:#39d5e8; --accent2:#ffb84d; --accent-ink:#062a30;
+    --stage-a:#0b1220; --stage-b:#131c30; --grid:rgba(120,180,220,.10);
+    --glass:rgba(16,26,44,.62); --glass-strong:rgba(13,22,38,.88);
+    --glass-line:rgba(160,220,255,.28); --ink:#eaf6ff; --ink-dim:#9db8cc;
+    --good:#4ade80; --warn:#fbbf24; --eval:#c084fc; --gate:#fb7185;
+    --radius:18px;
+    --bottom-pad:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  html[data-skin="bone"]{ --accent:#e8c877; --accent2:#39d5e8; --accent-ink:#2a2005; }
+  html[data-skin="phosphor"]{ --accent:#4dff88; --accent2:#4dff88; --accent-ink:#04240f; }
+  html[data-skin="desk"]{ --accent:#8ab4ff; --accent2:#ffb84d; --accent-ink:#0a1a3a; }
+  @media (prefers-color-scheme: light){
+    :root{
+      --stage-a:#dfe9f2; --stage-b:#c3d5e6; --grid:rgba(30,80,120,.10);
+      --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,.92);
+      --glass-line:rgba(40,90,130,.25); --ink:#0d2233; --ink-dim:#47657c;
+    }
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    background:var(--stage-a);
+    overflow-x:hidden;
+  }
+  button{ font:inherit; color:inherit; }
+  button, [role="button"]{ min-height:2.25rem; min-width:2.25rem; }
+
+  /* ============ STAGE ============ */
+  .stage{
+    position:relative; min-height:100dvh; display:flex; flex-direction:column;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      radial-gradient(120% 90% at 50% 0%, var(--stage-b), var(--stage-a) 70%);
+    background-size:44px 44px, 44px 44px, 100% 100%;
+    overflow:hidden;
+    padding-bottom:var(--bottom-pad);
+  }
+  /* top strip */
+  .topstrip{
+    position:relative; z-index:6; display:flex; align-items:center; gap:.5rem;
+    padding:.6rem .7rem 0; flex-wrap:wrap;
+  }
+  .brand{
+    font-family:"Chakra Petch",sans-serif; font-weight:700; letter-spacing:.06em;
+    font-size:1.02rem; padding:.35rem .2rem;
+  }
+  .brand em{ font-style:normal; color:var(--accent); }
+  .pill{
+    font-family:"IBM Plex Mono",monospace; font-size:.66rem; letter-spacing:.08em;
+    padding:.42rem .6rem; border-radius:999px; white-space:nowrap;
+    background:var(--glass); border:1px solid var(--glass-line);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+  .pill.draft{ color:var(--warn); border-color:var(--warn); }
+  .harness{ margin-left:auto; color:var(--ink-dim); max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  .harness b{ color:var(--good); font-weight:600; }
+
+  /* hologram field */
+  .field{ position:relative; flex:1 1 auto; min-height:440px; }
+  .field-hint{
+    position:absolute; top:.4rem; left:.7rem;
+    font-family:"IBM Plex Mono",monospace; font-size:.64rem; letter-spacing:.1em;
+    color:var(--ink-dim); text-transform:uppercase; white-space:nowrap; z-index:2;
+  }
+  .model-chip{
+    position:absolute; top:.4rem; right:.7rem; z-index:8; text-align:right;
+    box-shadow:0 8px 24px rgba(0,0,0,.28);
+    font-family:"IBM Plex Mono",monospace; font-size:.58rem; letter-spacing:.07em;
+    padding:.45rem .6rem; border-radius:10px; line-height:1.6; max-width:64vw;
+    background:var(--glass); border:1px solid var(--glass-line);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+  .model-chip b{ color:var(--accent); font-weight:600; }
+  .model-chip .dim{ color:var(--ink-dim); }
+  /* --- Lum follower --- */
+  #lum{
+    position:absolute; left:0; top:0; width:min(250px, 64vw); height:336px; z-index:5;
+    will-change:transform; pointer-events:none; text-align:center;
+  }
+  .lum-ring{
+    position:absolute; inset:12px 16px 42px; border-radius:50%;
+    border:1.5px solid var(--accent); opacity:.85;
+    box-shadow:0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent), inset 0 0 22px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .lum-ring::before,.lum-ring::after{
+    content:""; position:absolute; inset:-9px; border-radius:50%;
+    border:1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+    animation:spin 14s linear infinite;
+  }
+  .lum-ring::after{ inset:-17px; border-style:solid; border-color:transparent; border-top-color:color-mix(in srgb, var(--accent) 60%, transparent); animation-duration:7s; animation-direction:reverse; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .lum-core{
+    position:absolute; inset:6px 6px 40px; border-radius:18px; overflow:hidden;
+    background:radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--accent) 22%, transparent), rgba(6,20,30,.45) 75%);
+  }
+  #lumCanvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .lum-fallback{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 12%; }
+  .lum-scan{
+    position:absolute; inset:6px 6px 40px; border-radius:18px; pointer-events:none;
+    background:repeating-linear-gradient(0deg, transparent 0 3px, rgba(180,240,255,.13) 3px 4px);
+    mix-blend-mode:screen;
+  }
+  .lum-base{
+    position:absolute; left:50%; bottom:26px; transform:translateX(-50%);
+    width:120px; height:14px; border-radius:50%;
+    border:1.5px solid var(--accent); opacity:.7;
+    background:radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%);
+  }
+  .lum-tag{
+    position:absolute; left:50%; bottom:0; transform:translateX(-50%);
+    font-family:"IBM Plex Mono",monospace; font-size:.6rem; letter-spacing:.12em;
+    padding:.28rem .55rem; border-radius:999px; white-space:nowrap;
+    background:var(--glass-strong); border:1px solid var(--glass-line); color:var(--accent);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  }
+  .ping{
+    position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; z-index:4;
+    pointer-events:none; border-radius:3px;
+    border:1.5px solid var(--accent); transform:rotate(45deg); opacity:.85;
+    animation:pingfade .8s ease-out forwards;
+  }
+  @keyframes pingfade{ to{ opacity:0; transform:rotate(45deg) scale(1.9); } }
+
+  /* --- Live2D dock --- */
+  .l2d-dock{
+    position:absolute; left:.7rem; bottom:.6rem; z-index:5; width:118px;
+    border-radius:14px; padding:.45rem .5rem .5rem; text-align:center;
+    background:var(--glass); border:1px solid var(--glass-line);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+  .l2d-face{ position:relative; width:56px; height:56px; margin:0 auto; }
+  .l2d-face svg{ width:100%; height:100%; }
+  .l2d-pupil{ transition:transform .12s ease-out; }
+  .l2d-dock .t1{ font-family:"Chakra Petch",sans-serif; font-weight:600; font-size:.72rem; margin-top:.2rem; }
+  .l2d-dock .t2{ font-family:"IBM Plex Mono",monospace; font-size:.56rem; letter-spacing:.06em; color:var(--ink-dim); line-height:1.5; }
+  .l2d-dock .t2 b{ color:var(--eval); font-weight:600; }
+
+  /* focused readout */
+  .focus-read{
+    position:relative; z-index:6; text-align:center; padding:.15rem .8rem 0;
+    min-height:2.6rem;
+  }
+  .focus-read .fname{ font-family:"Chakra Petch",sans-serif; font-weight:700; font-size:1.06rem; letter-spacing:.03em; }
+  .focus-read .fsub{ font-family:"IBM Plex Mono",monospace; font-size:.62rem; letter-spacing:.09em; color:var(--ink-dim); text-transform:uppercase; margin-top:.15rem; }
+  .status-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:.35rem; vertical-align:1px; }
+  .st-live{ background:var(--good); } .st-staged{ background:var(--warn); }
+  .st-eval{ background:var(--eval); } .st-gated{ background:var(--gate); } .st-sealed{ background:var(--accent); }
+
+  /* ============ XMB ICON RAIL ============ */
+  .rail-wrap{ position:relative; z-index:6; padding:.35rem 0 .8rem; }
+  .rail-groups{
+    display:flex; justify-content:space-between; padding:0 1rem .3rem;
+    font-family:"IBM Plex Mono",monospace; font-size:.56rem; letter-spacing:.14em; color:var(--ink-dim); text-transform:uppercase;
+  }
+  .rail-row{ display:flex; align-items:stretch; gap:.4rem; padding:0 .6rem; }
+  .rail-arrow{
+    flex:0 0 auto; align-self:center; width:2.5rem; height:3.4rem; border-radius:12px;
+    background:var(--glass); border:1px solid var(--glass-line); cursor:pointer; font-size:1rem;
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  }
+  .rail{
+    flex:1 1 auto; display:flex; gap:.55rem; overflow-x:auto; padding:.35rem .2rem .5rem;
+    scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .rail::-webkit-scrollbar{ display:none; }
+  .icon-tile{
+    scroll-snap-align:center; flex:0 0 auto; width:84px; min-height:96px;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:.3rem;
+    padding:.6rem .3rem .5rem; border-radius:16px; cursor:pointer; text-align:center;
+    background:var(--glass); border:1px solid var(--glass-line); color:var(--ink);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+  }
+  .icon-tile svg{ width:30px; height:30px; stroke:var(--accent); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .icon-tile .ilabel{ font-family:"Chakra Petch",sans-serif; font-weight:600; font-size:.62rem; line-height:1.25; }
+  .icon-tile .igroup{ font-family:"IBM Plex Mono",monospace; font-size:.52rem; letter-spacing:.1em; color:var(--ink-dim); text-transform:uppercase; margin-top:auto; }
+  .icon-tile.focused{
+    transform:translateY(-6px) scale(1.06); border-color:var(--accent);
+    box-shadow:0 10px 26px rgba(0,0,0,.35), 0 0 0 1px var(--accent) inset;
+  }
+  .rail-hint{ text-align:center; font-family:"IBM Plex Mono",monospace; font-size:.6rem; letter-spacing:.08em; color:var(--ink-dim); padding-top:.15rem; }
+
+  /* ============ SPAT-OUT WINDOWS ============ */
+  .scrim{
+    position:fixed; inset:0; z-index:40; background:rgba(3,8,16,.45);
+    opacity:0; pointer-events:none; transition:opacity .2s ease;
+  }
+  .scrim.open{ opacity:1; pointer-events:auto; }
+  .win{
+    position:fixed; z-index:50; left:50%; top:50%;
+    width:min(430px, calc(100vw - 1.4rem)); max-height:min(78dvh, 640px);
+    display:none; flex-direction:column; border-radius:var(--radius);
+    background:var(--glass-strong); border:1px solid var(--glass-line);
+    backdrop-filter:blur(22px) saturate(1.3); -webkit-backdrop-filter:blur(22px) saturate(1.3);
+    box-shadow:0 24px 60px rgba(0,0,0,.5);
+    transform:translate(-50%,-50%);
+  }
+  .win.open{ display:flex; animation:spit .22s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes spit{ from{ transform:translate(-50%,-46%) scale(.92); opacity:0; } to{ transform:translate(-50%,-50%) scale(1); opacity:1; } }
+  .win-head{
+    display:flex; align-items:center; gap:.55rem; padding:.65rem .8rem;
+    border-bottom:1px solid var(--glass-line); cursor:grab; touch-action:none; user-select:none; flex:0 0 auto;
+  }
+  .win-head svg{ width:24px; height:24px; stroke:var(--accent); fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+  .win-title{ font-family:"Chakra Petch",sans-serif; font-weight:700; font-size:.98rem; line-height:1.2; }
+  .win-status{
+    font-family:"IBM Plex Mono",monospace; font-size:.58rem; letter-spacing:.1em; text-transform:uppercase;
+    padding:.3rem .5rem; border-radius:999px; border:1px solid currentColor; white-space:nowrap;
+  }
+  .ws-live{ color:var(--good); } .ws-staged{ color:var(--warn); } .ws-eval{ color:var(--eval); } .ws-gated{ color:var(--gate); } .ws-sealed{ color:var(--accent); }
+  .win-close{
+    margin-left:auto; flex:0 0 auto; width:2.5rem; height:2.5rem; border-radius:10px; cursor:pointer;
+    background:transparent; border:1px solid var(--glass-line); font-size:1.05rem; line-height:1;
+  }
+  .win-body{ overflow-y:auto; padding:.85rem .9rem 1rem; -webkit-overflow-scrolling:touch; }
+  .win-body p{ margin:.35rem 0 .7rem; font-size:.86rem; line-height:1.55; }
+  .win-body .what{ color:var(--ink-dim); font-size:.8rem; }
+  .tagrow{ display:flex; flex-wrap:wrap; gap:.35rem; margin:.4rem 0 .7rem; }
+  .tag{ font-family:"IBM Plex Mono",monospace; font-size:.58rem; letter-spacing:.07em; padding:.32rem .5rem; border-radius:6px; border:1px solid var(--glass-line); color:var(--ink-dim); }
+  .tag.hot{ color:var(--warn); border-color:var(--warn); }
+  .tag.bad{ color:var(--gate); border-color:var(--gate); }
+  .tag.sim{ color:var(--eval); border-color:var(--eval); }
+  .mini{
+    border:1px solid var(--glass-line); border-radius:12px; padding:.7rem; margin:.55rem 0;
+    background:color-mix(in srgb, var(--glass) 70%, transparent);
+  }
+  .mini h4{ margin:0 0 .45rem; font-family:"Chakra Petch",sans-serif; font-size:.78rem; letter-spacing:.04em; }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:.4rem;
+    min-height:2.5rem; padding:.5rem .85rem; border-radius:10px; cursor:pointer;
+    background:var(--accent); color:var(--accent-ink); border:1px solid var(--accent);
+    font-family:"Chakra Petch",sans-serif; font-weight:600; font-size:.8rem;
+  }
+  .btn.ghost{ background:transparent; color:var(--ink); border-color:var(--glass-line); }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .btnrow{ display:flex; flex-wrap:wrap; gap:.45rem; margin:.5rem 0; }
+  .mono{ font-family:"IBM Plex Mono",monospace; font-size:.72rem; line-height:1.7; }
+  .mono .k{ color:var(--ink-dim); }
+  ul.tight{ margin:.3rem 0 .6rem; padding-left:1.1rem; font-size:.82rem; line-height:1.6; }
+  ul.tight li{ margin:.15rem 0; }
+  .statelist{ list-style:none; margin:.3rem 0; padding:0; font-size:.82rem; }
+  .statelist li{ display:flex; gap:.5rem; align-items:baseline; padding:.28rem 0; border-bottom:1px dashed var(--glass-line); }
+  .statelist li:last-child{ border-bottom:none; }
+  .statelist .g{ font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--good); flex:0 0 auto; }
+  .statelist .g.w{ color:var(--warn); } .statelist .g.x{ color:var(--gate); }
+  .segchips{ display:flex; flex-wrap:wrap; gap:.35rem; }
+  .chip{
+    min-height:2.4rem; padding:.45rem .7rem; border-radius:999px; cursor:pointer;
+    background:transparent; border:1px solid var(--glass-line); font-size:.76rem; font-family:"Chakra Petch",sans-serif; font-weight:600;
+  }
+  .chip.on{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .slidebox{
+    border-radius:10px; padding:1rem .8rem; text-align:center; min-height:86px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.25rem;
+    background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+    border:1px solid var(--glass-line); font-family:"Chakra Petch",sans-serif;
+  }
+  .slidebox .big{ font-size:1rem; font-weight:700; }
+  .slidebox .small{ font-family:"IBM Plex Mono",monospace; font-size:.62rem; color:var(--ink-dim); letter-spacing:.06em; }
+  .thumbs{ display:flex; gap:.4rem; margin-top:.5rem; }
+  .thumb{
+    flex:1; min-height:2.6rem; border-radius:8px; cursor:pointer; font-size:.68rem;
+    border:1px solid var(--glass-line); background:transparent; font-family:"IBM Plex Mono",monospace; padding:.3rem;
+  }
+  .thumb.on{ border-color:var(--accent); color:var(--accent); }
+  .dots{ display:flex; gap:.4rem; justify-content:center; margin-top:.55rem; }
+  .dots button{ width:2.25rem; height:2.25rem; min-width:2.25rem; border-radius:50%; background:transparent; border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .dots button i{ width:9px; height:9px; border-radius:50%; background:var(--ink-dim); display:block; }
+  .dots button.on i{ background:var(--accent); transform:scale(1.35); }
+  .clockread{ font-family:"IBM Plex Mono",monospace; font-size:1.3rem; letter-spacing:.06em; text-align:center; padding:.3rem 0; }
+  .lyricline{ text-align:center; font-family:"Chakra Petch",sans-serif; font-weight:600; font-size:.92rem; min-height:1.5rem; }
+  .lyricline .swept{ color:var(--accent); }
+  .flow{ display:flex; align-items:center; gap:.3rem; flex-wrap:wrap; justify-content:center; text-align:center; }
+  .flow .node{
+    font-family:"IBM Plex Mono",monospace; font-size:.66rem; padding:.55rem .6rem; border-radius:9px;
+    border:1px solid var(--glass-line); background:var(--glass); line-height:1.45;
+  }
+  .flow .arr{ color:var(--accent); font-weight:700; }
+  .swatches{ display:flex; gap:.5rem; flex-wrap:wrap; }
+  .swatch{
+    flex:1 1 30%; min-height:3.2rem; border-radius:10px; cursor:pointer; padding:.5rem;
+    border:1px solid var(--glass-line); font-family:"Chakra Petch",sans-serif; font-weight:600; font-size:.72rem;
+    display:flex; flex-direction:column; align-items:flex-start; gap:.3rem; background:transparent; color:var(--ink); text-align:left;
+  }
+  .swatch i{ width:22px; height:22px; border-radius:6px; display:block; }
+  .swatch.on{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .zoomview{
+    border-radius:10px; border:1px solid var(--glass-line); min-height:110px; margin-top:.5rem;
+    display:flex; align-items:center; justify-content:center; text-align:center; padding:1rem;
+    font-family:"Chakra Petch",sans-serif; font-weight:600;
+    background:linear-gradient(135deg, color-mix(in srgb, var(--accent2) 20%, transparent), transparent 75%);
+  }
+  .endpoint{
+    font-family:"IBM Plex Mono",monospace; font-size:.7rem; border:1px solid var(--glass-line);
+    border-radius:9px; padding:.55rem .65rem; margin:.35rem 0; word-break:break-all; line-height:1.6;
+  }
+  .endpoint b{ color:var(--accent); }
+  .estimate-banner{
+    border:1px dashed var(--warn); color:var(--warn); border-radius:10px; padding:.55rem .7rem;
+    font-family:"IBM Plex Mono",monospace; font-size:.68rem; letter-spacing:.05em; line-height:1.6; margin:.5rem 0;
+  }
+  .sheetrow{ display:flex; gap:.5rem; }
+  .sheetrow figure{ flex:1 1 0; margin:0; min-width:0; }
+  .sheetrow img{ width:100%; border-radius:10px; border:1px solid var(--glass-line); display:block; }
+  .sheetrow figcaption{ font-family:"IBM Plex Mono",monospace; font-size:.56rem; letter-spacing:.05em; color:var(--ink-dim); margin-top:.3rem; line-height:1.55; }
+  @media (min-width:760px){
+    #lum{ width:308px; height:412px; }
+    .icon-tile{ width:96px; }
+    .field{ min-height:520px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .lum-ring::before,.lum-ring::after{ animation:none; }
+    .win.open{ animation:none; }
+    .ping{ animation:none; opacity:0; }
+    .icon-tile{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="topstrip">
+    <div class="brand">LuHm<em>·OS</em></div>
+    <span class="pill draft">DRAFT / TESTING</span>
+    <span class="pill harness" id="harnessPill">HARNESS <b>● ONLINE</b> · Drive → rsync → GitHub → Cloudflare · servlets 3 · stages 4 · Lum: real GLB on stage</span>
+  </div>
+
+  <section class="field" id="field" aria-label="Hologram stage">
+    <div class="field-hint">Floating glass stage — icons only</div>
+    <div class="model-chip" id="modelChip"><b>LUM · REAL 3D MODEL</b> — Lum_cast_studio.glb <span id="modelState">· LOADING…</span><br/><span class="dim">RIGGED · STANDING IN HIS DETROIT RIVER BAR<br/>DESIGN CANON = GEOFFREY'S MODEL SHEETS</span></div>
+
+    <div id="lum" role="img" aria-label="Lum — Geoffrey's real rigged 3D model, Lum_cast_studio.glb, projected as a hologram">
+      <div class="lum-ring"></div>
+      <div class="lum-core" id="lumCore">
+        <canvas id="lumCanvas"></canvas>
+        <img class="lum-fallback" id="lumFallback" src="assets/lum-sheet-midnight.jpg" alt="Lum — Midnight 1996 model sheet, Geoffrey's design canon" hidden />
+      </div>
+      <div class="lum-scan"></div>
+      <div class="lum-base"></div>
+      <div class="lum-tag" id="lumTag">LUM · LOADING MODEL…</div>
+    </div>
+
+    <div class="l2d-dock" aria-label="Live2D avatar spot">
+      <div class="l2d-face" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <path d="M24 34 Q26 14 50 13 Q74 14 76 34 Q78 62 64 78 Q50 87 36 78 Q22 62 24 34Z" fill="rgba(192,132,252,.16)" stroke="#c084fc" stroke-width="2"/>
+          <path d="M22 36 Q50 22 78 36 L78 26 Q50 12 22 26Z" fill="#c084fc" opacity=".7"/>
+          <g id="pupilL" class="l2d-pupil"><circle cx="38" cy="50" r="4.5" fill="#e9d5ff"/></g>
+          <g id="pupilR" class="l2d-pupil"><circle cx="62" cy="50" r="4.5" fill="#e9d5ff"/></g>
+          <path d="M45 66 Q50 69 55 66" stroke="#e9d5ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="t1">Live2D Lum</div>
+      <div class="t2">LAYER 2 · EYES FOLLOW YOU<br/><b>CUBISM 2 + 4</b> · TEST MODEL</div>
+    </div>
+  </section>
+
+  <div class="focus-read" aria-live="polite">
+    <div class="fname" id="focusName">Video Factory</div>
+    <div class="fsub" id="focusSub">Tap an icon — it spits out its own window</div>
+  </div>
+
+  <nav class="rail-wrap" aria-label="Module icons — swipe right and left">
+    <div class="rail-groups"><span>Production</span><span>Stages</span><span>Servlets</span><span>System</span></div>
+    <div class="rail-row">
+      <button class="rail-arrow" id="railPrev" aria-label="Scroll icons left">◀</button>
+      <div class="rail" id="rail"></div>
+      <button class="rail-arrow" id="railNext" aria-label="Scroll icons right">▶</button>
+    </div>
+    <div class="rail-hint">SWIPE ◀ ▶ THROUGH ICONS · TAP ONE TO OPEN ITS WINDOW</div>
+  </nav>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<section class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <header class="win-head" id="winHead">
+    <span id="winIcon"></span>
+    <div>
+      <div class="win-title" id="winTitle">Module</div>
+    </div>
+    <span class="win-status" id="winStatus">LIVE</span>
+    <button class="win-close" id="winClose" aria-label="Close window">✕</button>
+  </header>
+  <div class="win-body" id="winBody"></div>
+</section>
+
+<script>
+"use strict";
+/* ================= ICON GLYPHS (stroke SVG paths) ================= */
+var GLYPHS = {
+  factory: '<path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h13M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>',
+  clouds: '<path d="M7 18a4 4 0 1 1 .6-7.96A5.5 5.5 0 0 1 18 8.5 3.75 3.75 0 0 1 17.5 18H7Z"/><path d="M9 21v-4l5-1.5V19"/><circle cx="7.5" cy="21" r="1.6"/><circle cx="12.5" cy="19.5" r="1.6"/>',
+  swiper: '<path d="M3 8l4-3v14l-4-3zM21 8l-4-3v14l4-3z"/><rect x="8" y="5" width="8" height="14" rx="2"/>',
+  splide: '<rect x="3" y="5" width="12" height="14" rx="2"/><path d="M18 8h3M18 12h3M18 16h3"/><path d="M6 21h15"/>',
+  jquery: '<path d="M8 5L3 12l5 7M16 5l5 7-5 7M13 4l-2 16"/>',
+  photoswipe: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-4 4 3 4-4 5 5"/><path d="M15 3l6 6M21 3l-6 6" opacity="0"/>',
+  timing: '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M9 3h6M12 3v3"/>',
+  media: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M7 5v14M17 5v14"/><path d="M10.5 10.5l4 1.7-4 1.8z" fill="currentColor"/>',
+  skins: '<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.9 0-.9-.7-1.4-.7-2.3 0-1 .8-1.8 1.9-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="7.5" cy="10.5" r="1.3"/><circle cx="11" cy="7" r="1.3"/><circle cx="16" cy="8" r="1.3"/>',
+  live2d: '<circle cx="12" cy="10" r="6"/><circle cx="9.5" cy="10" r=".8" fill="currentColor"/><circle cx="14.5" cy="10" r=".8" fill="currentColor"/><path d="M9.5 13.5q2.5 1.8 5 0M5 21c1-3.4 3.8-5 7-5s6 1.6 7 5"/>',
+  jassub: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 15h5M13 15h5M6 18h8"/><path d="M7 8.5l2.5 2L7 12.5M12.5 12.5H17"/>',
+  cloud: '<path d="M7 18a4 4 0 1 1 .6-7.96A5.5 5.5 0 0 1 18 8.5 3.75 3.75 0 0 1 17.5 18H7Z"/><path d="M12 12v7M9.5 16.5L12 19l2.5-2.5"/>',
+  pipeline: '<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6H16.5M18 8l-4.5 7.5M6 8l4.5 7.5"/>'
+};
+function iconSVG(key, size){
+  return '<svg viewBox="0 0 24 24" width="'+(size||30)+'" height="'+(size||30)+'" aria-hidden="true">'+GLYPHS[key]+'</svg>';
+}
+
+/* ================= MODULE DATA ================= */
+var MODULES = [
+ { id:"factory", name:"Video Factory", short:"Factory", group:"Production", glyph:"factory", status:"live", statusLabel:"Live · Space",
+   what:"The production tool itself — the luhm-video-factory Space. Intake gate first (song, lane, actor, concept lock), then the sealed clock pattern, staging, segments and the release checklist. Packets carry from one video to the next." },
+ { id:"clouds", name:"Clouds Karaoke Stage", short:"Clouds", group:"Production", glyph:"clouds", status:"sealed", statusLabel:"Sealed · v1",
+   what:"The sealed CLOUDS stub playback — NF “CLOUDS”, Uncle Eggie's Story Hour. One static HTML stub, never modified so it cannot drift. The poll + dead-reckoning clock and the by-ear offset dial live here; all change arrives as skin swaps over it." },
+ { id:"swiper", name:"Hologram Stage — Swiper", short:"Swiper", group:"Stages", glyph:"swiper", status:"live", statusLabel:"Live · Prototype",
+   what:"Swiper 11 (MIT) — the powerhouse engine. Parallax + thumbnails, Slide / Coverflow / Cube / Fade on the 4×4 floating-glass stage, hologram Lum trailing your pointer with ten trailing pings." },
+ { id:"splide", name:"Hologram Stage — Splide", short:"Splide", group:"Stages", glyph:"splide", status:"live", statusLabel:"Live · Prototype",
+   what:"Splide 4.1.4 (MIT) — the lean engine, ~13KB, with synced thumbnails. Same 4×4 glass, XMB navigator, four live skins, and Lum docked clear of the stage on phone width." },
+ { id:"jquery", name:"Hologram Stage — jQuery Legacy", short:"jQuery", group:"Stages", glyph:"jquery", status:"live", statusLabel:"Live · Prototype",
+   what:"The GeoCities-era build: real jQuery 3.7.1 + Slick 1.8.1 slideshow, Owl Carousel lineage. Lum follows as transparent PNG sprites — your old cursor trick, in 3D now. RoyalSlider stays a logged $14 candidate, not bought." },
+ { id:"photoswipe", name:"Hologram Stage — PhotoSwipe", short:"PhotoSwipe", group:"Stages", glyph:"photoswipe", status:"live", statusLabel:"Live · Prototype",
+   what:"PhotoSwipe (MIT) — the gallery engine. Tap a slide for pinch / flick zoom. Embla noted as the headless alternative. Hologram Lum on top layer, Live2D as layer 2." },
+ { id:"timing", name:"Timing Servlet", short:"Timing", group:"Servlets", glyph:"timing", status:"live", statusLabel:"Live · Servlet",
+   what:"One job: lyric timing. Flask blueprint wrapping stable-ts (master aligner) + pysubs2 (LRC/ASS glue) + ffsubsync. Everything it returns today is an ESTIMATE — the master is stable-ts on Geoffrey's own CLOUDS audio, and that file is still owed. Spotify cannot export." },
+ { id:"media", name:"Media Servlet", short:"Media", group:"Servlets", glyph:"media", status:"live", statusLabel:"Live · Servlet",
+   what:"One job: media facts + demux. Real ffprobe endpoint, and the standing law — FFmpeg demuxes source to frames/streams BEFORE any AI generation or rebuild, then ≤3 passes per clip and demux out to APNG + FLAC." },
+ { id:"skins", name:"Skins Servlet", short:"Skins", group:"Servlets", glyph:"skins", status:"live", statusLabel:"Live · Servlet",
+   what:"One job: skin modules. Lists and serves swappable CSS skins over the sealed engine — Winamp logic: one engine, many skins, flipped live. Bone & Gold, Studio Desk and Green Phosphor ship as modules; Geoffrey's own Winamp skin is Skin One when he supplies the file." },
+ { id:"live2d", name:"Live2D", short:"Live2D", group:"System", glyph:"live2d", status:"eval", statusLabel:"Eval · Green",
+   what:"pixi-live2d-display 0.4.0 + PixiJS 6.5.10 (MIT) — one package, two bundles: cubism2 AND cubism4, so Destiny Child-era .moc/.mtn and modern .moc3 both run. Pointer-follow via focus(). DC stock is private reference only — never shippable. Cubism Core itself is Live2D proprietary: flag before any public ship." },
+ { id:"jassub", name:"JASSUB Eval", short:"JASSUB", group:"System", glyph:"jassub", status:"eval", statusLabel:"Eval · Keep, don't swap",
+   what:"JASSUB 2.5.38 — real libass in WASM, driven by manualRender({mediaTime}) off the same polled clock. Verdict: KEEP as the upgrade path, do NOT swap yet. The hand-rolled renderer in the sealed stub stays the shipping renderer." },
+ { id:"cloudflare", name:"Cloudflare Serving", short:"Cloudflare", group:"System", glyph:"cloud", status:"gated", statusLabel:"Staged · NOT deployed",
+   what:"Pages project luhm-video-factory staged from the stub folder — wrangler.toml + _headers cache rules, dry-run clean, staged index.html byte-identical to the sealed stub. Cloudflare is traffic/serving only, never authority. No deploy attempted, no DNS touched — gated on credentials + FQDN." },
+ { id:"pipeline", name:"Pipeline", short:"Pipeline", group:"System", glyph:"pipeline", status:"staged", statusLabel:"Staged · Canon",
+   what:"The solo-user pipeline, exactly as ruled: Google Drive sits as the file server, rsync is the sync pipe to the GitHub workspace remote, Cloudflare serves. Repositories move by rsync/rclone sync, never hand-upload. GitHub = canon truth, Drive secondary, Cloudflare serving." }
+];
+
+/* ================= WINDOW BODIES (one little front end per module) ================= */
+function tags(list){ return '<div class="tagrow">'+list.map(function(t){ return '<span class="tag '+(t.c||'')+'">'+t.t+'</span>'; }).join("")+'</div>'; }
+function bodyFor(m){
+  var sim = tags([{t:"SIMULATED PREVIEW",c:"sim"},{t:"backend: ~/workspace/luhm-video-factory/"}]);
+  switch(m.id){
+    case "factory": return sim +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="mini"><h4>PACKET · CLOUDS — NEXT CUT</h4>' +
+      '<div class="segchips" data-seg>' +
+      ["Stage","Intake","Staging","Segments","Release","Factory"].map(function(s,i){ return '<button class="chip'+(i===0?" on":"")+'" data-act="seg" data-v="'+s+'">'+s+'</button>'; }).join("") +
+      '</div><p class="mono" data-segout style="margin:.6rem 0 0">Stage — sealed clock pattern, offset dial, song bed. Nothing here restarts the song.</p></div>' +
+      '<div class="btnrow"><button class="btn" data-act="toast" data-v="The live Video Factory Space opens separately — this shell only previews it.">Open live Space ↗</button>' +
+      '<button class="btn ghost" data-act="toast" data-v="Packet saved in the live Factory — packets there persist between videos.">Save packet</button></div>' +
+      '<p class="mono" data-toast></p>';
+    case "clouds": return tags([{t:"SEALED — STUB UNTOUCHED"},{t:"sha256 verified identical"}]) +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="mini"><h4>STUB PLAYER · BASE-VIDEO.MP4</h4>' +
+      '<div class="clockread" data-clock>0:00.0</div>' +
+      '<div class="lyricline" data-lyric><span class="swept">I just sit</span> in my room…</div>' +
+      '<div class="btnrow" style="justify-content:center"><button class="btn" data-act="play">▶ Play</button>' +
+      '<button class="btn ghost" data-act="offset" data-v="-0.25">−0.25s</button>' +
+      '<button class="btn ghost" data-act="offset" data-v="0.25">+0.25s</button></div>' +
+      '<p class="mono" style="text-align:center">SYNC OFFSET <span data-offset>+0.00s</span> · LAG COMP 250ms · FILE 40ms<br/>Poll 100ms + dead reckoning — switching views never restarts the song.</p></div>' +
+      '<p class="mono" data-toast></p>';
+    case "swiper": return sim +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="mini"><h4>EFFECT</h4><div class="segchips">' +
+      ["Slide","Coverflow","Cube","Fade"].map(function(s,i){ return '<button class="chip'+(i===0?" on":"")+'" data-act="fx" data-v="'+s+'">'+s+'</button>'; }).join("") +
+      '</div><div class="slidebox" style="margin-top:.6rem"><div class="big" data-slide>Scene bed — smoke + flame</div><div class="small" data-slidefx>EFFECT · SLIDE · PARALLAX ON</div></div>' +
+      '<div class="btnrow" style="justify-content:center"><button class="btn ghost" data-act="slide" data-v="-1">◀ Prev</button><button class="btn ghost" data-act="slide" data-v="1">Next ▶</button></div></div>';
+    case "splide": return sim +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="mini"><h4>MAIN SLIDE · THUMBNAILS SYNCED</h4>' +
+      '<div class="slidebox"><div class="big" data-slide>Staging — water pack</div><div class="small">AUTOPLAY <span data-auto>ON</span> · ~13KB ENGINE</div></div>' +
+      '<div class="thumbs">' + ["Water","Smoke","Wind","Fire"].map(function(s,i){ return '<button class="thumb'+(i===0?" on":"")+'" data-act="thumb" data-v="'+s+'">'+s+'</button>'; }).join("") + '</div>' +
+      '<div class="btnrow"><button class="btn ghost" data-act="auto">Toggle autoplay</button></div></div>';
+    case "jquery": return sim +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="mini"><h4>SLICK 1.8.1 · DOTS NAV</h4>' +
+      '<div class="slidebox"><div class="big" data-slide>PNG sprite trail — frame 1</div><div class="small">JQUERY 3.7.1 · SLICK · OWL LINEAGE NOTED</div></div>' +
+      '<div class="dots">' + [0,1,2,3].map(function(i){ return '<button data-act="dot" data-v="'+i+'" class="'+(i===0?"on":"")+'" aria-label="Slide '+(i+1)+'"><i></i></button>'; }).join("") + '</div>' +
+      '<p class="mono">RoyalSlider $14 — logged candidate only, not bought (no purchases until budget).</p></div>';
+    case "photoswipe": return sim +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="mini"><h4>TAP A FRAME TO ZOOM</h4>' +
+      '<div class="thumbs">' + ["Mask","Stage","Decal","River"].map(function(s,i){ return '<button class="thumb'+(i===0?" on":"")+'" data-act="zoom" data-v="'+s+'">'+s+'</button>'; }).join("") + '</div>' +
+      '<div class="zoomview" data-zoom>Mask — pinch / flick zoom view</div>' +
+      '<p class="mono">On the live stage this is real PhotoSwipe zoom; here it is a framed preview.</p></div>';
+    case "timing": return tags([{t:"RETURNS ESTIMATE ONLY",c:"hot"},{t:"port 8931 · Flask blueprint"}]) +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="estimate-banner">⚠ ESTIMATE — master alignment (stable-ts on Geoffrey\'s own CLOUDS audio) is still owed. Numbers below are LRCLIB cross-check family values, not the master.</div>' +
+      '<div class="endpoint"><b>POST</b> /timing/align · { audio, lyrics } → word timings<br/><b>GET</b> /timing/health → ESTIMATE status</div>' +
+      '<div class="mini"><h4>CROSS-CHECK FAMILIES</h4><p class="mono">album 4:04 · line 1 @ 0:18.5<br/>official video 4:13 · line 1 @ 0:20.1 (~+1.5s)<br/>edit 3:50 · mutation: mixtapes → paintings</p></div>' +
+      '<ul class="statelist"><li><span class="g">LAW</span> BBC formula is the floor; Geoffrey\'s read-test governs</li><li><span class="g">LAW</span> +3s hold, never trimmed; hits land on consonants</li></ul>';
+    case "media": return tags([{t:"port 8932 · Flask blueprint"},{t:"DEMUX-FIRST LAW"}]) +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="endpoint"><b>GET</b> /media/probe?file=base-video.mp4</div>' +
+      '<div class="mini"><h4>FFPROBE · BASE-VIDEO.MP4 (REAL RESULT)</h4><p class="mono"><span class="k">format</span> mov/mp4 · <span class="k">size</span> 1080×1920<br/><span class="k">fps</span> 30 · <span class="k">duration</span> 24.37s · <span class="k">audio</span> none (silent bed)</p></div>' +
+      '<ul class="statelist"><li><span class="g">STEP</span> FFmpeg demux → frames/streams before any generation</li><li><span class="g">STEP</span> ≤3 passes per clip, then demux</li><li><span class="g">STEP</span> Out as APNG + FLAC — contrast + de-shine on everything</li></ul>' +
+      '<p class="mono">Desktop layer: embedded VLC via libVLC in the servlet · mpv standby · VLC browser plugin is dead (NPAPI) — never in a page.</p>';
+    case "skins": return tags([{t:"port 8933 · Flask blueprint"},{t:"WINAMP LOGIC"}]) +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="mini"><h4>TAP A SKIN — IT RESKINS THIS SHELL, LIVE</h4><div class="swatches">' +
+      '<button class="swatch on" data-act="skin" data-v="holo"><i style="background:#39d5e8"></i>Holo Cyan</button>' +
+      '<button class="swatch" data-act="skin" data-v="bone"><i style="background:#e8c877"></i>Bone &amp; Gold</button>' +
+      '<button class="swatch" data-act="skin" data-v="phosphor"><i style="background:#4dff88"></i>Green Phosphor</button>' +
+      '<button class="swatch" data-act="skin" data-v="desk"><i style="background:#8ab4ff"></i>Studio Desk</button>' +
+      '</div><p class="mono" style="margin:.55rem 0 0">Skin One — Geoffrey\'s own Winamp skin file: still to be supplied.</p></div>';
+    case "live2d": return tags([{t:"EVAL GREEN · 12/12 SMOKE",c:""},{t:"DC = PRIVATE REFERENCE ONLY",c:"bad"}]) +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="mini"><h4>ON THE SHELL STAGE — HER REAL 3D MODEL</h4>' +
+      '<p class="mono">Lum_cast_studio.glb · 8.8 MB · rigged / skinned · 38,432 verts · ~27K tris · 1 embedded texture<br/>clip playing: Armature|clip0|baselayer — Three.js GLTFLoader, model + engine bundled same-origin with this shell.<br/>scene: detroit-river-bar.glb · 3.2 MB · his Detroit river bar — bundled as her stage; she stands on its floor in front of the counter, grounded with contact shadow + platform ring. The bar loaded fine, so the cathedral skybox treatment stays on the shelf.</p>' +
+      '<div class="sheetrow">' +
+      '<figure><img src="assets/lum-sheet-midnight.jpg" alt="Lum — Midnight 1996 model sheet, Geoffrey\'s design canon" loading="lazy"/><figcaption>MIDNIGHT 1996 — MODEL SHEET · DESIGN CANON</figcaption></figure>' +
+      '<figure><img src="assets/lum-sheet-neon.jpg" alt="Lum — Neon Rebel canon design sheet, Geoffrey\'s design canon" loading="lazy"/><figcaption>NEON REBEL — CANON DESIGN SHEET · DESIGN CANON</figcaption></figure>' +
+      '</div>' +
+      '<p class="mono" style="margin:.55rem 0 0">Honest label: the GLB on stage is the crowned WORKING APPROXIMATION of Lum. The design source is Geoffrey\'s sheets above — not the mesh.</p></div>' +
+      '<div class="mini"><h4>RUNTIME BUNDLE</h4><div class="segchips">' +
+      '<button class="chip on" data-act="cubism" data-v="2">Cubism 2 · .moc/.mtn</button>' +
+      '<button class="chip" data-act="cubism" data-v="4">Cubism 4 · .moc3</button></div>' +
+      '<p class="mono" data-cubismout style="margin:.6rem 0 0">cubism2 bundle loaded — DC-era models. DC stock check: 3 .moc / 6 .mtn, format right, but no usable .model.json (Freyja\'s points at missing files, Mona has none) — remap not done, nothing copied.</p></div>' +
+      '<ul class="statelist"><li><span class="g">MIT</span> pixi-live2d-display · pointer focus() tracks your cursor</li><li><span class="g w">FLAG</span> Cubism Core = Live2D proprietary — rule before public ship</li><li><span class="g x">HELD</span> GPL-3 live2d-widget — noted, not used</li><li><span class="g w">OWED</span> No Geoffrey-owned Cubism 4 model yet — the real actor still needs building</li><li><span class="g">ALT</span> Lum_full_model.glb (8.9 MB) — also in the workspace, not bundled</li><li><span class="g w">HELD</span> lum_txtr.glb — 114 MB high-poly static — exists in the workspace, NOT bundled into this shell (too large)</li></ul>';
+    case "jassub": return tags([{t:"LICENCE FLAG — READ BEFORE SHIP",c:"bad"},{t:"v2.5.38 · installed clean"}]) +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="estimate-banner">⚠ LICENCE: the WASM bundle is a mixed LGPL / GPL stack (LGPL/ISC/FTL-or-GPL parts). Local preview fine — NEVER public/commercial ship until Geoffrey rules.</div>' +
+      '<div class="mini"><h4>THE HOOK</h4><p class="mono">manualRender({ mediaTime }) — driven by our polled clock + dead reckoning, so the ASS karaoke JASSUB paints is the same karaoke the final FFmpeg burn produces.<br/><span class="k">note</span> 2.5.38 moved assets → dist/worker/ + dist/wasm/ (caught in smoke test).</p></div>' +
+      '<ul class="statelist"><li><span class="g">KEEP</span> Upgrade path — renderer swap evaluated, harness built</li><li><span class="g w">HOLD</span> No browser/WASM render verified yet — phone check owed</li><li><span class="g w">NEXT</span> AkariSub adaptiveTiming — lag-anticipation fork, too young to build on</li></ul>';
+    case "cloudflare": return tags([{t:"NOT DEPLOYED",c:"bad"},{t:"GATED — CREDS + FQDN",c:"hot"}]) +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="mini"><h4>STAGED CONFIG</h4><p class="mono"><span class="k">project</span> luhm-video-factory (Pages, no build step)<br/><span class="k">dry-run</span> 21 files staged · index.html byte-identical to sealed stub<br/><span class="k">cache</span> HTML no-cache · lib/fonts immutable 1y · css/textures/video 7d<br/><span class="k">wrangler</span> install timed out — unverified</p></div>' +
+      '<div class="btnrow"><button class="btn" disabled>Deploy — gated</button><button class="btn ghost" data-act="toast" data-v="Dry-run already passed: 21 files staged, stub untouched, no DNS changes made.">Re-run dry-run (sim)</button></div>' +
+      '<p class="mono" data-toast></p>';
+    case "pipeline": return sim +
+      '<p class="what">'+m.what+'</p>' +
+      '<div class="mini"><h4>THE PIPE</h4><div class="flow">' +
+      '<span class="node">GOOGLE DRIVE<br/>file server</span><span class="arr">—rsync→</span>' +
+      '<span class="node">GITHUB<br/>workspace remote · canon truth</span><span class="arr">→</span>' +
+      '<span class="node">CLOUDFLARE<br/>serving only</span></div>' +
+      '<p class="mono" style="margin:.6rem 0 0">One user — Drive never gets hammered. Repos move by rsync/rclone sync, never hand-upload (F-Droid included). Cloudflare = traffic only, never authority.</p></div>' +
+      '<ul class="statelist"><li><span class="g">OK</span> Drive = reverse-FQDN repository, viewer-only SQL root</li><li><span class="g">OK</span> Stack: nginx + Python (uv) + NPM · Flask desktop side · Gradle</li><li><span class="g">OK</span> Mini-servlets behind reverse proxy — one job per unit</li><li><span class="g">SCENE</span> Stage environment = detroit-river-bar.glb (3.2 MB, his Detroit river bar) bundled into the shell — it loaded, so the cathedral skybox treatment was not needed</li><li><span class="g w">NOTE</span> lum_txtr.glb (114 MB high-poly static) stays workspace-side on this pipe — never bundled into a Space; the shell carries Lum_cast_studio.glb (8.8 MB) instead</li></ul>' +
+      '<div class="mini"><h4>BODIES — FALLOUT / BODYSLIDE ALIGNMENT · TESTING LANE</h4>' +
+      '<p class="mono">Body-alignment source for future model swaps: the Fallout 4 CBBE BodySlide haul already on disk at ~/workspace/lum-character/nexus-haul/ (1.1 GB — TESTING lane only, nothing published, nothing merged to canon).</p>' +
+      '<ul class="statelist">' +
+      '<li><span class="g">BODY</span> SoftBody-FO4 (jturnley) — real CBBE BodySlide project: CBBEBody.osd slider data + CBBEBodySoftBody.nif mesh + F4SE soft-flesh physics plugin</li>' +
+      '<li><span class="g">PRESETS</span> bake3310 — 235 Fallout 4 CBBE BodySlide preset XMLs</li>' +
+      '<li><span class="g">PHYSICS</span> FSMP 4.1.1 engine + OpenCBP FO4 + CBPC sources on disk · BodySlide / Outfit Studio v6.2.0 SOURCE on disk (GPL-3)</li>' +
+      '<li><span class="g x">GATED</span> CBBE installer (Nexus fallout4/mods/15) — Nexus login · Geoffrey\'s manual download only</li>' +
+      '<li><span class="g x">GATED</span> BodySlide compiled binary (Nexus fallout4/mods/25) — manual download only</li>' +
+      '<li><span class="g x">GATED</span> LooksMenu (Nexus fallout4/mods/12631) — manual download only</li></ul></div>';
+  }
+  return '<p class="what">'+m.what+'</p>';
+}
+</script>
+<script>
+"use strict";
+/* ================= SHELL LOGIC ================= */
+var rail = document.getElementById("rail");
+var focusName = document.getElementById("focusName");
+var focusSub = document.getElementById("focusSub");
+var win = document.getElementById("win"), scrim = document.getElementById("scrim");
+var winBody = document.getElementById("winBody"), winTitle = document.getElementById("winTitle");
+var winStatus = document.getElementById("winStatus"), winIcon = document.getElementById("winIcon");
+var lumTag = document.getElementById("lumTag");
+var current = null, focusedIdx = 0;
+var STATUSCLASS = { live:"ws-live", staged:"ws-staged", eval:"ws-eval", gated:"ws-gated", sealed:"ws-sealed" };
+var DOTCLASS = { live:"st-live", staged:"st-staged", eval:"st-eval", gated:"st-gated", sealed:"st-sealed" };
+
+MODULES.forEach(function(m, i){
+  var b = document.createElement("button");
+  b.className = "icon-tile" + (i===0 ? " focused" : "");
+  b.setAttribute("aria-label", m.name + " — " + m.statusLabel);
+  b.innerHTML = iconSVG(m.glyph) + '<span class="ilabel">' + m.short + '</span>' +
+    '<span class="igroup"><span class="status-dot ' + DOTCLASS[m.status] + '"></span>' + m.group + '</span>';
+  b.addEventListener("click", function(){ setFocus(i); openWin(m); });
+  b.addEventListener("pointerenter", function(){ setFocus(i); });
+  rail.appendChild(b);
+});
+function setFocus(i){
+  focusedIdx = i;
+  var tiles = rail.children;
+  for (var k=0;k<tiles.length;k++) tiles[k].classList.toggle("focused", k===i);
+  var m = MODULES[i];
+  focusName.innerHTML = '<span class="status-dot ' + DOTCLASS[m.status] + '"></span>' + m.name;
+  focusSub.textContent = m.group + " · " + m.statusLabel + " · tap to open its window";
+}
+document.getElementById("railPrev").addEventListener("click", function(){ rail.scrollBy({left:-220, behavior:"smooth"}); });
+document.getElementById("railNext").addEventListener("click", function(){ rail.scrollBy({left:220, behavior:"smooth"}); });
+rail.addEventListener("scroll", function(){
+  var mid = rail.scrollLeft + rail.clientWidth/2, best=0, bd=1e9;
+  for (var i=0;i<rail.children.length;i++){
+    var c = rail.children[i].offsetLeft + rail.children[i].offsetWidth/2, d = Math.abs(c-mid);
+    if (d<bd){ bd=d; best=i; }
+  }
+  if (best!==focusedIdx) setFocus(best);
+}, { passive:true });
+
+/* ---------- window open / close / drag ---------- */
+var clockTimer = null;
+function openWin(m){
+  current = m;
+  winTitle.textContent = m.name;
+  winStatus.textContent = m.statusLabel;
+  winStatus.className = "win-status " + STATUSCLASS[m.status];
+  winIcon.innerHTML = iconSVG(m.glyph, 24);
+  winBody.innerHTML = bodyFor(m);
+  winBody.scrollTop = 0;
+  win.style.left = "50%"; win.style.top = "50%"; win.style.transform = "";
+  win.classList.add("open"); scrim.classList.add("open");
+  lumTag.textContent = "LUM · WORKING — " + m.short.toUpperCase();
+  wireBody(m);
+  document.getElementById("winClose").focus();
+}
+function closeWin(){
+  win.classList.remove("open"); scrim.classList.remove("open");
+  lumTag.textContent = "LUM · IDLE";
+  if (clockTimer){ clearInterval(clockTimer); clockTimer = null; }
+  current = null;
+}
+document.getElementById("winClose").addEventListener("click", closeWin);
+scrim.addEventListener("click", closeWin);
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && current) closeWin(); });
+
+var drag = null;
+document.getElementById("winHead").addEventListener("pointerdown", function(e){
+  if (e.target.closest(".win-close") || !win.classList.contains("open")) return;
+  var r = win.getBoundingClientRect();
+  drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+  win.style.transform = "none"; win.style.left = r.left + "px"; win.style.top = r.top + "px";
+  e.currentTarget.setPointerCapture(e.pointerId);
+});
+document.getElementById("winHead").addEventListener("pointermove", function(e){
+  if (!drag) return;
+  var w = win.offsetWidth, h = 60;
+  win.style.left = Math.max(-w+90, Math.min(innerWidth-90, e.clientX - drag.dx)) + "px";
+  win.style.top = Math.max(0, Math.min(innerHeight-h, e.clientY - drag.dy)) + "px";
+});
+document.getElementById("winHead").addEventListener("pointerup", function(){ drag = null; });
+document.getElementById("winHead").addEventListener("pointercancel", function(){ drag = null; });
+
+/* ---------- per-module mini front-end controls ---------- */
+var SLIDES = {
+  swiper: ["Scene bed — smoke + flame","Staging — vector packs","Karaoke — word sweep","Release — dazzled up"],
+  jquery: ["PNG sprite trail — frame 1","PNG sprite trail — frame 2","PNG sprite trail — frame 3","PNG sprite trail — frame 4"]
+};
+function wireBody(m){
+  var state = { slide:0, playing:false, t:0, offset:0, auto:true, fx:"Slide" };
+  winBody.querySelectorAll("[data-act]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var act = el.getAttribute("data-act"), v = el.getAttribute("data-v");
+      var toast = winBody.querySelector("[data-toast]");
+      if (act === "toast"){ if (toast) toast.textContent = "→ " + v; }
+      if (act === "seg"){
+        winBody.querySelectorAll("[data-act='seg']").forEach(function(c){ c.classList.toggle("on", c===el); });
+        var out = winBody.querySelector("[data-segout]");
+        var lines = { Stage:"Stage — sealed clock pattern, offset dial, song bed. Nothing here restarts the song.",
+          Intake:"Intake — song, lane, actor, concept lock FIRST. Music-first law: no design before the concept is locked.",
+          Staging:"Staging — board skin, font shelf, vector packs (water / smoke / wind / fire) as swappable modules.",
+          Segments:"Segments — karaoke lines on the clock, mutation list applied after alignment (mixtapes → paintings).",
+          Release:"Release — HEVC hard copy, H.264 social, +3s hold check, song-attach flag for in-app posting.",
+          Factory:"Factory — packet summary + servlet status: timing / media / skins all reporting." };
+        if (out) out.textContent = lines[v] || v;
+      }
+      if (act === "play"){
+        state.playing = !state.playing;
+        el.textContent = state.playing ? "⏸ Pause" : "▶ Play";
+        var clockEl = winBody.querySelector("[data-clock]"), lyricEl = winBody.querySelector("[data-lyric]");
+        if (clockTimer) clearInterval(clockTimer);
+        if (state.playing){
+          var started = Date.now() - state.t*1000;
+          clockTimer = setInterval(function(){
+            state.t = (Date.now()-started)/1000;
+            if (state.t > 24.37){ state.t = 0; started = Date.now(); }
+            var mm = Math.floor(state.t/60), ss = (state.t%60).toFixed(1);
+            if (clockEl) clockEl.textContent = mm + ":" + (ss<10?"0":"") + ss;
+            if (lyricEl){
+              var lines2 = ['<span class="swept">I just sit</span> in my room…','…staring at the <span class="swept">clouds</span>','<span class="swept">Paintings</span> on the wall, not mixtapes','Uncle Eggie\'s <span class="swept">Story Hour</span>'];
+              lyricEl.innerHTML = lines2[Math.floor(state.t/6) % lines2.length];
+            }
+          }, 100);
+        }
+      }
+      if (act === "offset"){
+        state.offset = Math.round((state.offset + parseFloat(v))*100)/100;
+        var o = winBody.querySelector("[data-offset]");
+        if (o) o.textContent = (state.offset>=0?"+":"") + state.offset.toFixed(2) + "s";
+      }
+      if (act === "fx"){
+        state.fx = v;
+        winBody.querySelectorAll("[data-act='fx']").forEach(function(c){ c.classList.toggle("on", c===el); });
+        var f = winBody.querySelector("[data-slidefx]"); if (f) f.textContent = "EFFECT · " + v.toUpperCase() + " · PARALLAX ON";
+      }
+      if (act === "slide"){
+        var arr = SLIDES[m.id] || SLIDES.swiper;
+        state.slide = (state.slide + parseInt(v,10) + arr.length) % arr.length;
+        var s = winBody.querySelector("[data-slide]"); if (s) s.textContent = arr[state.slide];
+      }
+      if (act === "thumb" || act === "dot"){
+        winBody.querySelectorAll("[data-act='"+act+"']").forEach(function(c){ c.classList.toggle("on", c===el); });
+        var s2 = winBody.querySelector("[data-slide]");
+        if (s2){
+          if (act === "thumb") s2.textContent = "Staging — " + v.toLowerCase() + " pack";
+          else { var arr2 = SLIDES.jquery; s2.textContent = arr2[parseInt(v,10)]; }
+        }
+      }
+      if (act === "auto"){
+        state.auto = !state.auto;
+        var a = winBody.querySelector("[data-auto]"); if (a) a.textContent = state.auto ? "ON" : "OFF";
+      }
+      if (act === "zoom"){
+        winBody.querySelectorAll("[data-act='zoom']").forEach(function(c){ c.classList.toggle("on", c===el); });
+        var z = winBody.querySelector("[data-zoom]"); if (z) z.textContent = v + " — pinch / flick zoom view";
+      }
+      if (act === "skin"){
+        document.documentElement.setAttribute("data-skin", v);
+        winBody.querySelectorAll("[data-act='skin']").forEach(function(c){ c.classList.toggle("on", c===el); });
+        var names = { holo:"Holo Cyan", bone:"Bone & Gold", phosphor:"Green Phosphor", desk:"Studio Desk" };
+        lumTag.textContent = "LUM · SKIN — " + (names[v]||v).toUpperCase();
+      }
+      if (act === "cubism"){
+        winBody.querySelectorAll("[data-act='cubism']").forEach(function(c){ c.classList.toggle("on", c===el); });
+        var co = winBody.querySelector("[data-cubismout]");
+        if (co) co.textContent = v === "2"
+          ? "cubism2 bundle loaded — DC-era models. DC stock check: 3 .moc / 6 .mtn, format right, but no usable .model.json (Freyja's points at missing files, Mona has none) — remap not done, nothing copied."
+          : "cubism4 bundle loaded — modern .moc3 models. No Geoffrey-owned Cubism 4 model exists in the workspace yet — the factory actor still needs one built from his own cast.";
+      }
+    });
+  });
+}
+
+/* ================= LUM FOLLOWER + LIVE2D EYES ================= */
+var field = document.getElementById("field"), lum = document.getElementById("lum");
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var tx = null, ty = null, lx = 0, ly = 0, lastPing = 0, hasPointer = false;
+function fieldPos(cx, cy){
+  var r = field.getBoundingClientRect();
+  return { x: cx - r.left, y: cy - r.top };
+}
+function onMove(cx, cy){
+  var p = fieldPos(cx, cy);
+  tx = p.x; ty = p.y; hasPointer = true;
+  if (!current) lumTag.textContent = "LUM · FOLLOWING";
+  var now = Date.now();
+  if (!reduced && now - lastPing > 130){
+    lastPing = now;
+    var ping = document.createElement("div");
+    ping.className = "ping";
+    ping.style.left = p.x + "px"; ping.style.top = p.y + "px";
+    field.appendChild(ping);
+    setTimeout(function(){ ping.remove(); }, 850);
+  }
+  var pl = document.getElementById("pupilL"), pr = document.getElementById("pupilR");
+  var dock = document.querySelector(".l2d-dock").getBoundingClientRect();
+  var ang = Math.atan2(cy - (dock.top + 30), cx - (dock.left + 59));
+  var dx = Math.cos(ang)*3.2, dy = Math.sin(ang)*2.6;
+  if (pl) pl.style.transform = "translate(" + dx + "px," + dy + "px)";
+  if (pr) pr.style.transform = "translate(" + dx + "px," + dy + "px)";
+}
+field.addEventListener("pointermove", function(e){ onMove(e.clientX, e.clientY); });
+field.addEventListener("pointerdown", function(e){ onMove(e.clientX, e.clientY); });
+document.addEventListener("pointermove", function(e){
+  var r = field.getBoundingClientRect();
+  if (e.clientY >= r.top && e.clientY <= r.bottom) return;
+  var pl = document.getElementById("pupilL"), pr = document.getElementById("pupilR");
+  var dock = document.querySelector(".l2d-dock").getBoundingClientRect();
+  var ang = Math.atan2(e.clientY - (dock.top + 30), e.clientX - (dock.left + 59));
+  var dx = Math.cos(ang)*3.2, dy = Math.sin(ang)*2.6;
+  if (pl) pl.style.transform = "translate(" + dx + "px," + dy + "px)";
+  if (pr) pr.style.transform = "translate(" + dx + "px," + dy + "px)";
+});
+function tick(now){
+  var w = lum.offsetWidth, h = lum.offsetHeight;
+  if (tx === null){
+    var r = field.getBoundingClientRect();
+    lx = r.width * 0.62; ly = r.height * 0.34; tx = lx; ty = ly;
+  }
+  var gx = tx, gy = ty;
+  if (!hasPointer && !reduced){
+    gx = tx + Math.sin(now/1900) * 34;
+    gy = ty + Math.cos(now/2400) * 20;
+  }
+  lx += (gx - lx) * 0.055;
+  ly += (gy - ly) * 0.055;
+  var r2 = field.getBoundingClientRect();
+  var cx = Math.max(6, Math.min(r2.width - w - 4, lx - w/2));
+  var cy = Math.max(2, Math.min(r2.height - h - 2, ly - h/2));
+  var tilt = Math.max(-7, Math.min(7, (gx - lx) * 0.05));
+  lum.style.transform = "translate(" + cx + "px," + cy + "px) rotate(" + tilt + "deg)";
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+setFocus(0);
+</script>
+<script>
+"use strict";
+/* ============ REAL LUM, IN A REAL SCENE ============
+   Geoffrey's own rigged model (Lum_cast_studio.glb) standing in his own
+   Detroit river bar (detroit-river-bar.glb), both bundled same-origin.
+   She renders with her ORIGINAL GLB materials and embedded texture — no
+   emissive override, no transparency wash. The hologram feel comes from
+   the ring / scanlines / glow AROUND her and the platform under her feet.
+   Framing is measured from her bones (SkinnedMesh.boneTransform), because
+   her armature carries a 0.01 scale that breaks Box3.setFromObject.
+   Design canon = his model sheets (Live2D window); the GLB is the crowned
+   working model. The chip only says LIVE after load + a rendered frame.
+   The engine scripts are injected after window load (see bootstrap at the
+   bottom) so the shell itself paints and goes interactive immediately. */
+function startLumScene(){
+  var chip = document.getElementById("modelState");
+  var tag = document.getElementById("lumTag");
+  var core = document.getElementById("lumCore");
+  var canvas = document.getElementById("lumCanvas");
+  var fallback = document.getElementById("lumFallback");
+  function fail(msg){
+    if (chip) chip.textContent = "· " + msg;
+    if (fallback) fallback.hidden = false;
+    if (canvas) canvas.style.display = "none";
+    if (tag && tag.textContent.indexOf("LOADING") !== -1) tag.textContent = "LUM · IDLE";
+  }
+  if (!window.THREE || !THREE.GLTFLoader){ fail("3D ENGINE UNAVAILABLE — SHEET SHOWN"); return; }
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+  } catch(e){ fail("WEBGL UNAVAILABLE — SHEET SHOWN"); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(38, 3/4, 0.05, 120);
+  /* environment lighting — warm bar key + cyan hologram rim */
+  scene.add(new THREE.HemisphereLight(0xcfd8ff, 0x2a1a12, 0.55));
+  var key = new THREE.DirectionalLight(0xfff1dd, 0.9);
+  key.position.set(2.5, 4.5, 5); scene.add(key);
+  var warm = new THREE.PointLight(0xffb066, 0.9, 18);
+  warm.position.set(0, 3.1, -3.2); scene.add(warm);
+  var rim = new THREE.PointLight(0x39d5e8, 1.0, 20);
+  rim.position.set(-3, 2.2, 1.5); scene.add(rim);
+
+  /* her spot: on the bar floor, in front of the counter (counter z ≈ -2.6) */
+  var SPOT = new THREE.Vector3(0, 0, -1.0);
+  function radialShadowTex(){
+    var c = document.createElement("canvas"); c.width = c.height = 256;
+    var g = c.getContext("2d");
+    var grad = g.createRadialGradient(128,128,10, 128,128,128);
+    grad.addColorStop(0, "rgba(0,0,0,0.55)");
+    grad.addColorStop(0.6, "rgba(0,0,0,0.28)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad; g.fillRect(0,0,256,256);
+    return new THREE.CanvasTexture(c);
+  }
+  var shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(0.62, 40),
+    new THREE.MeshBasicMaterial({ map: radialShadowTex(), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI/2; shadow.position.set(SPOT.x, 0.012, SPOT.z); scene.add(shadow);
+  var glow = new THREE.Mesh(
+    new THREE.CircleGeometry(0.95, 40),
+    new THREE.MeshBasicMaterial({ color: 0x39d5e8, transparent: true, opacity: 0.10, depthWrite: false }));
+  glow.rotation.x = -Math.PI/2; glow.position.set(SPOT.x, 0.010, SPOT.z); scene.add(glow);
+  var ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.66, 0.78, 48),
+    new THREE.MeshBasicMaterial({ color: 0x39d5e8, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.x = -Math.PI/2; ring.position.set(SPOT.x, 0.014, SPOT.z); scene.add(ring);
+
+  var lumGroup = new THREE.Group(); scene.add(lumGroup);
+  var mixer = null, barMixer = null;
+  var lumLoaded = false, barLoaded = false, firstFrame = true;
+  var figH = 1.7, targetY = 0.9;
+  function frameCamera(){
+    var fit = Math.max(figH, 1.5 / camera.aspect);
+    var dist = (fit / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.16;
+    camera.position.set(SPOT.x, targetY + 0.06, SPOT.z + dist);
+    camera.lookAt(SPOT.x, targetY, SPOT.z);
+  }
+  function sizeRenderer(){
+    var w = core.clientWidth, h = core.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    frameCamera();
+  }
+  sizeRenderer();
+  window.addEventListener("resize", sizeRenderer);
+
+  /* the scene she stands in — his Detroit river bar, animations included */
+  new THREE.GLTFLoader().load("assets/detroit-river-bar.glb", function(g){
+    scene.add(g.scene);
+    if (g.animations && g.animations.length){
+      barMixer = new THREE.AnimationMixer(g.scene);
+      g.animations.forEach(function(c){ barMixer.clipAction(c).play(); });
+    }
+    barLoaded = true;
+  }, undefined, function(){ barLoaded = false; });
+
+  /* true posed bounds of a skinned figure, sampled through her bones */
+  function skinnedBox(model){
+    var box = new THREE.Box3(), v = new THREE.Vector3(), found = false;
+    model.updateMatrixWorld(true);
+    model.traverse(function(o){
+      if (o.isSkinnedMesh && o.geometry && o.geometry.attributes.position && o.skeleton){
+        o.skeleton.update();
+        var pos = o.geometry.attributes.position;
+        var step = Math.max(1, Math.floor(pos.count / 1200));
+        for (var i = 0; i < pos.count; i += step){
+          o.boneTransform(i, v);
+          v.applyMatrix4(o.matrixWorld);
+          box.expandByPoint(v); found = true;
+        }
+      }
+    });
+    return found ? box : null;
+  }
+
+  /* Lum herself — original materials, untouched */
+  new THREE.GLTFLoader().load("assets/lum_cast_studio.glb", function(gltf){
+    var model = gltf.scene;
+    model.traverse(function(o){ if (o.isMesh) o.frustumCulled = false; });
+    lumGroup.add(model);
+    if (gltf.animations && gltf.animations.length){
+      mixer = new THREE.AnimationMixer(model);
+      mixer.clipAction(gltf.animations[0]).play();
+      mixer.update(0.01);
+    }
+    lumGroup.position.set(0, 0, 0);
+    var box = skinnedBox(model);
+    if (box){
+      var c = box.getCenter(new THREE.Vector3());
+      var s = box.getSize(new THREE.Vector3());
+      model.position.x -= c.x;
+      model.position.z -= c.z;
+      model.position.y -= box.min.y;
+      if (s.y > 0.3 && s.y < 4){ figH = s.y; targetY = figH * 0.52; }
+    }
+    lumGroup.position.copy(SPOT);
+    lumLoaded = true;
+    sizeRenderer();
+  }, undefined, function(){ fail("MODEL FAILED TO LOAD — SHEET SHOWN"); });
+
+  var clock = new THREE.Clock();
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function animate(){
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    var t = clock.elapsedTime;
+    if (mixer) mixer.update(reduced ? dt * 0.3 : dt);
+    if (barMixer) barMixer.update(dt);
+    if (!reduced) lumGroup.rotation.y = Math.sin(t * 0.45) * 0.14;
+    renderer.render(scene, camera);
+    if (firstFrame && lumLoaded){
+      firstFrame = false;
+      if (chip) chip.textContent = "· LIVE — CLIP PLAYING" + (barLoaded ? " · DETROIT RIVER BAR" : " · PLATFORM STAGE");
+      if (tag && tag.textContent.indexOf("LOADING") !== -1) tag.textContent = "LUM · IDLE";
+    }
+  })();
+}
+/* bootstrap: pull the 3D engine in after the shell has loaded, so nothing
+   about the icon rail or windows ever waits on WebGL */
+function loadLumEngine(){
+  var s1 = document.createElement("script");
+  s1.src = "assets/three.min.js";
+  s1.onload = function(){
+    var s2 = document.createElement("script");
+    s2.src = "assets/GLTFLoader.js";
+    s2.onload = function(){ startLumScene(); };
+    s2.onerror = function(){ startLumScene(); };
+    document.body.appendChild(s2);
+  };
+  s1.onerror = function(){ startLumScene(); };
+  document.body.appendChild(s1);
+}
+if (document.readyState === "complete") loadLumEngine();
+else window.addEventListener("load", loadLumEngine);
+</script>
+</body>
+</html>

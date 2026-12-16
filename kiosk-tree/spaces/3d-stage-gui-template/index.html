@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<link rel="icon" href="data:," />
+<title>3D Stage GUI Template</title>
+<!--
+  ════════════════════════════════════════════════════════════════════════
+  3D STAGE GUI TEMPLATE — hand-coding starter
+  Built to Geoffrey's canon:
+    • SEVEN-LAYER PARALLAX — L1 void → L7 atmosphere, each layer carries
+      data-depth="0.00–1.00". The engine moves layers at depth × master.
+    • THE GLASS — every panel is one .glass class driven by CSS variables
+      (--glass-blur / --glass-alpha / --glass-tint). Tune it in one place.
+    • LAYOUT LAW — side-to-side = icon / tab groups (the rail up top),
+      up-and-down = accordions (the stacks left and right). Never mix.
+    • jQuery is loaded from CDN and used for the chrome (accordions,
+      rail). Your own plugins slot in at the marked PLUGIN SLOT comments.
+    • EMBED SLOTS are dashed frames in the right stack — paste your
+      iframe / Live2D / video embed where the comment says EMBED HERE.
+  Take this file to Termux, split it, rename the layers — it's yours.
+  ════════════════════════════════════════════════════════════════════════
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Mono:wght@400;600&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+  /* ── Palette & glass variables ─────────────────────────────────── */
+  :root{
+    color-scheme: dark light;
+    --bg:#04060c; --bg2:#080d1a;
+    --ink:#e8f1ff; --ink-dim:#9db4d4; --ink-faint:#5f7699;
+    --cyan:#3fe3ff; --blue:#2f6bff; --blue-deep:#0b2a6b;
+    --amber:#ffb35c; --red:#ff5d7a; --green:#4be38a;
+    --line:rgba(120,180,255,.22);
+    /* THE GLASS — one place to tune every panel */
+    --glass-blur:14px;
+    --glass-alpha:.58;
+    --glass-tint:10,20,42;          /* r,g,b of the tint */
+    --glass-stroke:rgba(140,200,255,.28);
+    --glass-hi:rgba(255,255,255,.09); /* top edge highlight */
+    --radius:14px;
+    --master-depth:26;              /* px of travel at depth 1.00 */
+    --holo-hue:0deg; --holo-opacity:.92; --holo-flicker:1;
+    --stage-bright:1;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#dfe8f5; --bg2:#cdd9ee;
+      --ink:#0a1830; --ink-dim:#33507c; --ink-faint:#6880a8;
+      --line:rgba(20,60,140,.25);
+      --glass-tint:235,242,255;
+      --glass-stroke:rgba(30,80,180,.30);
+      --glass-hi:rgba(255,255,255,.55);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Barlow",system-ui,sans-serif;
+    background:
+      radial-gradient(1100px 500px at 85% -10%, rgba(47,107,255,.20), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(63,227,255,.10), transparent 55%),
+      linear-gradient(180deg,var(--bg2),var(--bg));
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,summary,input,textarea{ min-height:40px; }
+  button{font-family:inherit; cursor:pointer}
+  :focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
+
+  /* ── THE GLASS ─────────────────────────────────────────────────── */
+  .glass{
+    background:rgba(var(--glass-tint), var(--glass-alpha));
+    -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.35);
+    backdrop-filter:blur(var(--glass-blur)) saturate(1.35);
+    border:1px solid var(--glass-stroke);
+    border-radius:var(--radius);
+    box-shadow: inset 0 1px 0 var(--glass-hi), 0 12px 32px rgba(0,0,10,.35);
+  }
+
+  /* ── Top rail: horizontal icon / tab groups (layout law) ───────── */
+  .rail{
+    position:sticky; top:0; z-index:60;
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    padding:10px 14px;
+    background:rgba(var(--glass-tint), .72);
+    -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+    backdrop-filter:blur(var(--glass-blur)) saturate(1.4);
+    border-bottom:1px solid var(--glass-stroke);
+  }
+  .rail .brand{
+    font-family:"Michroma",sans-serif; font-size:13px; letter-spacing:.14em;
+    color:var(--ink); margin-right:6px; white-space:nowrap;
+  }
+  .rail .brand em{font-style:normal; color:var(--cyan)}
+  .rail-group{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+  .rail-group + .rail-group{border-left:1px solid var(--line); padding-left:10px}
+  .rail-group .glabel{
+    font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.18em;
+    color:var(--ink-faint); text-transform:uppercase; margin-right:2px;
+  }
+  .rbtn{
+    display:inline-flex; align-items:center; gap:7px;
+    padding:8px 13px; border-radius:999px;
+    background:transparent; border:1px solid var(--line); color:var(--ink-dim);
+    font-size:13.5px; font-weight:600;
+  }
+  .rbtn svg{width:16px;height:16px;flex:none}
+  .rbtn[aria-pressed="true"]{
+    background:linear-gradient(180deg, rgba(63,227,255,.22), rgba(47,107,255,.22));
+    border-color:var(--cyan); color:var(--ink);
+    box-shadow:0 0 14px rgba(63,227,255,.25), inset 0 1px 0 var(--glass-hi);
+  }
+  .rail .spacer{flex:1}
+  .rail .clock{
+    font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--ink-dim);
+    white-space:nowrap;
+  }
+
+  /* ── Cockpit grid ──────────────────────────────────────────────── */
+  .cockpit{
+    display:grid; gap:14px; padding:14px;
+    grid-template-columns:300px minmax(0,1fr) 320px;
+    grid-template-areas:"left stage right";
+    max-width:1720px; margin:0 auto; align-items:start;
+  }
+  .col-left{grid-area:left} .col-right{grid-area:right}
+  .stage-col{grid-area:stage; min-width:0}
+  .cockpit > *{min-width:0}
+  .stack{display:flex; flex-direction:column; gap:14px; min-width:0}
+  .stack > *{min-width:0}
+
+  /* ── Accordions: the vertical element (layout law) ─────────────── */
+  details.acc{overflow:hidden; min-width:0; max-width:100%}
+  details.acc > summary{
+    list-style:none; cursor:pointer; user-select:none;
+    display:flex; align-items:center; gap:10px;
+    padding:12px 16px; min-height:48px;
+    font-family:"Michroma",sans-serif; font-size:11.5px; letter-spacing:.13em;
+    color:var(--ink);
+  }
+  details.acc > summary::-webkit-details-marker{display:none}
+  details.acc > summary .chev{margin-left:auto; transition:transform .25s; color:var(--cyan); font-size:15px}
+  details.acc[open ] > summary .chev{transform:rotate(180deg)}
+  details.acc > summary .tag{
+    font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.08em;
+    color:#04121f; background:var(--cyan); border-radius:4px; padding:2px 6px; font-weight:600;
+  }
+  .acc-body{padding:4px 16px 16px; border-top:1px solid var(--line); min-width:0; overflow-wrap:break-word}
+  .acc-body p{font-size:13.5px; line-height:1.55; color:var(--ink-dim); margin:8px 0}
+  .acc-body p b, .acc-body li b{color:var(--ink)}
+
+  /* Layer rows */
+  .layer-row{
+    display:grid; grid-template-columns:auto 1fr auto; gap:6px 10px; align-items:center;
+    padding:9px 0; border-bottom:1px dashed var(--line);
+  }
+  .layer-row:last-child{border-bottom:none}
+  .layer-row .lid{
+    font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:12px;
+    width:34px; height:34px; display:grid; place-items:center; border-radius:9px;
+    background:linear-gradient(180deg, rgba(63,227,255,.18), rgba(47,107,255,.12));
+    border:1px solid var(--line); color:var(--cyan);
+  }
+  .layer-row .lname{font-weight:600; font-size:14px; line-height:1.2}
+  .layer-row .ldesc{font-size:11.5px; color:var(--ink-faint); line-height:1.3}
+  .eye{
+    width:40px; height:40px; border-radius:10px; display:grid; place-items:center;
+    background:transparent; border:1px solid var(--line); color:var(--ink-dim);
+  }
+  .eye[aria-pressed="true"]{color:var(--cyan); border-color:var(--cyan)}
+  .eye svg{width:18px;height:18px}
+  .layer-row input[type="range"]{grid-column:1 / -1; width:100%; min-height:28px; accent-color:var(--cyan)}
+  .layer-row .dval{
+    grid-column:1 / -1; font-family:"IBM Plex Mono",monospace; font-size:10.5px;
+    color:var(--ink-faint); margin-top:-4px;
+  }
+  .layer-row.off .lname,.layer-row.off .ldesc{opacity:.38}
+
+  /* Control rows (sliders / switches) */
+  .ctl{margin:12px 0}
+  .ctl label{display:flex; justify-content:space-between; font-size:13.5px; font-weight:600; margin-bottom:2px}
+  .ctl label output{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--cyan); font-weight:400}
+  .ctl input[type="range"]{width:100%; accent-color:var(--cyan); min-height:28px}
+  .ctl .hint{font-size:11.5px; color:var(--ink-faint)}
+  .switchrow{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0}
+  .chip{
+    padding:8px 13px; border-radius:999px; font-size:13px; font-weight:600;
+    background:transparent; border:1px solid var(--line); color:var(--ink-dim);
+  }
+  .chip[aria-pressed="true"]{border-color:var(--cyan); color:var(--ink); background:rgba(63,227,255,.13)}
+  .presetrow{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:6px}
+  .preset{
+    padding:10px 6px; border-radius:10px; font-size:12.5px; font-weight:700; text-align:center;
+    background:linear-gradient(180deg, rgba(63,227,255,.14), rgba(47,107,255,.10));
+    border:1px solid var(--line); color:var(--ink);
+  }
+
+  /* ── THE STAGE ─────────────────────────────────────────────────── */
+  .stage-frame{padding:10px; min-width:0; max-width:100%}
+  .stage-head{
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:2px 4px 10px;
+  }
+  .stage-head .stitle{font-family:"Michroma",sans-serif; font-size:12px; letter-spacing:.14em}
+  .stage-head .sread{
+    margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--ink-dim);
+  }
+  .stage-head .sread b{color:var(--cyan); font-weight:600}
+  .stage{
+    position:relative; overflow:hidden; border-radius:10px;
+    width:100%; max-width:100%;
+    /* Height is set directly — do NOT pair aspect-ratio with min-height:
+       browsers re-derive width from the clamped height and the stage
+       blows out sideways on narrow screens. */
+    height:clamp(300px, 54vw, 620px);
+    background:#02040a;
+    border:1px solid rgba(120,190,255,.30);
+    perspective:900px;
+    filter:brightness(var(--stage-bright));
+    touch-action:none;
+  }
+  .layer{
+    position:absolute; inset:-4%;
+    display:grid; place-items:center;
+    will-change:transform; pointer-events:none;
+  }
+  .layer[hidden]{display:none}
+  /* L1 — Void */
+  .l-void{background:
+    radial-gradient(2px 2px at 12% 22%, #cfeaff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 68% 12%, #9fd8ff 60%, transparent),
+    radial-gradient(2px 2px at 84% 38%, #e8f6ff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 34% 58%, #8fc6ff 60%, transparent),
+    radial-gradient(2px 2px at 52% 30%, #ffffff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 90% 70%, #bfe6ff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 22% 82%, #a8d4ff 60%, transparent),
+    radial-gradient(700px 380px at 50% 30%, rgba(47,107,255,.28), transparent 65%),
+    linear-gradient(180deg,#01020a,#04102a 70%,#02040a);}
+  /* L2 — Cyclorama (assets/backdrop.webp) */
+  .l-cyc{background:url("assets/backdrop.webp") center/cover no-repeat}
+  /* L3 — Scenery silhouettes */
+  .l-scenery svg{width:104%; height:auto; align-self:end; margin-bottom:6%}
+  /* L4 — Floor grid */
+  .l-floor{align-items:end}
+  .l-floor .gridfloor{
+    width:130%; height:46%;
+    background:
+      linear-gradient(rgba(63,227,255,.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(63,227,255,.35) 1px, transparent 1px);
+    background-size:44px 44px;
+    transform:rotateX(64deg); transform-origin:bottom center;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);
+            mask-image:linear-gradient(180deg,transparent,#000 30%);
+    box-shadow:0 -30px 80px rgba(47,107,255,.35) inset;
+  }
+  /* L5 — Actor hologram */
+  .l-actor{place-items:end center}
+  .holo{
+    position:relative; display:flex; flex-direction:column; align-items:center;
+    margin-bottom:10%; opacity:var(--holo-opacity);
+    filter:hue-rotate(var(--holo-hue)) drop-shadow(0 0 18px rgba(63,227,255,.55));
+    animation:holoFloat 5s ease-in-out infinite;
+  }
+  @keyframes holoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .holo.flicker{animation:holoFloat 5s ease-in-out infinite, holoFlicker 3.7s steps(1) infinite}
+  @keyframes holoFlicker{0%,93%,96%,100%{opacity:var(--holo-opacity)}94%,95%{opacity:calc(var(--holo-opacity)*.45)}}
+  .holo svg{width:min(168px,34%); height:auto; min-width:96px}
+  .beam{
+    width:190px; height:120px; margin-top:-38px;
+    background:linear-gradient(180deg, rgba(63,227,255,.30), rgba(63,227,255,0));
+    clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);
+  }
+  .pedestal{position:relative; width:210px; height:34px; margin-top:-96px}
+  .pedestal .ring{
+    position:absolute; inset:0; border-radius:50%;
+    border:2px solid rgba(63,227,255,.8);
+    box-shadow:0 0 22px rgba(63,227,255,.5), inset 0 0 18px rgba(63,227,255,.35);
+    animation:ringSpin 9s linear infinite;
+    background:radial-gradient(ellipse at center, rgba(63,227,255,.20), rgba(4,10,24,.1) 70%);
+  }
+  .pedestal .ring::before{
+    content:""; position:absolute; inset:6px 26px; border-radius:50%;
+    border:1px dashed rgba(160,230,255,.7);
+  }
+  @keyframes ringSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .actor-label{
+    margin-top:14px; font-family:"IBM Plex Mono",monospace; font-size:10.5px;
+    letter-spacing:.22em; color:#bfeeff; text-align:center;
+    text-shadow:0 0 10px rgba(63,227,255,.8);
+  }
+  /* L6 — Foreground glass HUD */
+  .l-hud{inset:0}
+  .hud-corner{position:absolute; width:54px; height:54px; border:2px solid rgba(63,227,255,.65)}
+  .hud-corner.tl{top:12px;left:12px;border-right:none;border-bottom:none;border-radius:8px 0 0 0}
+  .hud-corner.tr{top:12px;right:12px;border-left:none;border-bottom:none;border-radius:0 8px 0 0}
+  .hud-corner.bl{bottom:12px;left:12px;border-right:none;border-top:none;border-radius:0 0 0 8px}
+  .hud-corner.br{bottom:12px;right:12px;border-left:none;border-top:none;border-radius:0 0 8px 0}
+  .hud-chip{
+    position:absolute; font-family:"IBM Plex Mono",monospace; font-size:10.5px;
+    letter-spacing:.14em; color:#cfeeff; padding:5px 9px; border-radius:6px;
+    background:rgba(6,18,38,.55); border:1px solid rgba(120,200,255,.4);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  }
+  .hud-chip.rec{top:16px; left:78px; color:#ffb3c2; border-color:rgba(255,93,122,.55)}
+  .hud-chip.rec i{display:inline-block; width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px; animation:blink 1.6s steps(1) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  .hud-chip.depth{top:16px; right:16px}
+  /* L7 — Atmosphere */
+  .l-atmo{inset:0}
+  .l-atmo .scan{
+    position:absolute; inset:0;
+    background:repeating-linear-gradient(0deg, rgba(180,240,255,.05) 0 1px, transparent 1px 4px);
+    mix-blend-mode:screen;
+  }
+  .l-atmo .dust{
+    position:absolute; inset:0;
+    background:
+      radial-gradient(3px 3px at 18% 64%, rgba(160,225,255,.5), transparent),
+      radial-gradient(2px 2px at 42% 30%, rgba(160,225,255,.45), transparent),
+      radial-gradient(3px 3px at 63% 74%, rgba(160,225,255,.4), transparent),
+      radial-gradient(2px 2px at 79% 22%, rgba(160,225,255,.5), transparent),
+      radial-gradient(2px 2px at 88% 55%, rgba(160,225,255,.35), transparent);
+    animation:dustDrift 11s ease-in-out infinite alternate;
+  }
+  @keyframes dustDrift{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+  .l-atmo .vig{position:absolute; inset:0; box-shadow:inset 0 0 120px rgba(0,0,5,.75); border-radius:10px}
+  .stage .draghint{
+    position:absolute; left:50%; bottom:8px; transform:translateX(-50%);
+    font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.12em;
+    color:rgba(190,230,255,.75); pointer-events:none; white-space:normal;
+    text-align:center; width:92%;
+  }
+  @media (max-width:520px){ .stage .draghint{display:none} }
+
+  /* Stage transport */
+  .transport{
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:12px 4px 2px;
+  }
+  .tbtn{
+    display:inline-flex; align-items:center; gap:8px; padding:9px 15px; border-radius:10px;
+    background:linear-gradient(180deg, rgba(63,227,255,.16), rgba(47,107,255,.12));
+    border:1px solid var(--line); color:var(--ink); font-weight:700; font-size:13.5px;
+  }
+  .tbtn[aria-pressed="true"]{border-color:var(--cyan); box-shadow:0 0 12px rgba(63,227,255,.3)}
+  .transport .master{flex:1 1 180px; display:flex; align-items:center; gap:10px}
+  .transport .master label{font-size:12.5px; font-weight:700; white-space:nowrap}
+  .transport .master input{flex:1; accent-color:var(--cyan); min-height:28px}
+  .transport .master output{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--cyan); width:44px}
+
+  /* Chat dock */
+  .chatdock{margin-top:14px; padding:0; overflow:hidden}
+  .chat-head{
+    display:flex; align-items:center; gap:10px; padding:11px 16px;
+    border-bottom:1px solid var(--line);
+    font-family:"Michroma",sans-serif; font-size:11.5px; letter-spacing:.13em;
+  }
+  .chat-head .live{margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.1em; color:var(--green)}
+  .chat-log{padding:14px 16px 6px; display:flex; flex-direction:column; gap:10px; max-height:300px; overflow-y:auto}
+  .msg{max-width:86%; padding:9px 13px; border-radius:13px; font-size:14.5px; line-height:1.45}
+  .msg .who{display:block; font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.14em; margin-bottom:3px; opacity:.75}
+  .msg.actor{
+    align-self:flex-start; border-bottom-left-radius:4px;
+    background:linear-gradient(180deg, rgba(63,227,255,.14), rgba(47,107,255,.10));
+    border:1px solid rgba(120,200,255,.35);
+  }
+  .msg.you{
+    align-self:flex-end; border-bottom-right-radius:4px;
+    background:rgba(var(--glass-tint), .9); border:1px solid var(--glass-stroke);
+  }
+  .chat-form{display:flex; gap:8px; padding:10px 12px 12px}
+  .chat-form input{
+    flex:1; min-width:0; padding:10px 14px; border-radius:11px; font-size:15px;
+    background:rgba(2,8,20,.35); border:1px solid var(--line); color:var(--ink);
+    font-family:inherit;
+  }
+  @media (prefers-color-scheme: light){ .chat-form input{background:rgba(255,255,255,.5)} }
+  .chat-form button{
+    padding:10px 18px; border-radius:11px; font-weight:700; font-size:14px;
+    background:linear-gradient(180deg, var(--cyan), var(--blue)); color:#02101f; border:none;
+  }
+  .chat-note{padding:0 16px 12px; font-size:11.5px; color:var(--ink-faint); margin:0}
+
+  /* Embed slots */
+  .embed-slot{
+    border:1.5px dashed rgba(120,200,255,.45); border-radius:10px;
+    padding:14px; margin:10px 0; text-align:center;
+    background:rgba(4,12,28,.25);
+  }
+  .embed-slot .es-title{font-weight:700; font-size:14px}
+  .embed-slot .es-sub{font-size:12px; color:var(--ink-faint); margin-top:3px; line-height:1.45}
+  .embed-slot code{
+    display:block; margin-top:9px; text-align:left; white-space:pre-wrap; word-break:break-all;
+    font-family:"IBM Plex Mono",monospace; font-size:10.5px; line-height:1.5;
+    background:rgba(0,0,10,.4); border:1px solid var(--line); border-radius:8px; padding:8px 10px; color:#aee6ff;
+  }
+  @media (prefers-color-scheme: light){ .embed-slot code{background:rgba(10,30,70,.08); color:#0b3a6e} }
+
+  /* Code skeleton */
+  pre.skel{
+    font-family:"IBM Plex Mono",monospace; font-size:11px; line-height:1.6;
+    background:rgba(0,0,10,.45); border:1px solid var(--line); border-radius:10px;
+    padding:12px; color:#aee6ff; margin:10px 0; white-space:pre-wrap; word-break:break-word; max-width:100%;
+  }
+  @media (prefers-color-scheme: light){ pre.skel{background:rgba(10,30,70,.08); color:#0b3a6e} }
+  .copybtn{
+    width:100%; padding:10px; border-radius:10px; font-weight:700; font-size:13.5px;
+    background:linear-gradient(180deg, rgba(63,227,255,.18), rgba(47,107,255,.14));
+    border:1px solid var(--cyan); color:var(--ink);
+  }
+  .steps{margin:6px 0 0; padding-left:20px; font-size:13.5px; line-height:1.6; color:var(--ink-dim)}
+  .steps li{margin:5px 0}
+
+  /* Status bar */
+  .statusbar{
+    max-width:1720px; margin:0 auto; padding:0 14px 16px;
+  }
+  .statusbar .inner{
+    display:flex; flex-wrap:wrap; gap:6px 22px; padding:10px 16px;
+    font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--ink-dim);
+  }
+  .statusbar b{color:var(--cyan); font-weight:600}
+
+  /* ── Responsive: stack, never sideways-scroll ──────────────────── */
+  @media (max-width:1180px){
+    .cockpit{grid-template-columns:280px minmax(0,1fr); grid-template-areas:"left stage" "right right"}
+    .col-right .stack{display:grid; grid-template-columns:1fr 1fr; align-items:start}
+  }
+  @media (max-width:760px){
+    .cockpit{grid-template-columns:minmax(0,1fr); grid-template-areas:"stage" "left" "right"; padding:10px}
+    .col-right .stack{display:flex}
+    .stage{height:320px}
+    .rail .clock{display:none}
+    .msg{max-width:94%}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .holo,.holo.flicker,.pedestal .ring,.l-atmo .dust,.hud-chip.rec i{animation:none !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ RAIL — horizontal icon/tab groups (side-to-side law) ═══ -->
+<!-- PLUGIN SLOT: your jQuery tab / toolbar plugins mount on .rail-group -->
+<header class="rail" role="toolbar" aria-label="Stage cockpit toolbar">
+  <div class="brand">3D STAGE <em>/ TEMPLATE</em></div>
+
+  <div class="rail-group" role="group" aria-label="View">
+    <span class="glabel">View</span>
+    <button class="rbtn" data-view="stage" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Stage</button>
+    <button class="rbtn" data-view="layers" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+      Layers</button>
+    <button class="rbtn" data-view="chat" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>
+      Chat</button>
+  </div>
+
+  <div class="rail-group" role="group" aria-label="Motion">
+    <span class="glabel">Motion</span>
+    <button class="rbtn" id="railOrbit" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M20.5 9.5A9 9 0 1 0 21 14"/></svg>
+      Orbit</button>
+    <button class="rbtn" id="railFlat" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M12 4v16"/></svg>
+      Flat</button>
+  </div>
+
+  <div class="rail-group" role="group" aria-label="Preset">
+    <span class="glabel">Light</span>
+    <button class="rbtn" data-preset="full" aria-pressed="true">Full stage</button>
+    <button class="rbtn" data-preset="barroom" aria-pressed="false">Barroom</button>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="clock" id="railClock" aria-hidden="true">--:--:--</div>
+</header>
+
+<div class="cockpit">
+
+  <!-- ═══ LEFT STACK — accordions (up-and-down law) ═══ -->
+  <aside class="col-left">
+    <div class="stack">
+
+      <details class="acc glass" open id="accLayers">
+        <summary>Seven-Layer Stack <span class="tag">CANON</span><span class="chev">▾</span></summary>
+        <div class="acc-body">
+          <p>Front to back in the list, <b>L7 → L1</b> in the room. Drag a layer's
+          slider to set its <b>depth</b> — how hard it travels against your pointer.
+          The eye kills the layer. This list <i>is</i> the stage: same order, same ids.</p>
+          <div id="layerList"><!-- rows injected by JS from the same data the stage uses --></div>
+        </div>
+      </details>
+
+      <details class="acc glass" open>
+        <summary>The Glass <span class="chev">▾</span></summary>
+        <div class="acc-body">
+          <p>Every panel on this page is one <b>.glass</b> class. These three sliders
+          rewrite the CSS variables live — find the values you like, then hard-code
+          them into <b>:root</b> and the whole cockpit follows.</p>
+          <div class="ctl">
+            <label for="glassBlur">Blur <output id="glassBlurOut">14px</output></label>
+            <input type="range" id="glassBlur" min="0" max="30" step="1" value="14" />
+          </div>
+          <div class="ctl">
+            <label for="glassAlpha">Tint opacity <output id="glassAlphaOut">0.58</output></label>
+            <input type="range" id="glassAlpha" min="15" max="95" step="1" value="58" />
+          </div>
+          <div class="ctl">
+            <label for="glassSat">Edge light <output id="glassSatOut">28%</output></label>
+            <input type="range" id="glassSat" min="0" max="70" step="1" value="28" />
+            <div class="hint">Opacity of the glass border stroke (--glass-stroke).</div>
+          </div>
+        </div>
+      </details>
+
+      <details class="acc glass">
+        <summary>Hologram Rig <span class="chev">▾</span></summary>
+        <div class="acc-body">
+          <p>The actor layer (L5) is a slot. Right now it holds a wireframe
+          stand-in — swap the SVG for your Live2D canvas or model embed and
+          these controls still drive the wrapper.</p>
+          <div class="ctl">
+            <label for="holoOpacity">Projection opacity <output id="holoOpacityOut">0.92</output></label>
+            <input type="range" id="holoOpacity" min="20" max="100" step="1" value="92" />
+          </div>
+          <div class="ctl">
+            <label for="holoHue">Projection hue <output id="holoHueOut">0°</output></label>
+            <input type="range" id="holoHue" min="-90" max="90" step="1" value="0" />
+          </div>
+          <div class="switchrow">
+            <button class="chip" id="holoFlickerBtn" aria-pressed="true">Flicker</button>
+            <button class="chip" id="scanBtn" aria-pressed="true">Scanlines</button>
+            <button class="chip" id="hudBtn" aria-pressed="true">HUD frame</button>
+          </div>
+        </div>
+      </details>
+
+    </div>
+  </aside>
+
+  <!-- ═══ CENTER — THE STAGE ═══ -->
+  <section class="stage-col">
+    <div class="glass stage-frame">
+      <div class="stage-head">
+        <span class="stitle">MAIN STAGE — HOLOGRAM</span>
+        <span class="sread">pointer <b id="readXY">0.00 / 0.00</b> · layers live <b id="readLive">7/7</b> · depth <b id="readDepth">26px</b></span>
+      </div>
+
+      <!--
+        THE SEVEN LAYERS — keep this order, back to front.
+        In your own tags:  <layer id="L5-actor" depth="0.55"> … </layer>
+        data-depth is the only number the engine reads.
+      -->
+      <div class="stage" id="stage" aria-label="3D parallax hologram stage. Move your pointer or drag to shift the layers.">
+        <div class="layer l-void"    data-layer="L1" data-depth="0.06"></div>
+        <div class="layer l-cyc"     data-layer="L2" data-depth="0.14" role="img" aria-label="Painted cyclorama backdrop: a neon-blue city under a dark sky, grid floor in front"></div>
+        <div class="layer l-scenery" data-layer="L3" data-depth="0.28" aria-hidden="true">
+          <svg viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax meet">
+            <g fill="#050b1c">
+              <rect x="30" y="90" width="90" height="130"/><rect x="140" y="60" width="60" height="160"/>
+              <rect x="215" y="110" width="110" height="110"/><rect x="880" y="70" width="70" height="150"/>
+              <rect x="965" y="100" width="120" height="120"/><rect x="1100" y="55" width="65" height="165"/>
+            </g>
+            <g fill="#3fe3ff" opacity=".75">
+              <rect x="48" y="108" width="10" height="12"/><rect x="72" y="140" width="10" height="12"/>
+              <rect x="155" y="84" width="9" height="11"/><rect x="238" y="128" width="11" height="12"/>
+              <rect x="900" y="92" width="9" height="11"/><rect x="990" y="120" width="11" height="12"/>
+              <rect x="1120" y="80" width="9" height="11"/>
+            </g>
+            <g stroke="#2f6bff" stroke-width="3" fill="none" opacity=".8">
+              <path d="M0 218 H1200"/><path d="M330 218 V150 H420"/><path d="M780 218 V150 H870"/>
+            </g>
+          </svg>
+        </div>
+        <div class="layer l-floor" data-layer="L4" data-depth="0.42" aria-hidden="true">
+          <div class="gridfloor"></div>
+        </div>
+        <div class="layer l-actor" data-layer="L5" data-depth="0.58">
+          <div class="holo flicker" id="holo">
+            <!-- ACTOR SLOT — replace this SVG with your actor embed -->
+            <svg viewBox="0 0 120 240" fill="none" stroke="#7ceeff" stroke-width="2.4" aria-label="Wireframe hologram actor stand-in">
+              <circle cx="60" cy="26" r="16"/>
+              <path d="M60 42 V118 M60 62 L28 92 M60 62 L92 92 M60 118 L36 196 M60 118 L84 196"/>
+              <circle cx="60" cy="62" r="4" fill="#7ceeff"/>
+              <path d="M18 26 h14 M88 26 h14 M60 4 v10" opacity=".6"/>
+            </svg>
+            <div class="beam"></div>
+            <div class="pedestal"><div class="ring"></div></div>
+            <div class="actor-label">ACTOR SLOT — L5</div>
+          </div>
+        </div>
+        <div class="layer l-hud" data-layer="L6" data-depth="0.78" aria-hidden="true">
+          <span class="hud-corner tl"></span><span class="hud-corner tr"></span>
+          <span class="hud-corner bl"></span><span class="hud-corner br"></span>
+          <span class="hud-chip rec"><i></i>STAGE LIVE</span>
+          <span class="hud-chip depth" id="hudDepth">DEPTH 0.58 · L5</span>
+        </div>
+        <div class="layer l-atmo" data-layer="L7" data-depth="1.00" aria-hidden="true">
+          <div class="dust"></div><div class="scan" id="scanLayer"></div><div class="vig"></div>
+        </div>
+        <div class="draghint">MOVE POINTER · DRAG · LAYERS SHIFT BY DEPTH</div>
+      </div>
+
+      <div class="transport">
+        <button class="tbtn" id="orbitBtn" aria-pressed="false">▶ Auto-orbit</button>
+        <button class="tbtn" id="resetBtn">⟲ Center stage</button>
+        <div class="master">
+          <label for="masterDepth">Master depth</label>
+          <input type="range" id="masterDepth" min="0" max="60" step="1" value="26" />
+          <output id="masterDepthOut">26px</output>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat dock — where the conversation lives on the stage -->
+    <div class="glass chatdock" id="chatDock">
+      <div class="chat-head">STAGE CHAT <span class="live">● DOCKED TO L5 ACTOR</span></div>
+      <div class="chat-log" id="chatLog" aria-live="polite">
+        <div class="msg actor"><span class="who">ACTOR · L5</span>Stage is lit, Professor. Tell me the costume note and I'll hold the pose while you look at it.</div>
+        <div class="msg you"><span class="who">YOU</span>Keep the seven layers. I want to direct from here, not regenerate.</div>
+        <div class="msg actor"><span class="who">ACTOR · L5</span>Then everything stays placed — canon, outfit, set — and I only do the talking. That's the whole design.</div>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" type="text" autocomplete="off" placeholder="Talk to the actor on stage…" aria-label="Message to the actor" />
+        <button type="submit">Say it</button>
+      </form>
+      <p class="chat-note">Template demo: lines you type appear here and the stand-in answers from a small script. Wire this form to your real chat embed when you harden it.</p>
+    </div>
+  </section>
+
+  <!-- ═══ RIGHT STACK — accordions ═══ -->
+  <aside class="col-right">
+    <div class="stack">
+
+      <details class="acc glass" open>
+        <summary>Embed Slots <span class="tag">YOURS</span><span class="chev">▾</span></summary>
+        <div class="acc-body">
+          <p>Dashed frames are <b>holes cut for your embeds</b>. Each one shows the
+          exact tag shape to paste. Nothing here phones home until you fill it.</p>
+
+          <div class="embed-slot">
+            <div class="es-title">🎬 Video / Scene Embed</div>
+            <div class="es-sub">YouTube, Drive preview, or a local MP4 for scene playback beside the stage.</div>
+            <code>&lt;!-- EMBED HERE --&gt;
+&lt;iframe src="YOUR_VIDEO_URL"
+  allow="autoplay; fullscreen"&gt;&lt;/iframe&gt;</code>
+          </div>
+
+          <div class="embed-slot">
+            <div class="es-title">🧍 Actor Model Embed</div>
+            <div class="es-sub">Live2D canvas or 3D viewer. Drop it into the L5 actor slot on the stage, or dock it here while testing.</div>
+            <code>&lt;!-- EMBED HERE — replaces the L5 stand-in --&gt;
+&lt;canvas id="live2d" data-model="actor.model3.json"&gt;&lt;/canvas&gt;</code>
+          </div>
+
+          <div class="embed-slot">
+            <div class="es-title">🎵 Music Embed</div>
+            <div class="es-sub">The song comes first — park the player here so the scene gets built around it.</div>
+            <code>&lt;!-- EMBED HERE --&gt;
+&lt;iframe src="YOUR_MUSIC_EMBED_URL"&gt;&lt;/iframe&gt;</code>
+          </div>
+        </div>
+      </details>
+
+      <details class="acc glass" open>
+        <summary>Take It &amp; Hand-Code It <span class="chev">▾</span></summary>
+        <div class="acc-body">
+          <p>The whole stage is this skeleton. Copy it, open it in Termux,
+          and start swapping layers — the engine only reads <b>data-depth</b>
+          and the <b>.glass</b> variables.</p>
+          <pre class="skel" id="skelPre">&lt;div class="stage"&gt;
+  &lt;div class="layer" data-layer="L1" data-depth="0.06"&gt;void&lt;/div&gt;
+  &lt;div class="layer" data-layer="L2" data-depth="0.14"&gt;cyclorama&lt;/div&gt;
+  &lt;div class="layer" data-layer="L3" data-depth="0.28"&gt;scenery&lt;/div&gt;
+  &lt;div class="layer" data-layer="L4" data-depth="0.42"&gt;floor&lt;/div&gt;
+  &lt;div class="layer" data-layer="L5" data-depth="0.58"&gt;ACTOR&lt;/div&gt;
+  &lt;div class="layer" data-layer="L6" data-depth="0.78"&gt;glass HUD&lt;/div&gt;
+  &lt;div class="layer" data-layer="L7" data-depth="1.00"&gt;atmosphere&lt;/div&gt;
+&lt;/div&gt;</pre>
+          <button class="copybtn" id="copySkel">Copy the layer skeleton</button>
+          <ol class="steps">
+            <li><b>Fork the file.</b> One HTML file — CSS in the head, JS at the foot, jQuery from CDN.</li>
+            <li><b>Swap a layer.</b> Replace any layer's insides; keep its <span style="font-family:'IBM Plex Mono',monospace;font-size:12px">data-depth</span>.</li>
+            <li><b>Retune the glass.</b> Three variables in <span style="font-family:'IBM Plex Mono',monospace;font-size:12px">:root</span> restyle every panel at once.</li>
+            <li><b>Drop your plugins</b> at the PLUGIN SLOT comments — rail, accordions, stage.</li>
+            <li><b>Fill the embed slots</b>, then harden: minify, self-host jQuery, pin your CDNs.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="acc glass">
+        <summary>Stage Presets <span class="chev">▾</span></summary>
+        <div class="acc-body">
+          <p>One-tap lighting/depth states. <b>Flat</b> zeroes every depth —
+          the state you hand-code in, so nothing moves while you edit.</p>
+          <div class="presetrow">
+            <button class="preset" data-preset="full">Full stage</button>
+            <button class="preset" data-preset="barroom">Barroom</button>
+            <button class="preset" data-preset="flat">Flat / edit</button>
+          </div>
+          <p style="margin-top:10px"><b>Barroom</b> drops the stage brightness and warms the
+          hologram hue — dim room, neon on skin. <b>Full stage</b> restores canon defaults.</p>
+        </div>
+      </details>
+
+    </div>
+  </aside>
+</div>
+
+<!-- ═══ STATUS BAR ═══ -->
+<footer class="statusbar">
+  <div class="inner glass">
+    <span>HOST <b>TABLET COCKPIT · DeX</b></span>
+    <span>MIN WIDTH <b>320px LAW</b></span>
+    <span>ENGINE <b>data-depth PARALLAX</b></span>
+    <span>GLASS <b id="statusGlass">blur 14px · α 0.58</b></span>
+    <span>STATE <b id="statusState">LIVE</b></span>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   STAGE ENGINE — vanilla JS core. jQuery handles chrome below.
+   PLUGIN SLOT: engine events fire on #stage —
+   "stage:move" {x,y} · "stage:layer" {id, visible, depth}
+   ════════════════════════════════════════════════════════════════ */
+(function(){
+  "use strict";
+  var stage = document.getElementById('stage');
+  var layers = Array.prototype.slice.call(stage.querySelectorAll('.layer'));
+  var LAYER_META = {
+    L1:{name:'Void',        desc:'Starfield & deep glow — the back wall of the world'},
+    L2:{name:'Cyclorama',   desc:'Painted backdrop (assets/backdrop.webp)'},
+    L3:{name:'Scenery',     desc:'Set silhouettes — buildings, props, flats'},
+    L4:{name:'Stage Floor', desc:'Perspective grid the actor stands on'},
+    L5:{name:'Actor',       desc:'The hologram — Live2D / model slot'},
+    L6:{name:'Glass HUD',   desc:'Foreground glass frame & readouts'},
+    L7:{name:'Atmosphere',  desc:'Dust, scanlines, vignette — closest to your eye'}
+  };
+  var state = { x:0, y:0, tx:0, ty:0, master:26, orbit:false, flat:false, t:0 };
+
+  /* Build the left-stack layer rows from the same data the stage uses */
+  var list = document.getElementById('layerList');
+  layers.slice().reverse().forEach(function(el){
+    var id = el.getAttribute('data-layer');
+    var meta = LAYER_META[id];
+    var row = document.createElement('div');
+    row.className = 'layer-row'; row.id = 'row-' + id;
+    row.innerHTML =
+      '<span class="lid">' + id + '</span>' +
+      '<span><span class="lname">' + meta.name + '</span><br><span class="ldesc">' + meta.desc + '</span></span>' +
+      '<button class="eye" data-eye="' + id + '" aria-pressed="true" aria-label="Toggle layer ' + id + ' ' + meta.name + '">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>' +
+      '</button>' +
+      '<input type="range" min="0" max="100" step="1" value="' + Math.round(parseFloat(el.getAttribute('data-depth'))*100) + '" data-depth-for="' + id + '" aria-label="Depth for layer ' + id + '">' +
+      '<span class="dval">depth <span data-dval="' + id + '">' + parseFloat(el.getAttribute('data-depth')).toFixed(2) + '</span></span>';
+    list.appendChild(row);
+  });
+
+  var readXY = document.getElementById('readXY'),
+      readLive = document.getElementById('readLive'),
+      readDepth = document.getElementById('readDepth'),
+      hudDepth = document.getElementById('hudDepth'),
+      statusState = document.getElementById('statusState');
+
+  function liveCount(){
+    var n = layers.filter(function(l){ return !l.hidden; }).length;
+    readLive.textContent = n + '/7';
+  }
+  function apply(){
+    layers.forEach(function(el){
+      var d = state.flat ? 0 : parseFloat(el.getAttribute('data-depth'));
+      var x = -state.x * d * state.master;
+      var y = -state.y * d * state.master * 0.62;
+      el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+    });
+    readXY.textContent = state.x.toFixed(2) + ' / ' + state.y.toFixed(2);
+  }
+  /* Smooth-follow loop */
+  (function loop(){
+    if (state.orbit && !state.flat){
+      state.t += 0.008;
+      state.tx = Math.sin(state.t) * 0.75;
+      state.ty = Math.cos(state.t * 0.8) * 0.45;
+    }
+    state.x += (state.tx - state.x) * 0.075;
+    state.y += (state.ty - state.y) * 0.075;
+    apply();
+    requestAnimationFrame(loop);
+  })();
+
+  function setFromEvent(e){
+    var r = stage.getBoundingClientRect();
+    var px = (e.clientX - r.left) / r.width;
+    var py = (e.clientY - r.top) / r.height;
+    state.tx = Math.max(-1, Math.min(1, (px - 0.5) * 2));
+    state.ty = Math.max(-1, Math.min(1, (py - 0.5) * 2));
+    if (window.jQuery) window.jQuery(stage).trigger('stage:move', {x: state.tx, y: state.ty});
+  }
+  stage.addEventListener('pointermove', setFromEvent);
+  stage.addEventListener('pointerdown', setFromEvent);
+  stage.addEventListener('pointerleave', function(){ if(!state.orbit){ state.tx = 0; state.ty = 0; } });
+
+  /* Layer row controls */
+  list.addEventListener('input', function(e){
+    var id = e.target.getAttribute('data-depth-for'); if(!id) return;
+    var el = stage.querySelector('[data-layer="' + id + '"]');
+    var v = parseInt(e.target.value, 10) / 100;
+    el.setAttribute('data-depth', v.toFixed(2));
+    list.querySelector('[data-dval="' + id + '"]').textContent = v.toFixed(2);
+    if (id === 'L5') hudDepth.textContent = 'DEPTH ' + v.toFixed(2) + ' · L5';
+  });
+  list.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-eye]'); if(!btn) return;
+    var id = btn.getAttribute('data-eye');
+    var el = stage.querySelector('[data-layer="' + id + '"]');
+    el.hidden = !el.hidden;
+    btn.setAttribute('aria-pressed', String(!el.hidden));
+    document.getElementById('row-' + id).classList.toggle('off', el.hidden);
+    liveCount();
+  });
+
+  /* Transport */
+  var orbitBtn = document.getElementById('orbitBtn');
+  function setOrbit(on){
+    state.orbit = on;
+    orbitBtn.setAttribute('aria-pressed', String(on));
+    orbitBtn.textContent = on ? '⏸ Auto-orbit' : '▶ Auto-orbit';
+    document.getElementById('railOrbit').setAttribute('aria-pressed', String(on));
+    statusState.textContent = on ? 'ORBITING' : (state.flat ? 'FLAT — EDIT MODE' : 'LIVE');
+  }
+  orbitBtn.addEventListener('click', function(){ setOrbit(!state.orbit); });
+  document.getElementById('railOrbit').addEventListener('click', function(){ setOrbit(!state.orbit); });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    state.tx = 0; state.ty = 0; if (state.orbit) setOrbit(false);
+  });
+  var master = document.getElementById('masterDepth');
+  master.addEventListener('input', function(){
+    state.master = parseInt(master.value, 10);
+    document.getElementById('masterDepthOut').textContent = state.master + 'px';
+    readDepth.textContent = state.master + 'px';
+  });
+
+  /* Presets */
+  function setFlat(on){
+    state.flat = on;
+    document.getElementById('railFlat').setAttribute('aria-pressed', String(on));
+    statusState.textContent = on ? 'FLAT — EDIT MODE' : 'LIVE';
+  }
+  document.getElementById('railFlat').addEventListener('click', function(){ setFlat(!state.flat); });
+  function preset(name){
+    var root = document.documentElement.style;
+    if (name === 'barroom'){
+      root.setProperty('--stage-bright', '.72');
+      root.setProperty('--holo-hue', '18deg');
+      document.getElementById('holoHue').value = 18;
+      document.getElementById('holoHueOut').textContent = '18°';
+      setFlat(false);
+    } else if (name === 'flat'){
+      setFlat(true);
+    } else { /* full */
+      root.setProperty('--stage-bright', '1');
+      root.setProperty('--holo-hue', '0deg');
+      document.getElementById('holoHue').value = 0;
+      document.getElementById('holoHueOut').textContent = '0°';
+      setFlat(false);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function(b){
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-preset') === name));
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function(b){
+    b.addEventListener('click', function(){ preset(b.getAttribute('data-preset')); });
+  });
+
+  /* Glass controls */
+  var rootStyle = document.documentElement.style;
+  function glassStatus(){
+    document.getElementById('statusGlass').textContent =
+      'blur ' + document.getElementById('glassBlur').value + 'px · α ' +
+      (document.getElementById('glassAlpha').value / 100).toFixed(2);
+  }
+  document.getElementById('glassBlur').addEventListener('input', function(){
+    rootStyle.setProperty('--glass-blur', this.value + 'px');
+    document.getElementById('glassBlurOut').textContent = this.value + 'px'; glassStatus();
+  });
+  document.getElementById('glassAlpha').addEventListener('input', function(){
+    rootStyle.setProperty('--glass-alpha', (this.value / 100).toFixed(2));
+    document.getElementById('glassAlphaOut').textContent = (this.value / 100).toFixed(2); glassStatus();
+  });
+  document.getElementById('glassSat').addEventListener('input', function(){
+    rootStyle.setProperty('--glass-stroke', 'rgba(140,200,255,' + (this.value / 100).toFixed(2) + ')');
+    document.getElementById('glassSatOut').textContent = this.value + '%';
+  });
+
+  /* Hologram rig */
+  document.getElementById('holoOpacity').addEventListener('input', function(){
+    rootStyle.setProperty('--holo-opacity', (this.value / 100).toFixed(2));
+    document.getElementById('holoOpacityOut').textContent = (this.value / 100).toFixed(2);
+  });
+  document.getElementById('holoHue').addEventListener('input', function(){
+    rootStyle.setProperty('--holo-hue', this.value + 'deg');
+    document.getElementById('holoHueOut').textContent = this.value + '°';
+  });
+  document.getElementById('holoFlickerBtn').addEventListener('click', function(){
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on));
+    document.getElementById('holo').classList.toggle('flicker', on);
+  });
+  document.getElementById('scanBtn').addEventListener('click', function(){
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on));
+    document.getElementById('scanLayer').style.display = on ? '' : 'none';
+  });
+  document.getElementById('hudBtn').addEventListener('click', function(){
+    var on = this.getAttribute('aria-pressed') !== 'true';
+    this.setAttribute('aria-pressed', String(on));
+    stage.querySelector('[data-layer="L6"]').style.visibility = on ? '' : 'hidden';
+  });
+
+  /* Copy skeleton */
+  document.getElementById('copySkel').addEventListener('click', function(){
+    var txt = document.getElementById('skelPre').textContent;
+    var btn = this;
+    function done(){ btn.textContent = 'Copied — go build'; setTimeout(function(){ btn.textContent = 'Copy the layer skeleton'; }, 2200); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, done);
+    } else {
+      var ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand('copy'); } catch(e){} document.body.removeChild(ta); done();
+    }
+  });
+
+  /* Chat dock — template demo script */
+  var lines = [
+    'Holding the pose. The layers are placed, so all I have to do is be here.',
+    'Noted. Say the word when the costume changes — I\'ll turn so you can see it in the light.',
+    'That reads clean from the house. Depth feels right on my layer too.',
+    'Standing by on the pedestal. Direct me.'
+  ];
+  var li = 0;
+  var log = document.getElementById('chatLog');
+  document.getElementById('chatForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var inp = document.getElementById('chatInput');
+    var v = inp.value.trim(); if (!v) return;
+    var you = document.createElement('div'); you.className = 'msg you';
+    you.innerHTML = '<span class="who">YOU</span>'; you.appendChild(document.createTextNode(v));
+    log.appendChild(you); inp.value = '';
+    log.scrollTop = log.scrollHeight;
+    setTimeout(function(){
+      var a = document.createElement('div'); a.className = 'msg actor';
+      a.innerHTML = '<span class="who">ACTOR · L5</span>'; a.appendChild(document.createTextNode(lines[li % lines.length])); li++;
+      log.appendChild(a); log.scrollTop = log.scrollHeight;
+    }, 650);
+  });
+
+  /* Rail clock */
+  var clock = document.getElementById('railClock');
+  function tick(){ clock.textContent = new Date().toLocaleTimeString([], {hour12:false}); }
+  tick(); setInterval(tick, 1000);
+  liveCount();
+})();
+
+/* ═══ jQuery chrome — rail view buttons scroll the right panel in.
+       PLUGIN SLOT: hang your own jQuery plugins off these hooks. ═══ */
+if (window.jQuery) jQuery(function($){
+  $('.rbtn[data-view]').on('click', function(){
+    $('.rbtn[data-view]').attr('aria-pressed','false');
+    $(this).attr('aria-pressed','true');
+    var target = { stage:'#stage', layers:'#accLayers', chat:'#chatDock' }[$(this).data('view')];
+    var el = document.querySelector(target);
+    if (el){
+      if (el.tagName === 'DETAILS') el.open = true;
+      el.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+  });
+});
+</script>
+</body>
+</html>

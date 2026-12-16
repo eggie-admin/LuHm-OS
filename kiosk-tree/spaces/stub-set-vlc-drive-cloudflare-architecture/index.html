@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Stub Set — VLC, Drive &amp; Cloudflare Architecture</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef1f4;
+        --bg-2: #e3e8ec;
+        --panel: #ffffff;
+        --panel-2: #f6f8fa;
+        --ink: #131a21;
+        --ink-2: #46525e;
+        --ink-3: #71808d;
+        --line: #c9d2da;
+        --line-strong: #9fb0bd;
+        --accent: #b3540a;
+        --accent-ink: #8f4205;
+        --accent-soft: #fbeedd;
+        --teal: #0e6e63;
+        --teal-soft: #e0f2ee;
+        --red: #b02a2a;
+        --red-soft: #fbe9e9;
+        --amber: #8a6408;
+        --amber-soft: #faf0d2;
+        --code-bg: #10161d;
+        --code-ink: #d7e3ee;
+        --code-dim: #7f93a6;
+        --code-accent: #f0a35e;
+        --shadow: 0 1px 2px rgba(19,26,33,.08), 0 8px 24px rgba(19,26,33,.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0f14;
+          --bg-2: #0e141b;
+          --panel: #131a22;
+          --panel-2: #0f151c;
+          --ink: #e6edf3;
+          --ink-2: #a7b6c2;
+          --ink-3: #71808d;
+          --line: #26313c;
+          --line-strong: #3a4a58;
+          --accent: #f0a35e;
+          --accent-ink: #f5bc85;
+          --accent-soft: #2c2013;
+          --teal: #4fc4b2;
+          --teal-soft: #122b27;
+          --red: #f08a8a;
+          --red-soft: #2e1717;
+          --amber: #e3c169;
+          --amber-soft: #2a2410;
+          --code-bg: #080b0f;
+          --code-ink: #d7e3ee;
+          --code-dim: #71808d;
+          --code-accent: #f0a35e;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Source Serif 4", Georgia, serif;
+        font-size: 1.0625rem;
+        line-height: 1.6;
+      }
+      h1, h2, h3, h4, .sans { font-family: "Archivo", system-ui, sans-serif; }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+      a:hover { color: var(--accent); }
+
+      .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 3rem 0 2.25rem; border-bottom: 3px solid var(--ink); }
+      .hero .kicker {
+        font-family: "IBM Plex Mono", monospace; font-size: .8rem; letter-spacing: .08em;
+        color: var(--accent-ink); margin: 0 0 .75rem;
+      }
+      .hero h1 {
+        font-size: clamp(2rem, 5.5vw, 3.4rem); line-height: 1.05; font-weight: 800;
+        margin: 0 0 1rem; letter-spacing: -.01em; max-width: 22ch;
+      }
+      .hero .lede { font-size: clamp(1.1rem, 2.4vw, 1.3rem); max-width: 62ch; margin: 0 0 1.5rem; color: var(--ink); }
+      .hero .lede strong { font-weight: 600; }
+      .verdict-strip {
+        display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line);
+        grid-template-columns: 1fr; margin-top: 1.75rem;
+      }
+      @media (min-width: 760px) { .verdict-strip { grid-template-columns: repeat(3, 1fr); } }
+      .verdict-cell { background: var(--panel); padding: 1rem 1.1rem; }
+      .verdict-cell .v-label { font-family: "IBM Plex Mono", monospace; font-size: .72rem; letter-spacing: .1em; color: var(--ink-3); margin: 0 0 .35rem; }
+      .verdict-cell .v-big { font-family: "Archivo", sans-serif; font-weight: 700; font-size: 1.12rem; margin: 0 0 .3rem; line-height: 1.3; }
+      .verdict-cell p { margin: 0; font-size: .95rem; color: var(--ink-2); }
+
+      /* ---------- Chain diagram ---------- */
+      .chain { padding: 2.25rem 0 0; }
+      .chain-track {
+        display: flex; flex-direction: column; gap: .6rem;
+      }
+      @media (min-width: 900px) {
+        .chain-track { flex-direction: row; align-items: stretch; }
+      }
+      .node {
+        background: var(--panel); border: 1.5px solid var(--line-strong); padding: .9rem 1rem;
+        flex: 1; box-shadow: var(--shadow);
+      }
+      .node.hero-node { border-color: var(--ink); border-width: 2px; }
+      .node .n-tag { font-family: "IBM Plex Mono", monospace; font-size: .7rem; letter-spacing: .1em; color: var(--accent-ink); margin: 0 0 .25rem; }
+      .node h3 { margin: 0 0 .3rem; font-size: 1.05rem; font-weight: 700; }
+      .node p { margin: 0; font-size: .9rem; color: var(--ink-2); line-height: 1.45; }
+      .node.archive { border-style: dashed; background: var(--panel-2); }
+      .arrow {
+        display: flex; align-items: center; justify-content: center; color: var(--ink-3);
+        font-family: "IBM Plex Mono", monospace; font-size: 1.1rem; padding: .1rem;
+        transform: rotate(90deg);
+      }
+      @media (min-width: 900px) { .arrow { transform: rotate(0deg); } }
+      .chain-note { font-size: .92rem; color: var(--ink-2); margin: .9rem 0 0; max-width: 78ch; }
+
+      /* ---------- Sections ---------- */
+      section { padding: 2.75rem 0 0; }
+      .sec-head { border-top: 1px solid var(--line-strong); padding-top: 1.4rem; margin-bottom: 1.25rem; }
+      .sec-head .sec-no { font-family: "IBM Plex Mono", monospace; font-size: .78rem; color: var(--accent-ink); letter-spacing: .08em; margin: 0 0 .3rem; }
+      .sec-head h2 { font-size: clamp(1.5rem, 3.4vw, 2.1rem); margin: 0 0 .5rem; font-weight: 800; line-height: 1.15; }
+      .sec-head p { margin: 0; max-width: 72ch; color: var(--ink-2); }
+
+      /* status rows */
+      .status-list { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+      .status-row { background: var(--panel); padding: 1.1rem 1.2rem; display: grid; gap: .5rem; }
+      @media (min-width: 820px) { .status-row { grid-template-columns: 15rem 1fr; gap: 1.5rem; } }
+      .status-row h3 { margin: 0; font-size: 1.05rem; font-weight: 700; display: flex; align-items: flex-start; gap: .6rem; flex-wrap: wrap; }
+      .status-row p { margin: 0; color: var(--ink-2); font-size: .98rem; }
+      .status-row p + p { margin-top: .45rem; }
+      .badge {
+        font-family: "IBM Plex Mono", monospace; font-size: .68rem; font-weight: 600; letter-spacing: .06em;
+        padding: .18rem .5rem; border-radius: 999px; white-space: nowrap; line-height: 1.5;
+      }
+      .badge.dead { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+      .badge.exp { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+      .badge.ok { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal); }
+      .badge.info { background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent); }
+      .src { font-size: .82rem; color: var(--ink-3); font-family: "IBM Plex Mono", monospace; }
+      .src a { color: var(--ink-3); }
+
+      /* tabs */
+      .tabbar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+      .tabbar button {
+        font-family: "Archivo", sans-serif; font-weight: 600; font-size: .95rem;
+        background: var(--panel); color: var(--ink-2); border: 1.5px solid var(--line-strong);
+        padding: .5rem 1rem; cursor: pointer; border-radius: 2px; min-height: 2.75rem;
+      }
+      .tabbar button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+      .tabbar button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .tabpanel { background: var(--panel); border: 1px solid var(--line); padding: 1.25rem 1.3rem; box-shadow: var(--shadow); }
+      .tabpanel[hidden] { display: none; }
+      .tabpanel h3 { margin: 0 0 .5rem; font-size: 1.2rem; }
+      .tabpanel p { margin: 0 0 .7rem; color: var(--ink-2); }
+      .tabpanel p:last-child { margin-bottom: 0; }
+      .tabpanel ul { margin: .4rem 0 .8rem; padding-left: 1.2rem; color: var(--ink-2); }
+      .tabpanel li { margin-bottom: .3rem; }
+
+      /* tables */
+      .table-scroll { overflow-x: auto; border: 1px solid var(--line); background: var(--panel); }
+      table { border-collapse: collapse; width: 100%; font-size: .95rem; min-width: 34rem; }
+      th, td { text-align: left; padding: .7rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { font-family: "Archivo", sans-serif; font-size: .82rem; letter-spacing: .04em; background: var(--panel-2); }
+      tr:last-child td { border-bottom: none; }
+      td .mono { font-size: .86rem; }
+
+      /* code */
+      .codeblock { background: var(--code-bg); color: var(--code-ink); border-radius: 4px; overflow: hidden; margin: 1rem 0; }
+      .codeblock .cb-head {
+        display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        padding: .45rem .9rem; border-bottom: 1px solid #26313c;
+        font-family: "IBM Plex Mono", monospace; font-size: .75rem; color: var(--code-dim);
+      }
+      .codeblock .cb-head button {
+        background: transparent; border: 1px solid #3a4a58; color: var(--code-ink);
+        font-family: "IBM Plex Mono", monospace; font-size: .75rem; padding: .3rem .7rem;
+        cursor: pointer; border-radius: 2px; min-height: 2.25rem;
+      }
+      .codeblock pre { margin: 0; padding: 1rem; overflow-x: auto; font-family: "IBM Plex Mono", monospace; font-size: .82rem; line-height: 1.55; }
+      .codeblock .cm { color: var(--code-dim); }
+      .codeblock .hl { color: var(--code-accent); }
+
+      /* flow steps */
+      .flow { counter-reset: step; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+      .flow-step { background: var(--panel); padding: 1rem 1.2rem 1rem 3.4rem; position: relative; }
+      .flow-step::before {
+        counter-increment: step; content: counter(step);
+        position: absolute; left: 1.1rem; top: 1rem;
+        font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: .95rem;
+        width: 1.7rem; height: 1.7rem; border: 1.5px solid var(--ink); border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .flow-step h3 { margin: 0 0 .25rem; font-size: 1rem; }
+      .flow-step p { margin: 0; color: var(--ink-2); font-size: .96rem; }
+
+      /* two legs */
+      .legs { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+      @media (min-width: 820px) { .legs { grid-template-columns: 1fr 1fr; } }
+      .leg { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--ink); padding: 1.15rem 1.25rem; box-shadow: var(--shadow); }
+      .leg.service { border-top-color: var(--teal); }
+      .leg h3 { margin: 0 0 .5rem; font-size: 1.1rem; }
+      .leg p, .leg li { color: var(--ink-2); font-size: .97rem; }
+      .leg ul { padding-left: 1.15rem; margin: .4rem 0; }
+      .leg li { margin-bottom: .35rem; }
+
+      /* upgrade chain */
+      .upgrades { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+      @media (min-width: 900px) { .upgrades { grid-template-columns: repeat(3, 1fr); } }
+      .upgrade { background: var(--panel); border: 1px solid var(--line); padding: 1.1rem 1.2rem; }
+      .upgrade .u-pair { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 1.05rem; margin: 0 0 .5rem; }
+      .upgrade .u-pair .to { color: var(--accent-ink); }
+      .upgrade p { margin: 0; font-size: .93rem; color: var(--ink-2); }
+      .upgrade p + p { margin-top: .45rem; }
+
+      /* timeline bands */
+      .bands { display: grid; gap: .55rem; }
+      .band {
+        display: grid; grid-template-columns: 3.2rem 1fr; gap: 1rem; align-items: start;
+        background: var(--panel); border: 1px solid var(--line); padding: .95rem 1.15rem;
+      }
+      @media (min-width: 700px) { .band { grid-template-columns: 3.2rem 13rem 1fr; } }
+      .band .b-num { font-family: "IBM Plex Mono", monospace; font-size: 1.5rem; font-weight: 600; color: var(--accent-ink); line-height: 1.2; }
+      .band h3 { margin: 0; font-size: 1.02rem; }
+      .band .b-feed { font-family: "IBM Plex Mono", monospace; font-size: .78rem; color: var(--ink-3); margin-top: .2rem; }
+      .band p { margin: 0; color: var(--ink-2); font-size: .95rem; grid-column: 2 / -1; }
+      @media (min-width: 700px) { .band p { grid-column: auto; } }
+
+      /* failure list */
+      .failures { columns: 1; }
+      @media (min-width: 820px) { .failures { columns: 2; column-gap: 2.5rem; } }
+      .failures li { margin-bottom: .7rem; break-inside: avoid; color: var(--ink-2); }
+      .failures li strong { color: var(--ink); font-family: "Archivo", sans-serif; font-size: .97rem; }
+      ul.plain { padding-left: 1.25rem; }
+
+      .callout {
+        background: var(--accent-soft); border: 1px solid var(--accent); padding: 1.05rem 1.25rem; margin: 1.25rem 0;
+      }
+      .callout h3 { margin: 0 0 .35rem; font-size: 1.02rem; }
+      .callout p { margin: 0; color: var(--ink-2); font-size: .97rem; }
+
+      .open-q { background: var(--panel-2); border: 1px dashed var(--line-strong); padding: 1.1rem 1.25rem; }
+      .open-q ul { margin: .3rem 0 0; padding-left: 1.2rem; color: var(--ink-2); }
+      .open-q li { margin-bottom: .4rem; }
+
+      footer { margin-top: 3.5rem; border-top: 3px solid var(--ink); padding: 1.5rem 0 2.5rem; }
+      footer p { color: var(--ink-2); font-size: .92rem; max-width: 75ch; }
+      .src-list { columns: 1; font-size: .88rem; }
+      @media (min-width: 820px) { .src-list { columns: 2; column-gap: 2.5rem; } }
+      .src-list li { margin-bottom: .45rem; break-inside: avoid; }
+
+      /* ---------- Phone reflow: nothing scrolls sideways ---------- */
+      .mono, .src, .src a { overflow-wrap: anywhere; }
+      .status-row > *, .band > *, .verdict-cell, .node, .leg, .upgrade { min-width: 0; }
+      @media (max-width: 700px) {
+        .table-scroll { overflow-x: visible; }
+        .table-scroll table { min-width: 0; }
+        .table-scroll table, .table-scroll tbody, .table-scroll tr, .table-scroll td { display: block; }
+        .table-scroll thead { display: none; }
+        .table-scroll tr { border-bottom: 2px solid var(--line-strong); padding: .45rem 0; }
+        .table-scroll tr:last-child { border-bottom: none; }
+        .table-scroll td { border-bottom: none; padding: .3rem .9rem; }
+        .table-scroll td::before {
+          content: attr(data-label); display: block;
+          font-family: "Archivo", sans-serif; font-size: .72rem; font-weight: 600;
+          letter-spacing: .06em; color: var(--ink-3); margin-bottom: .1rem;
+        }
+        .table-scroll td:first-child::before { content: none; }
+        .codeblock pre { white-space: pre-wrap; word-break: break-word; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <p class="kicker">ARCHITECTURE BRIEF · RESEARCH READ 2026-12-14</p>
+        <h1>The stub stays dumb. The layer does the work.</h1>
+        <p class="lede">
+          The ask was simple to say and hard to do: big video masters — vertical
+          <strong>2160×3840 and 1080×1920 MP4s, hundreds of MB to multiple GB</strong> — hosted on Google Drive,
+          played in a static HTML page through “the VLC HTML thing,” on desktop and Android.
+          The research verdict: <strong>there is no usable VLC in a web page, and Drive alone cannot carry files this size.</strong>
+          The sane design is the one already in the stack — a static stub, a Cloudflare service layer in the middle,
+          and R2 holding the bytes, with Drive demoted to archive.
+        </p>
+
+        <div class="chain">
+          <div class="chain-track" role="img" aria-label="Architecture chain: static stub on Cloudflare Pages, then the Cloudflare Worker handling Sentry auth, gating and Range proxying, then a private R2 bucket holding masters and the HLS ladder. Google Drive sits to the side as archive and ingest only.">
+            <div class="node hero-node">
+              <p class="n-tag">STUB-LEAF · CLOUDFLARE PAGES</p>
+              <h3>Static stub set</h3>
+              <p>One dumb HTML shell: Sentry login, player panel, terminal panel, timeline background. Nothing real lives in the page but static assets and tokens.</p>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node hero-node">
+              <p class="n-tag">AUTH-LEAF / MEDIA-LEAF · WORKER</p>
+              <h3>The transmogrification layer</h3>
+              <p>Verifies the Google login, checks the allowlist, mints session and playback tokens, and streams bytes Range-by-Range. Never buffers, never transcodes.</p>
+            </div>
+            <div class="arrow" aria-hidden="true">→</div>
+            <div class="node hero-node">
+              <p class="n-tag">PRIVATE BUCKET · R2</p>
+              <h3>Masters + HLS ladder</h3>
+              <p>Faststart MP4s at full 2160×3840, plus an offline-encoded HLS ladder. Free egress — the quota problem is deleted, not managed.</p>
+            </div>
+            <div class="arrow" aria-hidden="true">⇢</div>
+            <div class="node archive">
+              <p class="n-tag">ARCHIVE / INGEST ONLY</p>
+              <h3>Google Drive</h3>
+              <p>The vault. Masters sync Drive → R2 with rclone from the creator's own machine, under the owner's own login. Drive never serves a viewer again.</p>
+            </div>
+          </div>
+          <p class="chain-note">
+            Names above are placeholders (<span class="mono">&lt;stub-leaf&gt;</span>, <span class="mono">&lt;auth-leaf&gt;</span>,
+            <span class="mono">&lt;media-leaf&gt;</span>, <span class="mono">&lt;term-leaf&gt;</span>) — the real leaf FQDNs come from the
+            reverse-name canon, root → leaf, CNAME law. Cloudflare stays in its canon role: traffic controller only.
+            Any origin addressed behind the edge is reached Full (Strict) on the owner's own Let's Encrypt ECDSA certificate.
+          </p>
+        </div>
+
+        <div class="verdict-strip">
+          <div class="verdict-cell">
+            <p class="v-label">VLC IN HTML</p>
+            <p class="v-big">Dead end — by VideoLAN's own word</p>
+            <p>The browser plugin is removed, VLC.js is an experiment, and the “web interface” is a LAN remote control. The player is a plain HTML5 <span class="mono">&lt;video&gt;</span> element, skinned.</p>
+          </div>
+          <div class="verdict-cell">
+            <p class="v-label">DRIVE AS THE HOST</p>
+            <p class="v-big">Breaks at exactly your file sizes</p>
+            <p>Direct links die over ~100&nbsp;MB on a virus-scan interstitial; the preview iframe caps at 1080p. Your 4K vertical masters need another home.</p>
+          </div>
+          <div class="verdict-cell">
+            <p class="v-label">THE FIX</p>
+            <p class="v-big">R2 behind a Worker, Drive as archive</p>
+            <p>R2 serves the exact bytes with Range support and free egress. The Worker gates every play behind a validated Sentry session.</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= 01 VLC ================= -->
+      <section id="vlc">
+        <div class="sec-head">
+          <p class="sec-no">01 — THE PLAYER QUESTION</p>
+          <h2>What “VLC in the browser” actually is in 2026</h2>
+          <p>Three different things get remembered as “VLC's HTML thing.” Only one of them ever put video in a web page, and it's gone. What people use today when they say “VLC in the browser” is the browser's own native video element — which, for H.264/AAC MP4, is hardware-accelerated on Android and is the only path that makes sense.</p>
+        </div>
+
+        <div class="status-list">
+          <div class="status-row">
+            <h3>VLC browser plugin <span class="badge dead">DEAD</span></h3>
+            <div>
+              <p>The NPAPI/ActiveX plugin is finished. VideoLAN's own macOS download page: “Support for NPAPI plugins was removed from all modern web browsers, so VLC's plugin is no longer maintained. The last version is 3.0.4… It will not receive any further updates.” VLC 3.0.24's release notes go further: “Remove the NPAPI browser plugin.” Only Firefox forks like Waterfox and Pale Moon retain NPAPI at all.</p>
+              <p class="src">Sources: <a href="https://www.videolan.org/vlc/download-macosx.html">videolan.org — macOS download page</a> · <a href="https://www.videolan.org/vlc/releases/3.0.24.html">VLC 3.0.24 release notes</a> · <a href="https://wiki.videolan.org/WebPlugin/">VideoLAN wiki — WebPlugin</a></p>
+            </div>
+          </div>
+          <div class="status-row">
+            <h3>VLC.js (WebAssembly) <span class="badge exp">EXPERIMENTAL</span></h3>
+            <div>
+              <p>VideoLAN's Google Summer of Code pages (2023, and the 2024 list) describe VLC.js as a current work-in-progress port of VLC to WebAssembly/Emscripten, still needing help with compilation, WebCodecs and the audio pipeline. A prominent community fork's README warns: “This project is currently very experimental and known to be very buggy,” with incomplete codec support and Wasm single-threading performance limits. Not production-viable — least of all for multi-GB 4K files on a phone.</p>
+              <p class="src">Sources: <a href="https://wiki.videolan.org/GSoC_2023/">wiki.videolan.org — GSoC 2023</a> · <a href="https://github.com/addyosmani/vlc.js/blob/HEAD/README.md">github.com/addyosmani/vlc.js — README</a></p>
+            </div>
+          </div>
+          <div class="status-row">
+            <h3>VLC “web interface” <span class="badge info">NOT AN EMBED</span></h3>
+            <div>
+              <p>The thing many people remember is VLC's Lua HTTP interface: enable it in desktop VLC and it serves a remote-control page on port 8080 (<span class="mono">http://127.0.0.1:8080</span>) to control <em>that running desktop VLC</em> over a LAN. No video is embedded in your page; close VLC and it closes. It cannot be the player for a public static page.</p>
+              <p class="src">Source: <a href="https://wiki.videolan.org/HTTP_Interface/">wiki.videolan.org — HTTP Interface</a></p>
+            </div>
+          </div>
+          <div class="status-row">
+            <h3>Native &lt;video&gt; + a skin <span class="badge ok">THE ANSWER</span></h3>
+            <div>
+              <p>A plain <span class="mono">&lt;video controls playsinline&gt;</span> plays any real MP4 URL with hardware decode. <strong>Video.js</strong> is the recommended skin when you want one: fluid mode has a built-in <span class="mono">vjs-9-16</span> class and an <span class="mono">aspectRatio: '9:16'</span> option — vertical is first-class. <strong>Plyr</strong> is a clean alternative skin. <strong>hls.js</strong> is the engine for the HLS ladder (Chrome/Android/desktop; Safari plays HLS natively) and can attach auth headers per segment via <span class="mono">xhrSetup</span>. Shaka Player is overkill without DASH/DRM; JW Player's licence buys nothing here.</p>
+              <p class="src">Source: <a href="https://legacy.videojs.org/guides/layout/">Video.js layout guide — 9:16 fluid mode</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 02 DRIVE ================= -->
+      <section id="drive">
+        <div class="sec-head">
+          <p class="sec-no">02 — DRIVE AS A VIDEO HOST</p>
+          <h2>Three ways to pull video out of Drive — ranked by how they fail</h2>
+          <p>Drive can store the masters fine — up to 5&nbsp;TB per file, any resolution. Serving them to a player is another matter. Reliability ranking for 1&nbsp;GB+ public files, per the research: preview iframe (plays, but capped) &gt; API through a proxy (full quality, quota-bound) &gt; direct link (broken at your sizes).</p>
+        </div>
+
+        <div class="status-list">
+          <div class="status-row">
+            <h3>Preview iframe <span class="badge exp">WORKS, CAPPED</span></h3>
+            <div>
+              <p>The only Google-supported embed: share the file “Anyone with the link — Viewer,” then use the publishing flow (Open in new window → overflow menu → “Embed item…”) to get <span class="mono">drive.google.com/file/d/FILE_ID/preview</span> in an iframe. Google's October 2023 Workspace post told everyone relying on embedded Drive download URLs to switch to exactly this flow.</p>
+              <p><strong>The caps:</strong> maximum playback resolution is 1920×1080 — a 2160×3840 master plays at ≤1080×1920. Signed-out viewers hit unpublished “playback limits” (“You've hit the limit for viewers who aren't signed in… sign in to your Google Account”) — Google publishes no number. Playback depends on third-party cookies, which browsers and incognito modes that block them will break. No control over UI, bitrate, poster or seeking; Drive branding; processing delays after uploading large files.</p>
+              <p class="src">Sources: <a href="https://workspaceupdates.googleblog.com/2023/10/upcoming-changes-to-third-party-cookies-in-google-drive.html?m=0&amp;hl=af">Google Workspace Updates, Oct 2023</a> · <a href="https://support.google.com/drive/answer/2423694?pli=1#zippy=%2Cplay-videos">Google Drive Help — store &amp; play video</a> · <a href="https://support.google.com/drive/answer/13812413?hl=en">Google Drive Help — third-party cookies</a></p>
+            </div>
+          </div>
+          <div class="status-row">
+            <h3>Direct-link tricks <span class="badge dead">BROKEN &gt;100 MB</span></h3>
+            <div>
+              <p><span class="mono">uc?export=download</span> and the <span class="mono">drive.usercontent.google.com/download?…&amp;confirm=t</span> variant ask for raw bytes. For files over ~100&nbsp;MB, Drive cannot virus-scan them and returns an HTML warning page (“Google Drive can't scan this file for viruses… Download anyway”). A human can click through; a <span class="mono">&lt;video&gt;</span> tag receives HTML instead of MP4 and fails. Sources <em>disagree</em> on whether <span class="mono">&amp;confirm=t</span> reliably bypasses it — one October 2026 check says the usercontent form worked; another says confirmation is a per-download token/cookie and a hand-typed <span class="mono">confirm=t</span> does not reliably work. Design as if it does not. Popular files also hit “Too many users have viewed or downloaded this file recently / Download quota exceeded,” typically resetting within ~24&nbsp;h; Google publishes no figure, and no link format removes it. Scraped <span class="mono">googleusercontent</span> streaming URLs — the trick behind most “Drive player” scripts — are time-limited and tokenised, and break without warning.</p>
+              <p class="src">Sources: <a href="https://www.w3tutorials.net/blog/embedding-google-drive-videos-using-html5-video/">w3tutorials — embedding Drive videos in HTML5</a> · <a href="https://googledrivedownloader.com/google-drive-direct-download-link-large-files/">Google Drive Downloader — large-file direct links</a> (sources conflict on confirm=t)</p>
+            </div>
+          </div>
+          <div class="status-row">
+            <h3>Drive API through a proxy <span class="badge info">FULL QUALITY, QUOTA-BOUND</span></h3>
+            <div>
+              <p>The official API route works: <span class="mono">files.get</span> with <span class="mono">alt=media</span> downloads blob bytes, and partial download is officially supported — send a <span class="mono">Range: bytes=500-999</span> header and Drive returns that byte range (206), so seeking works. But API access needs OAuth credentials, tokens expire, and browser-direct use hits CORS and auth-header problems — which is precisely why every working implementation puts a proxy in front. Here, that proxy is the Worker (§03, transitional tier).</p>
+              <p><strong>The policy ceiling:</strong> Google's developer policy lists prohibited Drive-API uses including “Using Drive as a replacement for a large-scale content delivery network (CDN)” and broad video distribution; Workspace terms (March 2025, via secondary reporting) say Drive is “not intended for use as a content distribution network.” Low-volume private viewing is a different risk profile from public distribution — but Drive is contractually not a CDN.</p>
+              <p class="src">Sources: <a href="https://developers.google.com/workspace/drive/api/guides/manage-downloads">Drive API — manage downloads</a> · <a href="https://developers.google.cn/workspace/workspace-api-user-data-developer-policy?hl=en">Google Workspace API developer policy</a></p>
+            </div>
+          </div>
+          <div class="status-row">
+            <h3>Community “Drive players” <span class="badge info">PROOF + WARNING</span></h3>
+            <div>
+              <p>The open-source Drive players all work around the same fragile scraping, and most need a PHP/backend host — contradicting “static only”: <a href="https://github.com/SH20RAJ/Google-Drive-Video-Player">SH20RAJ/Google-Drive-Video-Player</a> (PHP script) and <a href="https://github.com/lordmen99/GDrive-Player">lordmen99/GDrive-Player</a> (PHP link generator, JW Player/HTML5 embeds). The exception that matters is <a href="https://www.driveflin.org/index.php?lang=en">DriveFlin</a>: a Cloudflare Worker that indexes and serves a Drive library (OAuth credentials as Worker secrets), streaming with HTTP 206 Direct Play, no transcoding, into Jellyfin apps. It proves the Worker↔Drive leg is buildable — and proves its ceiling: no transcode, Drive remains the origin, quotas remain Drive's.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 03 THE STACK ================= -->
+      <section id="stack">
+        <div class="sec-head">
+          <p class="sec-no">03 — THE RECOMMENDED STACK</p>
+          <h2>Three tiers. Ship the first, keep the second as a bridge, the third as a fire exit.</h2>
+          <p>The Worker is the transmogrification layer: it authenticates, gates, rewrites headers and streams. What it mechanically cannot do is transcode — Workers run in V8 isolates with 128&nbsp;MB of memory and no native processes, so there is no FFmpeg in the layer, and ffmpeg.wasm shares the same budget. Encoding happens offline, once, on the creator's machine, where CPU is free.</p>
+        </div>
+
+        <div class="tabbar" role="tablist" aria-label="Architecture tiers">
+          <button role="tab" id="tab-preferred" aria-selected="true" aria-controls="panel-preferred" data-tab="preferred">Preferred — R2</button>
+          <button role="tab" id="tab-transitional" aria-selected="false" aria-controls="panel-transitional" data-tab="transitional">Transitional — Worker → Drive</button>
+          <button role="tab" id="tab-fallback" aria-selected="false" aria-controls="panel-fallback" data-tab="fallback">Fallback — Preview iframe</button>
+        </div>
+
+        <div class="tabpanel" id="panel-preferred" role="tabpanel" aria-labelledby="tab-preferred">
+          <h3>Preferred: stub → Worker → private R2 bucket</h3>
+          <p>Drive is archive and ingest only. The creator syncs masters Drive → R2 with rclone (multipart upload — R2 objects go to 5&nbsp;TiB, single-part uploads to 5&nbsp;GiB; never push masters through a browser or Worker POST). The stub fetches <span class="mono">GET /api/manifest</span> behind the session and renders titles from JSON; in this tier the manifest maps IDs to R2 keys, with the Drive file ID kept as an archive reference only:</p>
+          <div class="codeblock">
+            <div class="cb-head"><span>manifest.json — as served by the Worker</span></div>
+            <pre>{ "titles": [
+  { "id": "ep01", "title": "Episode 1", "poster": "ep01.jpg",
+    "mp4": "masters/ep01-2160x3840.mp4",
+    "hls": "hls/ep01/master.m3u8", "driveId": "1AbC…(archive reference only)" }
+] }</pre>
+          </div>
+          <ul>
+            <li><strong>Raw MP4 + Range (start here):</strong> upload a faststart (moov-at-front) H.264/AAC MP4; the player seeks via 206 responses. Preserves 2160×3840 exactly. Cost: no adaptation — a phone on a weak link pulls the 4K rendition or stalls, and mobile data burn is the full master bitrate.</li>
+            <li><strong>HLS ladder (the smooth-phone answer):</strong> transcode offline into 2160×3840 / 1080×1920 / 720×1280 / 540×960 fMP4 segments (~6&nbsp;s) plus <span class="mono">.m3u8</span> playlists, stored in R2. Segments are a few MB each, so they edge-cache perfectly — which also sidesteps the 512&nbsp;MB whole-object cache limit — and adaptive bitrate protects phones, while the top rendition still preserves 4K vertical.</li>
+            <li><strong>Why R2 deletes the quota problem:</strong> no per-file view count, no signed-out playback cap, no virus-scan interstitial, no 1080p transcode ceiling. R2 serves the exact bytes with Range support; the only meters are storage and Class A/B operations, both trivial at this scale. Egress is free on every storage class.</li>
+            <li><strong>Gated vs open titles:</strong> if public-ness is acceptable for a title, a custom-domain public bucket needs no Worker in the data path at all. Keep the Worker for gated titles only.</li>
+          </ul>
+          <p class="src">Sources: <a href="https://developers.cloudflare.com/r2/data-access/workers-api/workers-api-usage/?cf_page=ja-jp%2Fhow-we-built-dmarc-management%2F">Cloudflare R2 Workers API — Range pattern</a> · R2 pricing and limits via Cloudflare's R2 docs as summarised 2026-12-14 (see §08 cost table)</p>
+        </div>
+
+        <div class="tabpanel" id="panel-transitional" role="tabpanel" aria-labelledby="tab-transitional" hidden>
+          <h3>Transitional: same stub + Worker, Worker fetches from Drive</h3>
+          <p>Ship today, migrate later. The Worker fetches bytes from Drive using its own non-interactive credential — a Google <strong>service account</strong> (a robot identity; share the one Drive folder with its email as Viewer, exactly as you would share with a person; its JSON key lives only as a Worker Secret, exchanged server-side for short-lived access tokens) or the owner's OAuth refresh token as a Worker Secret (the DriveFlin pattern). It forwards the viewer's <span class="mono">Range</span> header to Drive and returns the 206 and <span class="mono">Content-Range</span> untouched. Full quality, working seeking — DriveFlin proves the pattern.</p>
+          <ul>
+            <li><strong>Inherits Drive's quotas</strong> — the “too many users” ceiling and the unpublished signed-out limits move behind the Worker; they do not disappear.</li>
+            <li><strong>Terms grey zone:</strong> Cloudflare's terms are explicit that customers “can serve video and other large files using the CDN so long as that content is hosted by a Cloudflare service like Stream, Images, or R2”; video hosted outside Cloudflare remains restricted on the CDN. A Worker that merely proxies Drive video at volume sits in exactly that restricted pattern. Whether a Workers-Paid proxy is affirmatively permitted was asked on Cloudflare's community forum and had <em>no authoritative answer</em> at research time — this is an open question, not a clearance (§09).</li>
+            <li><strong>Cache reality:</strong> the CDN cache limit is 512&nbsp;MB on Free, Pro and Business plans (5&nbsp;GB on Enterprise); the Cache API caps at 512&nbsp;MB too, and Cache Reserve notes assets larger than standard limits will not be stored in the standard CDN cache. A multi-GB master can be <em>proxied</em> but not edge-cached whole on self-serve plans. Cloudflare's newer Origin Range Requests fetch and cache only the requested chunks of a large file.</li>
+          </ul>
+          <p class="src">Sources: <a href="https://developers.cloudflare.com/workers/platform/limits/?cf_page=python-workers%2F">Cloudflare Workers limits</a> · <a href="https://blog.cloudflare.com/updated-tos">Cloudflare — updated terms blog</a> · <a href="https://developers.cloudflare.com/cache/advanced-configuration/cache-reserve">Cache Reserve</a> · <a href="https://docs.weweb.io/integrations/googledrive.html">WeWeb — Drive service accounts</a></p>
+        </div>
+
+        <div class="tabpanel" id="panel-fallback" role="tabpanel" aria-labelledby="tab-fallback" hidden>
+          <h3>Fallback: the Drive preview iframe, no Cloudflare at all</h3>
+          <p>Zero code beyond one iframe per title (§02). It plays — at a 1080p ceiling, with Drive's UI and branding, third-party-cookie dependence, unpublished signed-out playback limits, and quota exposure. It is the fire exit for a title that must be viewable today with nothing built, and nothing more.</p>
+          <div class="codeblock">
+            <div class="cb-head"><span>the entire fallback tier</span></div>
+            <pre>&lt;iframe src="https://drive.google.com/file/d/FILE_ID/preview"
+        width="640" height="480" allow="autoplay; fullscreen"
+        allowfullscreen&gt;&lt;/iframe&gt;</pre>
+          </div>
+        </div>
+
+        <h3 class="sans" style="margin:1.75rem 0 .6rem; font-size:1.15rem;">What the Worker can and cannot carry</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Worker fact</th><th scope="col">Value (Cloudflare docs, read 2026-12-14)</th><th scope="col">What it means here</th></tr></thead>
+            <tbody>
+              <tr><td>Response body size</td><td>No enforced limit — streaming is the intended pattern; the Streams docs note streaming (never <span class="mono">arrayBuffer()</span>-buffering) lets a Worker “handle multi-gigabyte payloads or files within its memory limits”</td><td>A pass-through Drive→viewer or R2→viewer proxy is CPU-cheap and legal-sized. Stream, never buffer.</td></tr>
+              <tr><td>Memory</td><td>128&nbsp;MB per isolate, both plans</td><td>No transcoding, no whole-file handling — ever.</td></tr>
+              <tr><td>CPU time</td><td>10&nbsp;ms on Free; 5&nbsp;min max (30&nbsp;s default) on Paid</td><td>Free is workable for a pure proxy but tight once JWT verification and Drive token refresh are added.</td></tr>
+              <tr><td>Requests</td><td>100,000/day Free; no cap on Paid</td><td>Workers Paid — a $5/mo minimum per account, 10M requests/month included — is the realistic plan for this layer.</td></tr>
+              <tr><td>Range / seeking</td><td>Documented R2 pattern: pass <span class="mono">request.headers</span> as the <span class="mono">range</span> option to <span class="mono">bucket.get()</span>, build <span class="mono">Content-Range: bytes &lt;offset&gt;-&lt;end&gt;/&lt;size&gt;</span>, return 206 — and 416 when unsatisfiable</td><td>Seeking is a solved pattern on both origins (Drive API supports Range too).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src" style="margin-top:.6rem;">Sources: <a href="https://developers.cloudflare.com/workers/platform/limits/?cf_page=python-workers%2F">Workers limits</a> · <a href="https://developers.cloudflare.com:2087/workers/runtime-apis/streams">Workers Streams docs</a> · <a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers pricing</a> · <a href="https://rendobar.com/ffmpeg/cloudflare/">rendobar — FFmpeg on Cloudflare (why not)</a></p>
+
+        <h3 class="sans" style="margin:1.75rem 0 .25rem; font-size:1.15rem;">The minimal gated embed — the whole pattern in one snippet</h3>
+        <p style="color:var(--ink-2); margin:.25rem 0 0;">Google Identity Services in the stub, the credential POSTed to the Worker, the session cookie set by the Worker, and <span class="mono">/play/&lt;id&gt;</span> checking that cookie while it streams from R2 with Range. This is the report's reference snippet, with the canon leaf placeholders in place.</p>
+        <div class="codeblock">
+          <div class="cb-head"><span>stub — gated MP4 via the Worker</span><button type="button" id="copy-snippet">Copy</button></div>
+          <pre id="snippet-code">&lt;script src="https://accounts.google.com/gsi/client" async&gt;&lt;/script&gt;
+&lt;div id="g_id_onload" data-client_id="YOUR_CLIENT_ID"
+     data-callback="onGoogle"&gt;&lt;/div&gt;
+&lt;div class="g_id_signin" data-type="standard"&gt;&lt;/div&gt;
+&lt;video id="v" controls playsinline style="aspect-ratio:9/16;max-height:90vh"&gt;&lt;/video&gt;
+&lt;script&gt;
+async function onGoogle(resp) {            <span class="cm">// resp.credential = Google ID token</span>
+  await fetch('https://<span class="hl">&lt;auth-leaf&gt;</span>/auth/google', { method:'POST',
+    credentials:'include',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ credential: resp.credential }) });
+  const m = await (await fetch('https://<span class="hl">&lt;auth-leaf&gt;</span>/api/manifest',
+    { credentials:'include' })).json();
+  <span class="cm">// Worker sets the session cookie; /play/&lt;id&gt; checks it and streams from R2 with Range</span>
+  document.getElementById('v').src =
+    'https://<span class="hl">&lt;media-leaf&gt;</span>/play/' + m.titles[0].id;
+}
+&lt;/script&gt;</pre>
+        </div>
+      </section>
+
+      <!-- ================= 04 STUB SET ================= -->
+      <section id="stubset">
+        <div class="sec-head">
+          <p class="sec-no">04 — THE STUB SET</p>
+          <h2>Four faces, one shell, one login</h2>
+          <p>The stub generalises: the same static shell and the same Sentry session carry the player, a terminal panel, and — on the Pirate Daddy Film page — a full-screen social timeline as the static background layer. Every real capability (video bytes, shell, social data) sits behind the Cloudflare layer; the page itself holds nothing but static assets and tokens.</p>
+        </div>
+
+        <div class="tabbar" role="tablist" aria-label="Stub set faces">
+          <button role="tab" id="tab-face-player" aria-selected="true" aria-controls="panel-face-player" data-tab="face-player">Player</button>
+          <button role="tab" id="tab-face-sentry" aria-selected="false" aria-controls="panel-face-sentry" data-tab="face-sentry">Sentry login</button>
+          <button role="tab" id="tab-face-terminal" aria-selected="false" aria-controls="panel-face-terminal" data-tab="face-terminal">Terminal</button>
+          <button role="tab" id="tab-face-timeline" aria-selected="false" aria-controls="panel-face-timeline" data-tab="face-timeline">Timeline background</button>
+        </div>
+
+        <div class="tabpanel" id="panel-face-player" role="tabpanel" aria-labelledby="tab-face-player">
+          <h3>The player face</h3>
+          <p>Video.js with <span class="mono">aspectRatio: '9:16'</span> (or a native <span class="mono">&lt;video controls playsinline&gt;</span>) for MP4 from R2; hls.js — with <span class="mono">xhrSetup</span> carrying the session token per segment — for the HLS ladder, with native HLS on Safari. One hard mechanic governs the whole face: <strong>a native <span class="mono">&lt;video src&gt;</span> cannot attach an <span class="mono">Authorization</span> header</strong>, so gated playback must use one of exactly three shapes — same-origin cookie-carrying requests to the Worker, a short-lived signed URL as the <span class="mono">src</span>, or hls.js with <span class="mono">xhrSetup</span>. “Bearer token + plain <span class="mono">&lt;video src&gt;</span>” does not work.</p>
+        </div>
+
+        <div class="tabpanel" id="panel-face-sentry" role="tabpanel" aria-labelledby="tab-face-sentry" hidden>
+          <h3>The Sentry face</h3>
+          <p>Live Google sign-in embedded in the page via Google Identity Services — Sentry #1 in the canon order (Google → GitHub → Meta → Apple; the other three slot into the identical verify→mint pattern, though only Google is specified in depth in the research). The stub never trusts the token itself: it POSTs the credential to the Worker, which verifies it, checks the allowlist, and mints the session. Cookies are the TTL convenience that carries that session — never the root of trust. Full design in §05.</p>
+        </div>
+
+        <div class="tabpanel" id="panel-face-terminal" role="tabpanel" aria-labelledby="tab-face-terminal" hidden>
+          <h3>The terminal face</h3>
+          <p><strong>One line, plainly: Termux is an Android app and cannot be embedded in HTML.</strong> What a static page can carry is a terminal <em>front-end</em>, in three grades:</p>
+          <ul>
+            <li><strong>(a) xterm.js + a real shell behind the layer.</strong> xterm.js is a terminal <em>emulator</em> — it renders the screen and captures input but is not a shell; it must connect to a backend process over WebSocket (its AttachAddon). The backend is a service, never the static page: <strong>ttyd</strong> (“share your terminal over the web,” a full xterm.js terminal on port 7681, <span class="mono">--writable</span> for input, <span class="mono">--check-origin</span> and an auth-proxy header option for gating) or <strong>Wetty</strong> (xterm.js + WebSockets, launching <span class="mono">ssh</span> to a configured host). Either sits on the host behind the edge, Full (Strict) to the owner's LE ECDSA origin certificate, per canon.</li>
+            <li><strong>(b) Cloudflare's browser-rendered SSH — least moving parts.</strong> Publish the SSH service through a Tunnel (<span class="mono">cloudflared</span>, outbound-only) on a public hostname, protect it with Access, and set Browser Rendering = SSH: visitors log in with their Access credentials and Cloudflare renders a terminal in the browser — no client software, no user-managed SSH keys, and Cloudflare never stores the private key. The stub simply panels or links to that leaf FQDN.</li>
+            <li><strong>(c) Fully client-side WASM — no server at all.</strong> <strong>WebVM</strong> is a server-less virtual environment running fully client-side in HTML5/WebAssembly (CheerpX x86-to-Wasm JIT + Linux syscall emulation), running an unmodified Debian with xterm.js as its UI and no active server-side component — servable entirely from the static stub. <strong>v86</strong> similarly emulates a whole x86 PC and boots 32-bit Linux client-side (no 64-bit guests). Honest limits: these are sandboxed <em>local</em> machines in the tab — browsers expose no raw TCP/UDP sockets, so they reach networks only via Tailscale/BrowserPod-style backends. A scratchpad, not a shell on the infrastructure.</li>
+          </ul>
+          <p><strong>Security posture, one honest line:</strong> a web terminal is remote code execution with a login screen — it must sit behind the same validated Sentry session (and ideally Access on top), never be publicly reachable, and ttyd/wetty must never be exposed without that gate in front of them. The terminal panel consumes the <em>same</em> Worker-minted session as the player; option (b) consumes the Access session on its own leaf.</p>
+          <p class="src">Sources: <a href="https://play.google.com/store/apps/details?id=com.termux">Termux — Google Play</a> · <a href="https://raw.githubusercontent.com/instantbox/ttyd/master/README.md">ttyd README</a> · <a href="https://github.com/butlerx/wetty">github.com/butlerx/wetty</a> · <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/use-cases/ssh/ssh-browser-rendering/">Cloudflare — SSH browser rendering</a> · <a href="https://github.com/leaningtech/webvm">github.com/leaningtech/webvm</a> · <a href="https://npm.io/package/v86">v86 — npm</a></p>
+        </div>
+
+        <div class="tabpanel" id="panel-face-timeline" role="tabpanel" aria-labelledby="tab-face-timeline" hidden>
+          <h3>The timeline face — Pirate Daddy Film's background</h3>
+          <p>A unified full-screen timeline <strong>cannot</strong> be assembled from the platforms' native embeds: only two of the five offer anything like a feed at all. The sane pattern is the stub doctrine again — the background is <em>generated</em>, not iframed: the Worker pulls the posts server-side on a schedule, normalises and classifies them into one timeline JSON, and the stub renders plain HTML/CSS cards into a <span class="mono">position:fixed; inset:0; z-index:-1</span> layer. No platform iframes, no platform JS, no autoplay, no animation, no client-side sorting — the layer is literally static between refreshes (every 15–60 minutes, content updates; the background never moves). If a token lapses — Instagram's ~60-day clock is the usual suspect — the snapshot keeps serving that platform's last good pull and the Worker flags it; one platform going stale never blanks the whole background. Where a native embed <em>is</em> wanted (a featured, playable YouTube slot), it belongs in the foreground, not the background mechanism. The sort is decided — §07.</p>
+          <div class="table-scroll" style="margin-top:1rem;">
+            <table>
+              <thead><tr><th scope="col">Platform</th><th scope="col">Official embed</th><th scope="col">Feed embed?</th><th scope="col">Hard limits</th></tr></thead>
+              <tbody>
+                <tr><td><strong>YouTube</strong></td><td>IFrame embed / Player API — video, playlist, or a user's uploads</td><td><strong>Yes — via the uploads playlist</strong> (channel ID <span class="mono">UC…</span> → uploads playlist <span class="mono">UU…</span>): one player, newest first, self-updating, no API key. There is no whole-channel embed code.</td><td>Player ≥200×200 px; it's a video player, so as background it belongs muted/thumbnail-styled or as a strip.</td></tr>
+                <tr><td><strong>TikTok</strong></td><td>Per-video Embed code or the keyless oEmbed endpoint; the Embed Player iframe (<span class="mono">tiktok.com/player/v1/{id}</span>) is now recommended. Creator Profile Embed converts a profile URL into a profile with scrollable video cards.</td><td><strong>Profile card only</strong> — no chronological multi-post feed embed</td><td>Private and underage accounts cannot be embedded; the profile card is TikTok's design, sized and styled by TikTok.</td></tr>
+                <tr><td><strong>Instagram</strong></td><td>Per-post only: the post's ••• menu → Embed, or the Graph API <span class="mono">instagram_oembed</span> endpoint (tokenless for public posts since May/June 2026, ~1,000 req/hr; returns only embed HTML — Meta prohibits using it for anything other than front-end display)</td><td><strong>No</strong> — “oEmbed is a single-post API… there is no endpoint here for pulling an account's latest posts”</td><td>A feed-as-data requires the Instagram API on a Business/Creator account with an access token; long-lived tokens expire after ~60 days and must be refreshed. Stories and private/age-restricted/embed-disabled accounts excluded.</td></tr>
+                <tr><td><strong>Facebook</strong></td><td>Page Plugin iframe (<span class="mono">facebook.com/plugins/page.php?href=&lt;Page&gt;&amp;tabs=timeline</span>); single-post embeds also exist. (Meta retired the separate Like/Comments plugins on 10 Feb 2026; the Page Plugin was not part of that change.)</td><td><strong>Yes — the only true native timeline widget of the five</strong></td><td><strong>Width 180–500 px — it cannot fill a full-screen background</strong>; Facebook's design only, no restyling; Page must be public with no age/country restrictions; ad/consent blockers frequently block it.</td></tr>
+                <tr><td><strong>Threads</strong></td><td>Per-post (“Get embed code”) or a profile card (name, picture, bio, follower count, Follow button — <em>no posts in it</em>); both also via Meta's tokenless oEmbed (<span class="mono">graph.threads.com/oembed</span>)</td><td><strong>No</strong> — “Each embed holds one post and never grows into a feed”</td><td>A feed requires the Threads API (<span class="mono">GET /{threads-user-id}/threads</span>, <span class="mono">threads_basic</span> permission, his own account) or a third-party aggregator.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="src" style="margin-top:.6rem;">Sources: <a href="https://developers.google.com/youtube/player_parameters">YouTube IFrame player parameters</a> · <a href="https://vitraz.io/blog/embed-youtube-channel-on-website">Vitraz — embed a YouTube channel</a> · <a href="https://developers.tiktok.com/doc/embed-videos/">TikTok — embed videos</a> · <a href="https://developers.tiktok.com/docs/en/embed-creator-profiles">TikTok — embed creator profiles</a> · <a href="https://wpmayor.com/meta-tokenless-oembed-wordpress/">WP Mayor — Meta tokenless oEmbed</a> · <a href="https://feedframer.com/guides/instagram-post-embed">FeedFramer — Instagram embeds</a> · <a href="https://embedsocial.com/blog/how-to-embed-facebook-feed/">EmbedSocial — Facebook feed</a> · <a href="https://idukki.io/blog/embed-threads-feed-on-website">iDukki — Threads feed</a> · <a href="https://github.com/meta/meta-embeds-for-wordpress">github.com/meta/meta-embeds-for-wordpress</a></p>
+        </div>
+      </section>
+
+      <!-- ================= 05 AUTH ================= -->
+      <section id="auth">
+        <div class="sec-head">
+          <p class="sec-no">05 — SENTRY: LOGIN, SESSION, AND THE GATE</p>
+          <h2>Live Google login in the stub. The Worker is the only authority.</h2>
+          <p>Google Identity Services is officially supported on a static page — load <span class="mono">accounts.google.com/gsi/client</span>, render the button, and the callback receives the credential JWT. In production you do <em>not</em> decode-and-trust it in the browser: you POST it to the Worker, which verifies it and establishes the session. (The old <span class="mono">platform.js</span>/<span class="mono">g-signin2</span> library is deprecated in favour of GIS.) GIS gives authentication only — an ID token with a ~1-hour lifetime, no auto-refresh, and no Drive access token — which is exactly right: the viewer's Google identity is for <em>this app</em>, not for Drive.</p>
+        </div>
+
+        <div class="flow">
+          <div class="flow-step">
+            <h3>Sign in — GIS button / One Tap</h3>
+            <p>The viewer signs in with Google in the stub itself. Google returns a credential: a Google ID token (JWT, ~1&nbsp;h life).</p>
+          </div>
+          <div class="flow-step">
+            <h3>Verify — the Worker checks, non-negotiably</h3>
+            <p><span class="mono">POST /auth/google {credential, g_csrf_token}</span>. The Worker verifies the CSRF double-submit cookie (<span class="mono">g_csrf_token</span>), then confirms: (1) the signature is Google's, using Google's public keys in JWK/PEM form; (2) <span class="mono">aud</span> equals <em>your</em> client ID; (3) <span class="mono">iss</span> is <span class="mono">accounts.google.com</span> or <span class="mono">https://accounts.google.com</span>; (4) <span class="mono">exp</span> has not passed — optionally <span class="mono">email_verified</span> and <span class="mono">hd</span>. Google strongly recommends a JWT library over hand-rolled verification; on Workers, verify locally with a JWKS-based library (e.g. <span class="mono">jose</span>, WebCrypto-native, Google's certs cached). The <span class="mono">tokeninfo</span> endpoint is documented for development/debugging — it adds a Google round-trip per login (logins only, never per video request). Key the user on <span class="mono">sub</span> — Google's permanent account ID — never on email alone.</p>
+          </div>
+          <div class="flow-step">
+            <h3>Authorise — identity is not authorisation</h3>
+            <p>GIS proves <em>who</em> the viewer is. The Worker then checks <span class="mono">sub</span>/email against an <strong>allowlist</strong> (env list / KV / D1) — otherwise any Google account on Earth can log in. Only then does it mint.</p>
+          </div>
+          <div class="flow-step">
+            <h3>Mint — the Worker's own session</h3>
+            <p>A Worker-minted JWT (HS256 via WebCrypto, secret in Worker Secrets) or an opaque session ID stored in KV. Claims: <span class="mono">sub</span>, allowlist role, <span class="mono">iat</span>, <span class="mono">exp</span>, <span class="mono">jti</span>. The session cookie carries the refresh/session handle so the viewer isn't forced through GIS on every page load.</p>
+          </div>
+          <div class="flow-step">
+            <h3>Play — per-title tokens, never a permanent URL</h3>
+            <p><span class="mono">GET /api/manifest</span> returns only the titles this viewer may see. On each play request the Worker either proxies the bytes itself — checking the session on the manifest <em>and</em> media routes — or issues a short-lived signed playback URL scoped to one title. Revocation: delete the KV session record, rotate the JWT secret, or remove the user from the allowlist — effective within one access-token lifetime. Logout deletes the session record and clears the cookie.</p>
+          </div>
+        </div>
+        <p class="src" style="margin-top:.6rem;">Sources: <a href="https://codelabs.developers.google.com/codelabs/sign-in-with-google-button">Google codelab — Sign in with Google button</a> · <a href="https://developers.google.com/identity/gsi/web/guides/verify-google-id-token">Verify the Google ID token</a> · <a href="https://developers.google.com/identity/sign-in/web/backend-auth">Backend authentication</a> · <a href="https://developers.google.com/identity/gsi/web/guides/migration">GIS migration guide</a></p>
+
+        <h3 class="sans" style="margin:1.75rem 0 .6rem; font-size:1.15rem;">The layered session — in order of authority</h3>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Layer</th><th scope="col">What it is</th><th scope="col">Lifetime &amp; rules</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. Root of trust</strong></td><td>The Worker-verified Google ID token, per live login</td><td>Nothing else creates a session. When everything downstream lapses, the page simply re-runs the live GIS flow (One Tap / <span class="mono">google.accounts.id.prompt()</span>) — the cookie never silently extends trust beyond its TTL, and there is no permanent credential in the browser.</td></tr>
+              <tr><td><strong>2. Session / access token</strong></td><td>The real credential: Worker-minted JWT or KV-backed session ID</td><td><strong>Short-lived: 15–60 minutes</strong> for the access token. Industry-standard pattern: short-lived access tokens (commonly cited 5–15&nbsp;min) plus a server-side, revocable refresh credential. A JWT cannot be revoked before <span class="mono">exp</span> — short life <em>is</em> the revocation strategy.</td></tr>
+              <tr><td><strong>3. Cookie — TTL convenience only</strong></td><td>Carries the refresh/session handle</td><td><span class="mono">__Host-</span> prefixed, <span class="mono">Secure; HttpOnly; SameSite=Lax; Path=/</span>, bounded lifetime (session record in KV, suggested 7 days rolling, 30 days absolute max). <strong>Do not store tokens in <span class="mono">localStorage</span></strong> — any JS/XSS can exfiltrate them; an HttpOnly cookie cannot be read by script.</td></tr>
+              <tr><td><strong>4. Per-playback tokens</strong></td><td>The actual video gate: Worker proxying, or a signed URL per title</td><td><strong>10–60 minutes</strong>, scoped to one title. R2 presigned URLs are the ready-made version (expiry 1&nbsp;s–7 days; “treat presigned URLs as bearer tokens”) — but they work only on the S3 endpoint (<span class="mono">&lt;account&gt;.r2.cloudflarestorage.com</span>), <em>not</em> on custom domains, so custom-domain delivery uses the Worker-proxy or a Worker-signed token in front of R2 instead.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src" style="margin-top:.6rem;">Sources: <a href="https://www.spinny.dev/en/blog/jwt-vs-session-authentication">Spinny — JWT vs session authentication</a> · <a href="https://8818b16c.previews.developers.cloudflare.com/r2/api/s3/presigned-urls/">Cloudflare R2 — presigned URLs</a></p>
+
+        <div class="callout">
+          <h3>Who needs Drive permission? Only the service — never the viewer</h3>
+          <p>Two completely separate identities; do not conflate them. <strong>Viewer leg:</strong> the viewer's Google account → GIS → <em>your app's</em> client ID. The viewer needs no Drive sharing, no file permission, nothing — and in this design the files are <strong>not</strong> set to “Anyone with the link” at all. <strong>Service leg:</strong> the Worker fetches bytes with its own non-interactive credential — irrelevant in the R2 tier (Drive is only the archive the creator syncs from, via rclone under the owner's own login on the creator's machine); in the transitional tier, a service account with Viewer on the one folder, or the owner's OAuth refresh token — either way exactly one server-side identity holds Drive access, scoped to one folder, its secret held only as a Worker Secret.</p>
+        </div>
+      </section>
+
+      <!-- ================= 06 LOCATION & UPGRADES ================= -->
+      <section id="location">
+        <div class="sec-head">
+          <p class="sec-no">06 — LOCATION, ZERO TRUST, AND THE UPGRADE CHAIN</p>
+          <h2>The location chaos never enters the viewer's auth path</h2>
+          <p>The lived failure: interactive sessions originating from VMs egressing in Chicago, North Carolina and Texas look like one user teleporting between states, and IdP risk engines kill them. The fix is architectural separation, not a better lock. The canon location lock operates at the WAN→LAN traversal layer; the application-layer design below is its complement, not a substitute — no IP or geolocation pinning is introduced anywhere in this stack.</p>
+        </div>
+
+        <div class="legs">
+          <div class="leg">
+            <h3>The viewer leg — stable, boring, the only location Google sees</h3>
+            <ul>
+              <li>Sessions are minted and validated <strong>only in the Worker, at Cloudflare's edge, in response to the viewer's own browser login</strong>. The viewer's location is whatever their real home/phone network is.</li>
+              <li><strong>Never pin sessions to IP or geolocation.</strong> An IP is “a property of the user's current network path, not a stable property of the user or device” — addresses change (mobile Wi-Fi↔cellular, VPN, corporate egress rotation, CGNAT) while unrelated users share them; hard IP binding “can lock out real users without reliably stopping an attacker.” Treat IP as a <em>risk signal, not a gate</em>; binding to a coarse property (ASN, country) as a <em>signal</em> is defensible — the genuinely strong binding is cryptographic: the client proving possession of a device key.</li>
+              <li><strong>Store no IP, city or ASN in the session record as a validity condition.</strong> Optionally <em>log</em> <span class="mono">request.cf</span> country/ASN for anomaly alerting (“session used from a new country — notify”), with step-up (a fresh GIS prompt) — never silent rejection — as the only consequence.</li>
+              <li>If stronger binding is ever wanted, bind to key material — a per-device WebCrypto key / DPoP-style proof (RFC 9449); Chrome's Device Bound Session Credentials bind refreshed cookies to a TPM-held device key — not to network location.</li>
+            </ul>
+          </div>
+          <div class="leg service">
+            <h3>The service leg — token-bound, location-free</h3>
+            <ul>
+              <li>The Worker↔Drive/R2 leg uses <strong>non-interactive credentials</strong>: a service-account key or owner refresh token held as Worker Secrets, exchanged server-to-server. No cookies, no interactive session, <strong>no location to lock</strong>.</li>
+              <li>The assistant's VMs never appear in the viewer's path at all: they hold no viewer sessions and perform no Google logins. To operate the system they use scoped API tokens (Cloudflare API token, Google service account) — credentials no risk engine location-locks.</li>
+              <li><strong>Why this matters, documented:</strong> Google's own help notes that signing in “from a different location than you normally do” triggers an additional verification step. Detection tooling formalises “impossible travel” as e.g. two successful sign-ins ≥500&nbsp;km apart within 90 minutes implying ≥800&nbsp;km/h — and Elastic's rule itself states the pattern “indicates either VPN/proxy use <strong>or</strong> an adversary”: multi-egress legitimate use is a known false-positive class, and hosting/datacenter ASNs are treated as especially suspicious for interactive sign-ins.</li>
+              <li>Mitigations that actually work: stop doing interactive logins from VMs at all; if a human login from infrastructure is unavoidable, use one dedicated, stable egress so the IdP learns a single baseline; complete 2-Step Verification so challenges are satisfiable; mint tokens in one place and distribute the <em>tokens</em>, not the login.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <h3>The model to copy: Cloudflare Access does not IP-pin either</h3>
+          <p>After IdP login, Access mints its own JWT in the <span class="mono">CF_Authorization</span> cookie (a global session token on the team domain plus a per-app token), session duration defaulting to <strong>24 hours</strong> (configurable per policy/app), HttpOnly, SameSite=None on the team cookie. Theft-resistance comes from an optional <strong>binding cookie</strong> (<span class="mono">CF_Binding</span>): a second cookie tied to that app's <span class="mono">CF_Authorization</span>, stripped at the edge and never forwarded to origin — a stolen <span class="mono">CF_Authorization</span> presented <em>without</em> its binding cookie is rejected. That is token-to-token binding, not location binding. Optional hardening is <strong>device posture</strong>, not geography: Access policies can require a WARP/Cloudflare One Client <strong>client-certificate</strong> posture check — proof the device is a managed device holding a cert — regardless of where it connects from. Turnstile, by contrast, “does not authenticate a user” — it returns a bot decision about a browser session; use it, if at all, to protect the login endpoint from abuse, never as a session mechanism. <strong>Practical shortcut:</strong> putting Cloudflare Access (Google as IdP, allowlist policy, 24&nbsp;h session) in front of the stub + Worker is a legitimate off-the-shelf implementation of this whole section — the custom GIS + Worker flow is only needed if the login must be embedded <em>in</em> the page rather than Access's redirect.</p>
+          <p class="src" style="margin-top:.5rem;">Sources: <a href="https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/#access-cookies">Cloudflare Access — authorisation cookie</a> · <a href="https://developers.cloudflare.com/cloudflare-one/reusable-components/posture-checks/client-checks/client-certificate/">Access — client certificate posture</a> · <a href="https://nalar.dev/do-not-bind-web-sessions-to-ip-addresses/">nalar.dev — do not bind sessions to IP addresses</a> · <a href="https://www.engineer-atlas.dev/security/learn/session-hijacking">Engineer Atlas — session hijacking</a> · <a href="https://support.google.com/accounts/answer/2506340?visit_id=639006736038481524-30574135&amp;rd=1">Google Account Help — sign-in verification</a> · <a href="https://www.elastic.co/docs/reference/security/prebuilt-rules/rules/integrations/google_workspace/initial_access_google_workspace_login_impossible_travel">Elastic — impossible travel rule</a> · <a href="https://github.com/cristiancastineiras/ndbsc/blob/HEAD/ref/device-bound-session-credentials-dbsc.md">Device Bound Session Credentials — reference</a></p>
+        </div>
+
+        <h3 class="sans" style="margin:1.5rem 0 .6rem; font-size:1.15rem;">The forced upgrade chain — canon as given, mechanics on record</h3>
+        <p style="color:var(--ink-2); margin:0 0 1rem; max-width:76ch;">The chain is applied at the edge as canon states it. The research separates what is literally a redirect from what is the same upgrade doctrine at another layer — the doctrine holds either way; the packet says the true mechanism.</p>
+        <div class="upgrades">
+          <div class="upgrade">
+            <p class="u-pair">HTTP <span class="to">→</span> HTTPS</p>
+            <p><strong>A real, application-layer redirect.</strong> Cloudflare's Always Use HTTPS issues an edge redirect from HTTP to HTTPS for every request; HSTS then makes the browser refuse HTTP for the host for the <span class="mono">max-age</span> (Cloudflare's guide suggests starting at 6 months, then 12). Automatic HTTPS Rewrites is a different thing — it rewrites <span class="mono">http://</span> URLs inside HTML; it does not redirect.</p>
+          </div>
+          <div class="upgrade">
+            <p class="u-pair">SSL <span class="to">→</span> TLS</p>
+            <p><strong>The same family — a negotiation floor, not a redirect.</strong> Set Minimum TLS Version (1.2+) and TLS 1.3 on at the edge. Behind the edge, origin SSL is the owner's: Let's Encrypt, ECDSA, Full (Strict).</p>
+          </div>
+          <div class="upgrade">
+            <p class="u-pair">IPv4 <span class="to">→</span> IPv6</p>
+            <p><strong>Network-layer — no HTTP redirect can switch it.</strong> A client resolves DNS and opens the connection before any HTTP exists to redirect. What the platform provides is dual-stack serving: Cloudflare's IPv6 Compatibility (on by default) auto-generates AAAA records for proxied hostnames; Happy Eyeballs (RFC 8305) on the client races AAAA/A results with IPv6 preferred (~50&nbsp;ms resolution delay, ~250&nbsp;ms connection-attempt delay). Pseudo IPv4 is the reverse bridge, synthesising an IPv4 header for IPv4-only <em>origins</em>.</p>
+            <p><strong>On precision — the claim is half right, half inverted.</strong> Right: IPv6 removes CGNAT — an ISP typically delegates a whole /64 (or /56) per subscriber, so an address maps to one household/device rather than a carrier gateway shared by hundreds-to-thousands of IPv4 users; per-subscriber <em>addressability</em> is genuinely finer. Inverted, today: geolocation <em>database</em> accuracy for IPv6 is measurably worse than IPv4 (Radboud University research summarised at ~90% country-level accuracy for IPv4 vs ~40–60% for IPv6; APNIC measurements ~77% vs ~65%), and IPv6 privacy/temporary addresses rotate within the prefix — so any signal should key on the stable <strong>prefix</strong>, not the full address. A Worker can read <span class="mono">request.cf</span> — country, region/regionCode, city, postalCode, latitude, longitude, timezone, asn, asOrganization, colo, all nullable — treat them as hints, per §06 above: soft signals on the viewer leg, nothing on the service leg.</p>
+          </div>
+        </div>
+        <p class="src" style="margin-top:.6rem;">Sources: <a href="https://developers.cloudflare.com/use-cases/solutions/encrypt-all-keep-site-secure">Cloudflare — encrypt everything</a> · <a href="https://stackharbor.com/en/knowledge-base/cf-hsts-always-https-edge-certs/">StackHarbor — HSTS &amp; Always Use HTTPS</a> · <a href="https://developers.cloudflare.com/network/ipv6-compatibility">Cloudflare — IPv6 compatibility</a> · <a href="https://motitory.com/blog/happy-eyeballs-v2">Motitory — Happy Eyeballs v2</a> · <a href="https://www.iptrackeronline.com/blog/ip-geolocation-accuracy/">IP Tracker Online — IP geolocation accuracy</a> · <a href="https://developers.cloudflare.com/fundamentals/reference/http-request-headers">Cloudflare — HTTP request headers / request.cf</a></p>
+      </section>
+
+      <!-- ================= 07 TIMELINE SORT ================= -->
+      <section id="timeline">
+        <div class="sec-head">
+          <p class="sec-no">07 — THE TIMELINE SORT (DECIDED)</p>
+          <h2>One merged river, five bands — sorted by what a post is</h2>
+          <p>Not five platform columns. The background is scenery for the Pirate Daddy Film world, so it sorts by content class first and newest-first inside each class; platform survives only as a small attribution mark on each card. The sort runs in the Worker at snapshot-generation time — a stable sort by <span class="mono">(class band, −timestamp)</span> — and the stub renders the snapshot in the order received: no client-side reordering, and the order only changes when the snapshot regenerates, never while the page sits open. Everything is musical, so music sits on top.</p>
+        </div>
+
+        <div class="bands">
+          <div class="band">
+            <div class="b-num">1</div>
+            <div><h3>Music</h3><p class="b-feed">THREADS LEADS · THEN ANY PLATFORM</p></div>
+            <p>Pins to the top regardless of platform. Threads is the music lane — his Threads music posts and song cards lead this band — then music posts from any other platform. Class is assigned at ingest: Threads defaults to Music by his posting convention; a Threads post marked non-music drops to band 5. This class exists only via the Threads API (<span class="mono">threads_basic</span>, his own account) — there is no Threads feed embed.</p>
+          </div>
+          <div class="band">
+            <div class="b-num">2</div>
+            <div><h3>Full video / masters</h3><p class="b-feed">YOUTUBE</p></div>
+            <p>YouTube Data API v3 uploads-playlist items. The API's duration and metadata are what distinguish a full video or master from a Short — classify at ingest by duration plus playlist membership.</p>
+          </div>
+          <div class="band">
+            <div class="b-num">3</div>
+            <div><h3>Short vertical video</h3><p class="b-feed">TIKTOK · INSTAGRAM REELS</p></div>
+            <p>TikTok: pull his videos via the TikTok API for his account, or oEmbed per known video URL — oEmbed returns embed HTML with minimal metadata, so classify by source platform plus vertical format rather than rich metadata. Reels come from the Instagram API (Business/Creator account, token refreshed before its ~60-day expiry).</p>
+          </div>
+          <div class="band">
+            <div class="b-num">4</div>
+            <div><h3>Image / visual</h3><p class="b-feed">INSTAGRAM · FACEBOOK</p></div>
+            <p>Instagram API media (image/carousel) and Facebook Graph API Page posts with photos. oEmbed routes are display-only and cannot supply sortable data — the API pull is mandatory for this band.</p>
+          </div>
+          <div class="band">
+            <div class="b-num">5</div>
+            <div><h3>Text / community</h3><p class="b-feed">FACEBOOK · THREADS (NON-MUSIC)</p></div>
+            <p>Facebook Graph API Page text/link posts, and Threads posts not classified as music. The talk sits at the bottom of the river, under the work.</p>
+          </div>
+        </div>
+        <p style="color:var(--ink-2); margin-top:1rem; max-width:78ch;">Each post is normalised at ingest into one timeline record — <span class="mono">{platform, class, timestamp, text, thumbnail/media URL, permalink}</span> — stored in KV/R2, so the background and the video manifest (§03) are the same shape of thing: one manifest per face, all served by the same layer.</p>
+      </section>
+
+      <!-- ================= 08 COSTS & FAILURE MODES ================= -->
+      <section id="costs">
+        <div class="sec-head">
+          <p class="sec-no">08 — COSTS &amp; FAILURE MODES</p>
+          <h2>What it costs, and what to design around</h2>
+          <p>Prices checked 2026-12-14. Cloudflare Stream is included for honesty: it is the zero-effort option, and it cannot do this job — output is capped at 1080p.</p>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Option</th><th scope="col">Cost</th><th scope="col">Fit</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Cloudflare R2</strong> (preferred host)</td><td>$0.015/GB-month Standard storage — Cloudflare has announced $0.0185 for new subscriptions from 1 Jan 2027. Class A $4.50/M operations, Class B $0.36/M. <strong>Egress free.</strong> 10&nbsp;GB + ops free tier.</td><td>Best fit: masters stay at full 4K, Range-capable, no per-viewer quota.</td></tr>
+              <tr><td><strong>Workers Paid</strong> (the layer)</td><td>$5/mo minimum per account; 10M requests/month included</td><td>The realistic plan — Free's 10&nbsp;ms CPU and 100k requests/day are tight once JWT verification and token refresh are added.</td></tr>
+              <tr><td><strong>Cloudflare Stream</strong></td><td>$5 / 1,000 min stored + $1 / 1,000 min delivered, encoding included</td><td>Zero-effort adaptive streaming, but output capped 360p–1080p H.264, HDR→SDR, uploads ≤30&nbsp;GB. Choose only if operational simplicity outranks 4K preservation.</td></tr>
+              <tr><td><strong>Bunny Stream</strong></td><td>Storage from $0.01/GB; delivery from $0.005–0.01/GB (EU/NA); free standard encoding</td><td>Cheap and delivers up to 4K — but another vendor and another account.</td></tr>
+              <tr><td><strong>YouTube unlisted / Vimeo</strong></td><td>Free / paid tiers</td><td>Real streaming infrastructure, but platform branding, takedown/ToS exposure, no control — wrong for private, auth-gated work.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="src" style="margin-top:.6rem;">Sources: <a href="https://developers.cloudflare.com:2087/stream/pricing/">Cloudflare Stream pricing</a> · <a href="https://walshy-functions-docs-cleanu.cloudflare-docs-81x.pages.dev/stream/faq/">Cloudflare Stream FAQ — output limits</a> · <a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers pricing</a> · R2 pricing via Cloudflare's R2 docs as summarised at <a href="https://fireweekly.com/products/r2">fireweekly.com/products/r2</a> (2026-12-14)</p>
+
+        <h3 class="sans" style="margin:1.75rem 0 .6rem; font-size:1.15rem;">Failure modes to design around</h3>
+        <ul class="plain failures">
+          <li><strong>Drive quota &amp; interstitial</strong> — eliminated in the preferred tier; expected in the transitional tier. No link format removes them.</li>
+          <li><strong>&gt;512&nbsp;MB objects never edge-cache whole</strong> on self-serve plans — HLS segments, Origin Range Requests, or R2 as origin instead.</li>
+          <li><strong>The Worker must stream, never buffer</strong> — 128&nbsp;MB isolate. One <span class="mono">arrayBuffer()</span> on a master is an outage.</li>
+          <li><strong>Native <span class="mono">&lt;video&gt;</span> cannot send Authorization headers</strong> — cookie-carrying Worker URLs, signed URLs, or hls.js <span class="mono">xhrSetup</span> only.</li>
+          <li><strong>Google ID tokens expire in ~1&nbsp;h with no refresh</strong> — the Worker session plus live re-login on TTL lapse is the design, not a workaround.</li>
+          <li><strong>Presigned R2 URLs are bearer tokens</strong> and don't work on custom domains — anyone holding one holds the file until expiry.</li>
+          <li><strong>4K master bitrate on mobile data</strong> — the HLS ladder plus a data-saver default rendition; a phone on a weak link must not be force-fed 2160×3840.</li>
+          <li><strong>IdP impossible-travel flags</strong> — no interactive logins from VMs, ever (§06). Automation is service accounts and tokens.</li>
+          <li><strong>Social token lapse</strong> — Instagram's ~60-day long-lived token is the usual suspect; the snapshot serves the last good pull and flags it rather than blanking the background.</li>
+          <li><strong>Drive processing delay</strong> — large files can sit at “This video is currently unavailable… If the file is large, it may take a while” after upload; another reason Drive is ingest, not origin.</li>
+        </ul>
+      </section>
+
+      <!-- ================= 09 OPEN QUESTIONS ================= -->
+      <section id="open">
+        <div class="sec-head">
+          <p class="sec-no">09 — OPEN QUESTIONS</p>
+          <h2>What the research could not verify — stated plainly</h2>
+        </div>
+        <div class="open-q">
+          <ul>
+            <li><strong>Workers-Paid Drive proxy vs Cloudflare's CDN terms:</strong> whether a Workers-Paid live Drive-video proxy is affirmatively permitted had no authoritative answer at read time — a directly-on-point Cloudflare community question was unanswered. Hence R2/Stream hosting is the recommended pattern, and the transitional tier is a bridge, not a destination.</li>
+            <li><strong>Drive's exact thresholds:</strong> Google publishes no download-quota figure and no signed-out playback limit; third-party numbers are unverified.</li>
+            <li><strong><span class="mono">&amp;confirm=t</span>:</strong> sources conflict on whether it reliably bypasses the &gt;100&nbsp;MB virus-scan interstitial. Design as if it does not.</li>
+            <li><strong>The other three Sentry providers:</strong> GitHub, Meta and Apple sign-in specifics were not separately researched; only Google is specified in depth, with the shared verify→mint pattern noted for the rest. Apple's flow differs and needs its own pass.</li>
+            <li><strong>Cloudflare Access as a drop-in</strong> for the custom GIS flow was characterised from its docs only, not deployed.</li>
+            <li><strong>Social API quotas and approvals</strong> for the specific accounts (YouTube Data API quota, TikTok API app approval, Meta app review where applicable) were not verified per-account; the tokenless-oEmbed changes are dated May/June 2026 per the sources cited and should be re-checked at build time.</li>
+            <li><strong>Nothing here was live-tested:</strong> no Drive file, Worker, R2 bucket, GIS client, terminal service or social API was deployed during the research. Every claim above is sourced from documentation and reporting read on 2026-12-14 — the build pass is where each one gets proven.</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer>
+        <h2 class="sans" style="font-size:1.15rem; margin:0 0 .5rem;">Sources</h2>
+        <p>All sources read 2026-12-14 via web index; none verified live against a real account or deployment. Key sources by area — the full set is cited inline at each claim above.</p>
+        <ul class="plain src-list">
+          <li>VLC: <a href="https://www.videolan.org/vlc/download-macosx.html">videolan.org</a> · <a href="https://www.videolan.org/vlc/releases/3.0.24.html">3.0.24 release notes</a> · <a href="https://wiki.videolan.org/GSoC_2023/">GSoC 2023</a> · <a href="https://wiki.videolan.org/HTTP_Interface/">HTTP Interface</a></li>
+          <li>Drive: <a href="https://support.google.com/drive/answer/2423694?pli=1#zippy=%2Cplay-videos">Drive Help — play video</a> · <a href="https://workspaceupdates.googleblog.com/2023/10/upcoming-changes-to-third-party-cookies-in-google-drive.html?m=0&amp;hl=af">Workspace Updates, Oct 2023</a> · <a href="https://developers.google.com/workspace/drive/api/guides/manage-downloads">Drive API downloads</a></li>
+          <li>Players &amp; projects: <a href="https://legacy.videojs.org/guides/layout/">Video.js layout</a> · <a href="https://github.com/SH20RAJ/Google-Drive-Video-Player">SH20RAJ player</a> · <a href="https://github.com/lordmen99/GDrive-Player">GDrive-Player</a> · <a href="https://www.driveflin.org/index.php?lang=en">DriveFlin</a></li>
+          <li>Cloudflare: <a href="https://developers.cloudflare.com/workers/platform/limits/?cf_page=python-workers%2F">Workers limits</a> · <a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers pricing</a> · <a href="https://blog.cloudflare.com/updated-tos">Updated ToS</a> · <a href="https://developers.cloudflare.com/cache/advanced-configuration/cache-reserve">Cache Reserve</a> · <a href="https://developers.cloudflare.com:2087/stream/pricing/">Stream pricing</a></li>
+          <li>Auth: <a href="https://developers.google.com/identity/gsi/web/guides/verify-google-id-token">Verify the Google ID token</a> · <a href="https://codelabs.developers.google.com/codelabs/sign-in-with-google-button">GIS codelab</a> · <a href="https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/#access-cookies">Access cookies</a></li>
+          <li>Terminal: <a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/use-cases/ssh/ssh-browser-rendering/">Browser-rendered SSH</a> · <a href="https://github.com/leaningtech/webvm">WebVM</a> · <a href="https://github.com/butlerx/wetty">Wetty</a></li>
+          <li>Social: <a href="https://developers.google.com/youtube/player_parameters">YouTube player parameters</a> · <a href="https://developers.tiktok.com/doc/embed-videos/">TikTok embeds</a> · <a href="https://embedsocial.com/blog/how-to-embed-facebook-feed/">Facebook Page Plugin</a> · <a href="https://idukki.io/blog/embed-threads-feed-on-website">Threads embeds</a></li>
+        </ul>
+        <p style="margin-top:1.25rem;">Enterprise Canon applied as given throughout: reverse-name topology (root → leaf FQDNs, CNAME law) · Cloudflare as traffic controller only · origin SSL the owner's (Let's Encrypt, ECDSA, Full Strict) · Sentry order Google → GitHub → Meta → Apple · location lock at the WAN→LAN traversal layer · forced upgrade chain IPv4→IPv6, HTTP→HTTPS, SSL→TLS.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        // Tab groups: tiers + stub faces. In-memory UI state only.
+        function wireTabs(tabSelector, panelPrefix) {
+          var tabs = Array.prototype.slice.call(document.querySelectorAll(tabSelector));
+          tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+              tabs.forEach(function (t) {
+                var on = t === tab;
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+                var panel = document.getElementById('panel-' + t.getAttribute('data-tab'));
+                if (panel) panel.hidden = !on;
+              });
+            });
+          });
+        }
+        wireTabs('[data-tab^="preferred"], [data-tab^="transitional"], [data-tab^="fallback"]');
+        wireTabs('[data-tab^="face-"]');
+
+        // Stacked-table labels for the phone reflow: copy each column header
+        // onto its cells so the CSS card layout can label them.
+        Array.prototype.forEach.call(document.querySelectorAll('.table-scroll table'), function (table) {
+          var heads = Array.prototype.map.call(table.querySelectorAll('thead th'), function (th) {
+            return th.textContent.trim();
+          });
+          Array.prototype.forEach.call(table.querySelectorAll('tbody tr'), function (tr) {
+            Array.prototype.forEach.call(tr.children, function (td, i) {
+              if (heads[i]) td.setAttribute('data-label', heads[i]);
+            });
+          });
+        });
+
+        // Copy the reference snippet (markup stripped to plain text).
+        var btn = document.getElementById('copy-snippet');
+        var pre = document.getElementById('snippet-code');
+        if (btn && pre) {
+          btn.addEventListener('click', function () {
+            var text = pre.textContent;
+            function done() {
+              btn.textContent = 'Copied';
+              setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, done);
+            } else {
+              var ta = document.createElement('textarea');
+              ta.value = text; document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              document.body.removeChild(ta);
+              done();
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

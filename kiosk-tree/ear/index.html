@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hey Lum — Wake Ear</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center;
+    font-family: system-ui, sans-serif; color:#f3eefc;
+    background: radial-gradient(120% 120% at 50% 0%, #2a1b4a 0%, #120a24 60%, #0a0618 100%); }
+  main { width:min(560px, 92vw); padding:28px; border-radius:20px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
+    backdrop-filter: blur(14px); }
+  h1 { margin:0 0 4px; font-size:1.5rem; letter-spacing:.02em; }
+  .sub { margin:0 0 20px; opacity:.75; font-size:.9rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  button { cursor:pointer; border:1px solid rgba(255,255,255,.25); color:inherit;
+    background:rgba(255,255,255,.08); border-radius:999px; padding:8px 14px; font:inherit; }
+  button:hover { background:rgba(255,255,255,.16); }
+  form { display:flex; gap:8px; }
+  input { flex:1; min-width:0; padding:12px 14px; border-radius:12px; font:inherit; color:inherit;
+    background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.2); }
+  #resolve { background:#7c3aed; border-color:#7c3aed; font-weight:600; }
+  #out { margin-top:18px; padding:14px; border-radius:12px; min-height:3.2em;
+    background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.12); white-space:pre-wrap; }
+  .foot { margin-top:16px; font-size:.8rem; opacity:.6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hey Lum — Wake Ear</h1>
+  <p class="sub">WebView canary · encapsulated · debug-safe. Same resolver as the
+  Edge Gallery skill: wake word, honorific and endearment strip, canon expands,
+  unknown fails closed. Nothing leaves this page.</p>
+  <div class="chips">
+    <button type="button" data-q="hey Lum, play Boss Bitch">hey Lum, play Boss Bitch</button>
+    <button type="button" data-q="Lum-chan">Lum-chan</button>
+    <button type="button" data-q="hey Skull">hey Skull</button>
+    <button type="button" data-q="yo Belldandy">yo Belldandy</button>
+    <button type="button" data-q="hey Nobody darling">hey Nobody darling</button>
+  </div>
+  <form id="f">
+    <input id="q" autocomplete="off" placeholder="Type what you'd say…" aria-label="Utterance">
+    <button id="resolve" type="submit">Resolve</button>
+  </form>
+  <div id="out" aria-live="polite">Try a chip above. Matched runs hand off to Lum in Muse — this toy is the ear, not the brain.</div>
+  <p class="foot">PROPOSED — deploys to eggiebagelface.art/ear/ only on the Professor's Cast,
+  behind Cloudflare Access (Google → GitHub → Meta → Apple). No secrets in this page.</p>
+</main>
+<script>
+// Mirror of the wake layer in ~/workspace/luhm-os-js/core.js and the
+// hey-lum-wake Edge Gallery skill: wake prefixes + endearments strip,
+// honorifics strip, dictation aliases expand to canon, unknown bases
+// FAIL CLOSED (never mint an agent).
+var AGENTS = {
+  lum:               { name: 'Lum',       status: 'PROPOSED' },
+  urdDoctorGoddess:  { name: 'Urd',       status: 'PROPOSED' },
+  belldandySecretary:{ name: 'Belldandy', status: 'QUARANTINED' },
+  skuldResearch:     { name: 'Skuld',     status: 'PROPOSED' },
+  yume:              { name: 'Yume',      status: 'PROPOSED' }
+};
+var NAME_ALIASES = {
+  erd:'urdDoctorGoddess', urd:'urdDoctorGoddess', urdr:'urdDoctorGoddess',
+  belldandy:'belldandySecretary', 'bell dandy':'belldandySecretary',
+  verdandi:'belldandySecretary', vervandi:'belldandySecretary', berudandi:'belldandySecretary',
+  skuld:'skuldResearch', skull:'skuldResearch', scald:'skuldResearch',
+  lum:'lum', lom:'lum', llm:'lum', lawnmower:'lum', kai:'lum',
+  yume:'yume', yumi:'yume', 'you may':'yume', youme:'yume', dreamchan:'yume', dream:'yume'
+};
+var HONORIFICS = ['chan','san','sama','kun','sensei','senpai','dono'];
+var WAKE_PREFIXES = ['hey','ok','okay','yo'];
+var ENDEARMENTS = ['darling','dear','honey','hon','love','sweetheart','babe','baby'];
+
+function stripHonorific(key){
+  var t = key.replace(/[-_]/g,' ').split(/\s+/).filter(Boolean);
+  if (t.length>1 && HONORIFICS.indexOf(t[t.length-1])>=0) return t.slice(0,-1).join(' ');
+  for (var i=0;i<HONORIFICS.length;i++){ var s=HONORIFICS[i];
+    if (key.length>s.length && key.slice(-s.length)===s){
+      var base=key.slice(0,-s.length); if (NAME_ALIASES[base]) return base; } }
+  return key;
+}
+function resolveName(key){
+  key = String(key||'').toLowerCase().replace(/[.,!?:;]+/g,' ').trim();
+  if (!key) return null;
+  var t = key.replace(/[-_]/g,' ').split(/\s+/).filter(Boolean);
+  if (t.length>1 && WAKE_PREFIXES.indexOf(t[0])>=0) t=t.slice(1);
+  if (t.length>1 && ENDEARMENTS.indexOf(t[t.length-1])>=0) t=t.slice(0,-1);
+  var stripped = stripHonorific(t.join(' '));
+  var id = NAME_ALIASES[stripped];
+  return id ? { id:id, name:AGENTS[id].name, status:AGENTS[id].status } : null;
+}
+function parseUtterance(text){
+  var words = String(text||'').trim().split(/\s+/);
+  for (var n=Math.min(3,words.length); n>=1; n--){
+    var hit = resolveName(words.slice(0,n).join(' '));
+    if (hit) return { agent:hit, request:words.slice(n).join(' ').replace(/^[,:\s]+/,'') };
+  }
+  return null;
+}
+function describe(text){
+  var hit = parseUtterance(text);
+  if (!hit) return 'No match — fail closed. Nobody minted, nobody summoned.';
+  if (hit.agent.status === 'QUARANTINED')
+    return hit.agent.name + ' is quarantined — no handoff. Lum holds her seat.';
+  return 'Matched: ' + hit.agent.name +
+    (hit.request ? '\nRequest: ' + hit.request : '\n(Just her name — open Muse and listen.)') +
+    '\nHandoff → Lum switchboard in Muse.';
+}
+if (typeof document !== 'undefined') {
+  var out = document.getElementById('out'), q = document.getElementById('q');
+  document.getElementById('f').addEventListener('submit', function(e){
+    e.preventDefault(); out.textContent = describe(q.value);
+  });
+  document.querySelectorAll('[data-q]').forEach(function(b){
+    b.addEventListener('click', function(){ q.value = b.dataset.q; out.textContent = describe(q.value); });
+  });
+}
+</script>
+</body>
+</html>

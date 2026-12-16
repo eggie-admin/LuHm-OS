@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Vue CMS Capsules + UE5 Pixel Streaming</title>
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  :root{
+    --bg:#f4f2ec; --panel:#fffdf8; --panel2:#ece8dc; --ink:#1c1a15; --muted:#6b6455;
+    --line:#d8d2c2; --accent:#1a5c3f; --accent-ink:#fff; --warn:#8a5a00; --warn-bg:#fdf3d7;
+    --bad:#8f2d22; --bad-bg:#fbe9e5; --good-bg:#e2efe6; --chip:#e8e3d3;
+    --code-bg:#22201b; --code-ink:#f2ead2; --shadow:0 1px 3px rgba(28,26,21,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#131511; --panel:#1d1f1a; --panel2:#26281f; --ink:#ece8da; --muted:#a8a28f;
+      --line:#3a3d31; --accent:#5ec48d; --accent-ink:#0d1f14; --warn:#e8b34b; --warn-bg:#2e2712;
+      --bad:#f08a7a; --bad-bg:#331a16; --good-bg:#17301f; --chip:#2c2e24;
+      --code-bg:#0c0d0a; --code-ink:#e8dfc2; --shadow:0 1px 3px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+  code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  main{max-width:1060px;margin:0 auto;padding:20px 16px 64px}
+  h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.12;margin:.2em 0 .35em;letter-spacing:-.02em}
+  h2{font-size:1.35rem;margin:2.2em 0 .5em;letter-spacing:-.01em;border-top:2px solid var(--ink);padding-top:.7em}
+  h3{font-size:1.05rem;margin:1.4em 0 .4em}
+  p{margin:.55em 0}
+  a{color:var(--accent)}
+  .lede{font-size:1.08rem;color:var(--muted);max-width:68ch}
+  .verdict{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);margin:18px 0}
+  .verdict strong.mark{background:var(--accent);color:var(--accent-ink);padding:.05em .45em;border-radius:6px}
+  .stamp{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .grid{display:grid;gap:14px}
+  @media(min-width:760px){.grid.c3{grid-template-columns:repeat(3,1fr)}.grid.c2{grid-template-columns:1fr 1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .card h3{margin-top:0}
+  .chip{display:inline-block;background:var(--chip);border-radius:999px;padding:.12em .7em;font-size:.8rem;margin:.15em .25em .15em 0}
+  .chip.vue{border:1px solid var(--accent);color:var(--accent);font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:.92rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--panel2);font-size:.8rem;letter-spacing:.05em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  .num{font-variant-numeric:tabular-nums}
+  .note{border-radius:12px;padding:12px 16px;margin:14px 0;font-size:.95rem}
+  .note.warn{background:var(--warn-bg);color:var(--ink);border:1px solid var(--warn)}
+  .note.bad{background:var(--bad-bg);border:1px solid var(--bad)}
+  .note.good{background:var(--good-bg);border:1px solid var(--accent)}
+  .src{font-size:.8rem;color:var(--muted)}
+  .src a{word-break:break-all}
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.85rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+  table{table-layout:fixed}
+  td,th{overflow-wrap:anywhere;word-break:break-word}
+  .mono,code{overflow-wrap:anywhere;word-break:break-word}
+  .card,.lane-panel{min-width:0}
+  .flow .node{overflow-wrap:anywhere}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+  .tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:10px 18px;font-size:.95rem;cursor:pointer;min-height:44px}
+  .tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+  .lane-panel{background:var(--panel);border:1px solid var(--line);border-top:none;border-radius:0 0 14px 14px;padding:18px 20px;box-shadow:var(--shadow)}
+  .lane-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+  .fqdn{font-family:ui-monospace,Menlo,monospace;font-size:1.05rem;font-weight:700}
+  ul.tight{margin:.4em 0;padding-left:1.25em} ul.tight li{margin:.3em 0}
+  .seg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .seg button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px;font-size:.92rem}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+  input[type="range"]{width:100%;min-height:44px}
+  .calc-out{font-size:1.6rem;font-weight:800;letter-spacing:-.02em}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+  .flow .node{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  .flow .arr{color:var(--muted)}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin:10px 0}
+  summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:44px}
+  .kicker-num{display:inline-block;background:var(--ink);color:var(--bg);border-radius:8px;padding:.05em .5em;font-family:ui-monospace,Menlo,monospace;font-size:.85em;margin-right:.4em}
+  footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:.85rem}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<main>
+  <p class="stamp">Build brief · Researched 2026-12-14 · Sources cited throughout</p>
+  <h1>One Vue capsule, stamped three times — plus a UE5 player that scales with the harness</h1>
+  <p class="lede">The ask: three nice websites, one per fully qualified domain name, built fast off the most popular, best-forked Vue.js + CMS stack — each lane a mini NGINX capsule with the same chassis, and an Unreal Engine 5 web player panel that can grow from one GPU box to a matched pool without changing the sites.</p>
+
+  <div class="verdict">
+    <p style="margin-top:0"><strong class="mark">The pick</strong></p>
+    <p><strong>Nuxt (Vue) front-end + Directus CMS</strong>, cloned from the official <strong>directus-labs/starters</strong> <span class="mono">cms/nuxt</span> template — with <strong>agency-os</strong> (995★) as the richer alternate starting point. Directus is the one major CMS whose admin app is itself built in Vue; it is free to self-host at this scale, and one template skins cleanly into all three lanes.</p>
+    <p style="margin-bottom:0">For UE5: there is <strong>no production HTML5 export</strong> — the browser route is <strong>Pixel Streaming 2</strong>, and the stub scales by changing two configuration values (<span class="mono">signallingUrl</span> + <span class="mono">streamerId</span>), never by rebuilding the sites.</p>
+  </div>
+
+  <h2><span class="kicker-num">1</span>The three capsules</h2>
+  <p>Same chassis every time — <span class="mono">FQDN → NGINX → Nuxt + Directus → panels</span>. Only the skin, the collections, and the panels change per lane. Lane names follow the sealed reverse-FQDN topology: <span class="mono">.art</span> / <span class="mono">.tv</span> / <span class="mono">.games</span> roots, one capsule under each.</p>
+  <div class="note warn"><strong>Open question, stated plainly:</strong> the research names the three lane roots (<span class="mono">.art</span>, <span class="mono">.tv</span>, <span class="mono">.games</span>) but does <strong>not</strong> carry the exact hostnames to bind. This page is the sourced build brief for the three sites — a static artifact cannot itself run Nuxt + Directus + NGINX, so the live capsules deploy from §“Fastest path” once the exact FQDN for each lane is supplied from canon. No hostname has been invented here.</div>
+
+  <div class="tabs" role="tablist" aria-label="Lane capsules">
+    <button role="tab" id="tab-art" aria-selected="true" aria-controls="panel-art" data-lane="art">.art — Portfolio</button>
+    <button role="tab" id="tab-tv" aria-selected="false" aria-controls="panel-tv" data-lane="tv">.tv — Pirate Daddy Film</button>
+    <button role="tab" id="tab-games" aria-selected="false" aria-controls="panel-games" data-lane="games">.games — Pirate Daddy Studios</button>
+  </div>
+
+  <section class="lane-panel" id="panel-art" role="tabpanel" aria-labelledby="tab-art">
+    <div class="lane-head"><span class="fqdn">▸ *.art capsule</span><span class="chip vue">Nuxt + Directus</span></div>
+    <p><strong>Job:</strong> the human-art portfolio lane — the placard site for the art itself.</p>
+    <ul class="tight">
+      <li><strong>Collections:</strong> pages, gallery works, posts — edited in the Directus admin, WordPress-style, no code changes for content.</li>
+      <li><strong>Panels:</strong> landing/placard + gallery. No video panel required by the brief for this lane.</li>
+      <li><strong>Serve shape:</strong> Nuxt static export (<span class="mono">nuxi generate</span> → <span class="mono">.output/public</span>) behind its own NGINX server block; Directus runs as the shared/paired CMS service (see §4).</li>
+    </ul>
+  </section>
+  <section class="lane-panel" id="panel-tv" role="tabpanel" aria-labelledby="tab-tv" hidden>
+    <div class="lane-head"><span class="fqdn">▸ *.tv capsule</span><span class="chip vue">Nuxt + Directus</span></div>
+    <p><strong>Job:</strong> the film/video lane — where the player panel lives.</p>
+    <ul class="tight">
+      <li><strong>Collections:</strong> pages, video entries, posts — video files sit in the Directus File Library, which stores any file type and records width / height / duration for video.</li>
+      <li><strong>Panels:</strong> landing/placard + <strong>Video.js player component</strong> in the Vue front-end playing the CMS-managed video entries (see §5).</li>
+      <li><strong>Serve shape:</strong> same Nuxt + NGINX capsule; static export is enough while content changes are publish-time, Node mode (<span class="mono">nuxi build</span>) if live preview from the CMS is wanted.</li>
+    </ul>
+  </section>
+  <section class="lane-panel" id="panel-games" role="tabpanel" aria-labelledby="tab-games" hidden>
+    <div class="lane-head"><span class="fqdn">▸ *.games capsule</span><span class="chip vue">Nuxt + Directus</span></div>
+    <p><strong>Job:</strong> the game-studio lane — and the home of the UE5 Pixel Streaming panel (§6).</p>
+    <ul class="tight">
+      <li><strong>Collections:</strong> pages, posts, project/devlog entries in Directus.</li>
+      <li><strong>Panels:</strong> landing/placard + <strong>Pixel Streaming player panel</strong> whose endpoint is pure configuration — today it points at one GPU host; later at a pool, with the capsule untouched.</li>
+      <li><strong>Serve shape:</strong> same Nuxt + NGINX capsule. NGINX serves the stub and proxies the signalling WebSocket; the WebRTC media itself never passes through NGINX or Cloudflare (see §6.4).</li>
+    </ul>
+  </section>
+
+  <h2><span class="kicker-num">2</span>The CMS field — popularity, honestly sorted</h2>
+  <p>The request was “Vue.js &amp;&amp; Vue.js CMS,” so the table separates <em>CMSs whose admin is built in Vue</em> from <em>headless CMSs a Vue front-end merely consumes</em>. Star counts were verified live on GitHub on 2026-12-14 unless marked “index.”</p>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>CMS</th><th>Admin built in</th><th>GitHub ★ / forks</th><th>Licence / cost note</th><th>Verdict for this build</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Directus</strong></td><td><span class="chip vue">Vue</span></td>
+        <td class="num">39,011 ★ · 4,995 forks<br><span class="src">380 releases · 14,061 commits</span></td>
+        <td>MSCL 1.0. Free self-host under the Open Innovation Grant: &lt;$5M revenue &amp; &lt;50 employees, no caps. Cloud is paid hosting on top (Core $89/mo yearly / $99 monthly).</td>
+        <td><strong>The pick.</strong> The only top-tier CMS that is genuinely Vue-native, with official Nuxt starters.</td>
+      </tr>
+      <tr>
+        <td><strong>Strapi</strong></td><td>React (its design system is React)</td>
+        <td class="num">73,630 ★ · 9,969 forks<br><span class="src">559 releases · 38,945 commits</span></td>
+        <td>Built-in Media Library; SQLite / Postgres / MySQL / MariaDB.</td>
+        <td>Bigger raw numbers, but it fails the actual ask: not a Vue CMS. Its official Nuxt starters are archived (last updated Mar 28, 2022).</td>
+      </tr>
+      <tr>
+        <td><strong>Payload</strong></td><td>React — Next.js-native</td>
+        <td class="num">46,254 ★ · 4,581 forks <span class="src">(index)</span></td>
+        <td>MIT</td>
+        <td>Popular, actively pushed (2 days before the research) — but a Next/React stack, not Vue.</td>
+      </tr>
+      <tr>
+        <td><strong>Keystone</strong></td><td>React / GraphQL</td>
+        <td class="num">≈9.9k ★ · ≈1.3k forks <span class="src">(index)</span></td>
+        <td>MIT</td>
+        <td>Same problem: React admin, no Vue story.</td>
+      </tr>
+      <tr>
+        <td><strong>Nuxt Content</strong></td><td>— (no DB admin)</td>
+        <td class="num">3,683 ★ · 758 forks<br><span class="src">102 releases</span></td>
+        <td>MIT. File-based: reads <span class="mono">content/</span> .md/.yml/.csv/.json. Nuxt Studio is now a free MIT self-hosted module with git-commit publishing.</td>
+        <td>Excellent for a developer-edited site; it is <em>not</em> the WordPress-style admin-UI editing the brief asks for.</td>
+      </tr>
+      <tr>
+        <td><strong>Storyblok</strong></td><td>SaaS (hosted)</td>
+        <td class="num">—</td>
+        <td>SaaS only; official <span class="mono">@storyblok/vue</span> + <span class="mono">@storyblok/nuxt</span> SDKs. Starter free (1 seat), Growth $99/mo <span class="src">(index, Nov 2026 comparisons)</span>.</td>
+        <td>Real Vue SDKs, but a hosted SaaS — it doesn't fit the self-hosted mini-NGINX capsule shape.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="src">Sources: <a href="https://github.com/directus/directus">github.com/directus/directus</a> · <a href="https://github.com/strapi/strapi">github.com/strapi/strapi</a> · <a href="https://directus.com/pricing">directus.com/pricing</a> · <a href="https://github.com/nuxt/content">github.com/nuxt/content</a> — all verified live 2026-12-14; Payload / Keystone / Storyblok figures are index-sourced per the research notes.</p>
+  <div class="note warn"><strong>Pricing caveat carried from the source:</strong> Directus's own pricing page contradicts itself — the Team tier header shows $588/mo yearly / $698 monthly while its FAQ says $499 annual-commit / $599 rolling. Irrelevant at this scale (the self-host grant covers these sites), but don't quote either Team figure as settled.</div>
+
+  <h2><span class="kicker-num">3</span>Starter templates — what actually gets cloned</h2>
+  <div class="grid c2">
+    <div class="card">
+      <h3>directus-labs/starters — <span class="mono">cms/nuxt</span> ✅ start here</h3>
+      <p class="num">75 ★ · 26 forks · MIT · 17 releases · created 2024-11-20</p>
+      <p>The official starter: a full CMS website (pages, blog, forms, live preview, visual editing) on <strong>Directus 12 + Nuxt</strong>. Clone it three times, skin per lane, done. Caveat from the repo: the base <span class="mono">cms</span> template is Core/free; the <span class="mono">cms-i18n</span> variant requires a Team licence.</p>
+      <p class="src"><a href="https://github.com/directus-labs/starters">github.com/directus-labs/starters</a> — verified live</p>
+    </div>
+    <div class="card">
+      <h3>directus-labs/agency-os — the richer alternate</h3>
+      <p class="num">995 ★ · 181 forks · MIT</p>
+      <p>A Nuxt 3 + Directus monorepo (<span class="mono">directus/</span> + <span class="mono">nuxt/</span>) — the most-starred Directus+Nuxt template the research found. Its README sets up <strong>Directus 11</strong>, one major behind the official starter's 12, so treat it as a design/feature reference or expect a version bump.</p>
+      <p class="src"><a href="https://github.com/directus-labs/agency-os">github.com/directus-labs/agency-os</a> — verified live</p>
+    </div>
+    <div class="card">
+      <h3>nuxt-ui-templates — skin stock</h3>
+      <p class="num">landing 407 ★ · 127 forks · portfolio 262 ★ · 92 forks · saas 571 ★ · 169 forks · all MIT</p>
+      <p>Official Nuxt UI + Nuxt Content templates. Not CMS starters themselves, but the fastest source of lane skins (landing for the placards, portfolio for <span class="mono">.art</span>) to lay over the Directus starter.</p>
+      <p class="src"><a href="https://github.com/nuxt-ui-templates/landing">github.com/nuxt-ui-templates/landing</a> — verified live; portfolio/saas figures index-sourced</p>
+    </div>
+    <div class="card">
+      <h3>Dead ends — don't clone these</h3>
+      <ul class="tight">
+        <li><strong>strapi-starter-nuxt-blog / -e-commerce</strong> — 176 ★ / 175 ★, MIT, but archived; last updated Mar 28, 2022.</li>
+        <li><strong>bryantgillespie/nuxt3-directus-starter</strong> — 142 ★ · 29 forks, archived, last push 2023-06-14.</li>
+        <li><strong>becem-gharbi/directus-starter</strong> — 12 ★ · 2 forks, last pushed 2024-03-18. Too small and stale to stamp from.</li>
+      </ul>
+      <p class="src">Per research notes, index-sourced.</p>
+    </div>
+  </div>
+
+  <h2><span class="kicker-num">4</span>Deployment shape — one CMS or three?</h2>
+  <div class="flow" aria-label="Request flow">
+    <span class="node">FQDN</span><span class="arr">→</span>
+    <span class="node">NGINX (per capsule)</span><span class="arr">→</span>
+    <span class="node">Nuxt static export or Node</span><span class="arr">+</span>
+    <span class="node">Directus (Node 26+ / Docker)</span><span class="arr">→</span>
+    <span class="node">SQLite or Postgres</span>
+  </div>
+  <ul class="tight">
+    <li><strong>Front-ends:</strong> Nuxt gives both shapes from one codebase — <span class="mono">nuxi generate</span> produces a static <span class="mono">.output/public</span> (plus 200/404.html) that NGINX serves as plain files; <span class="mono">nuxi build</span> produces a Node server (<span class="mono">.output/server</span>) that NGINX reverse-proxies. Static is the sanest default for placard sites; Node is there when live preview is wanted.</li>
+    <li><strong>CMS footprint:</strong> Directus self-hosts as a Docker image or on Node 26+; minimum 0.25 vCPU / 512 MB, recommended 2× 1 vCPU / 2 GB. Databases: Postgres, MySQL, SQLite, MSSQL, MariaDB, CockroachDB, Oracle (LTS list). Redis is optional — required only for horizontal scaling. Storage adapters: local disk or S3.</li>
+    <li><strong>Multi-tenancy — the honest answer:</strong> modern Directus has <strong>no multi-project-per-instance switching</strong>; per its own community discussion, each tenant is its own project instance. So the sane shape is <strong>three small Directus instances</strong> (one per capsule, SQLite is enough at this scale) — or one instance whose collections are lane-prefixed if a single admin is preferred, accepting that the sites then share one failure domain. The research recommends the capsule doctrine: three small instances, stamped identically.</li>
+  </ul>
+  <p class="src">Sources: Directus self-hosting requirements and multi-tenancy discussion, Nuxt deployment docs — index-sourced in the research notes, 2026-12-14.</p>
+
+  <h2><span class="kicker-num">5</span>Media &amp; the Video.js panel</h2>
+  <ul class="tight">
+    <li><strong>Directus File Library is the media library:</strong> a DAM that accepts any file type, serves files at <span class="mono">/assets/&lt;id&gt;</span>, does image transforms via sharp URL parameters, and stores width / height / duration on video file objects — everything the .tv capsule's catalogue needs.</li>
+    <li><strong>Video.js in Vue:</strong> two maintained routes from the research — the community Vue wrapper (<span class="mono">npm install video.js @videojs-player/vue</span>, Vue 3 only, via surmon-china/videojs-player) and Video.js 10's own Vue path using <span class="mono">@videojs/html</span> custom elements in Vue/Nuxt. Either way it is a <em>component inside</em> the Nuxt app, fed file URLs from Directus — not the frame of the site.</li>
+  </ul>
+  <p class="src">Sources: Directus files/transform docs and Video.js Vue guide — index-sourced in the research notes.</p>
+
+  <h2><span class="kicker-num">6</span>UE5 in the browser — Pixel Streaming, and how it scales</h2>
+
+  <h3>6.1 There is no HTML5 export to build on</h3>
+  <p>Through UE 5.8 the premise holds: HTML5 support ended at <strong>UE 4.24</strong>, when Epic moved it to a community-maintained Platform Extension; UE5 shipped with no HTML5/WebGL export, and the community forks target UE 4.24/4.27 only. Epic's own forum answer points web-seekers at Pixel Streaming instead.</p>
+  <div class="note warn"><strong>Days-old caveat — do not plan on it yet:</strong> UE <strong>5.9, released 10 Dec 2026</strong>, “introduces the web as a target platform” — but Epic labels it <strong>experimental, not production-ready</strong>: WebAssembly + WebGPU, the <em>mobile</em> renderer (not desktop), requires a source build and a C++ project, Chrome gives the best experience. Watch it for 2027; the production route today remains Pixel Streaming. <span class="src">— <a href="https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available">unrealengine.com/news</a>, verified live 2026-12-14</span></div>
+  <p><strong>Pixel Streaming in one line:</strong> the packaged UE app renders on a GPU host, encodes frames (H.264 family) and streams them over <strong>WebRTC</strong> to a browser player page; keyboard / mouse / touch / gamepad input returns over the WebRTC data channel. The browser downloads no game at all — it plays interactive video.</p>
+
+  <h3>6.2 The pieces (current state, 2025–26)</h3>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Piece</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Pixel Streaming 2 plugin</strong></td><td>In-engine. PS2 arrived in <strong>UE 5.5</strong> on a new internal WebRTC layer (EpicRtc); both plugins ship side-by-side for migration with the same launch flow (<span class="mono">-PixelStreamingURL=ws://&lt;signalling&gt;:8888</span>). PS2 is the one for new work. Blueprint/C++ node names changed — recreate, no redirectors.</td></tr>
+      <tr><td><strong>PixelStreamingInfrastructure repo</strong> (EpicGamesExt)</td><td class="num">574 ★ · 243 forks · MIT · 136 releases. Holds the Cirrus SignallingWebServer, the SFU, the Frontend libraries and a Matchmaker folder (see the deprecation warning below). <strong>Branches are version-locked with breaking changes:</strong> UE5.8 = Current, UE5.7 = Supported, UE5.6 = End of life, UE5.5 = Unsupported. Container images exist for the signalling server and SFU. <span class="src"><a href="https://github.com/EpicGamesExt/PixelStreamingInfrastructure">github.com/EpicGamesExt/PixelStreamingInfrastructure</a> — verified live</span></td></tr>
+      <tr><td><strong>Signalling server (Cirrus)</strong></td><td>Node.js. Serves the stock player page over HTTP (default port <strong>80</strong>), accepts streamer connections from UE apps (default <strong>8888</strong>) and SFU connections (default <strong>8889</strong>). Its only job is WebRTC negotiation (SDP/ICE) — media does <em>not</em> flow through it.</td></tr>
+      <tr><td><strong>Player page + frontend library</strong></td><td>The signalling server serves a ready-made click-to-play player page. For a custom page: <span class="mono">@epicgames-ps/lib-pixelstreamingfrontend-ue5.8</span> (plus an optional <span class="mono">-ui</span> package) on npm — <strong>the version suffix must match your UE branch</strong>. Core API: <span class="mono">new PixelStreaming(new Config({ initialSettings: { ss: 'wss://…', AutoConnect: true } }))</span>, attach <span class="mono">ps.videoElementParent</span> to the DOM, <span class="mono">ps.emitUIInteraction({...})</span> sends custom JSON to UE.</td></tr>
+      <tr><td><strong>SFU</strong> (Selective Forwarding Unit)</td><td>Optional: <strong>one</strong> streamer → <strong>many view-only viewers</strong>, forwarding simulcast layers (full / half / quarter resolution) without re-encoding. Epic marks the SFU <strong>experimental</strong>; its Docker image needs host networking.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>6.3 Scaling — the unit of scale is one UE process on a GPU</h3>
+  <p>The default interactive model is <strong>1 streamer ↔ 1 player</strong>. A static/Video.js page scales with bandwidth; a Pixel Streaming session <em>holds a running game instance + GPU render + hardware encode for its entire duration</em> — so N concurrent interactive users means N UE instances, and cost tracks <strong>peak concurrency</strong>, not monthly visits. The streamer machine needs hardware encoding: an <strong>NVIDIA GPU with NVENC</strong> on the classic path (AMD AMF / software VPx fallbacks exist in PS2, slower). Practitioner planning rule, also used by BMW's production configurator on AWS: <strong>1 interactive session per GPU</strong>. Light scenes <em>can</em> pack several instances onto one strong GPU — density is something you benchmark per project, never assume.</p>
+
+  <div class="seg" role="group" aria-label="Scaling tier">
+    <button data-tier="0" aria-pressed="true">Tier 0 — one host (today)</button>
+    <button data-tier="1" aria-pressed="false">Tier 1 — a few instances</button>
+    <button data-tier="2" aria-pressed="false">Tier 2 — matched pool</button>
+    <button data-tier="3" aria-pressed="false">View-only — SFU fan-out</button>
+  </div>
+  <div class="card" id="tier-card" aria-live="polite"></div>
+
+  <div class="note bad"><strong>⚠️ Matchmaker status — do not build on the old assumption.</strong> Epic <strong>deprecated the Matchmaker in UE 5.5</strong> and states it <strong>is not a dynamic scaling solution</strong>; there is <strong>no Matchmaker v2</strong>. The code still sits in the infra repo (and the pre-5.5 branch's matchmaker reportedly still pairs with PS2), but Epic's direction is that <em>you</em> — or a third-party/managed orchestrator — implement session allocation, instance lifecycle (launch on connect, kill/recycle on disconnect; a crashed or dirty instance must reset before the next user), port/streamer-ID management, queueing, and the autoscaler hook. TensorWorks' <strong>Scalable Pixel Streaming (SPS)</strong> is the open-source orchestration framework built for exactly this gap; managed Pixel Streaming hosts sell the layer outright.</div>
+
+  <h3>Try the cost shape</h3>
+  <p>Cost = <span class="mono">peak concurrent sessions × GPU-instance $/hour × hours the pool stays warm</span> + egress + TURN relay. Illustrative on-demand prices from 2026 secondary guides (approximate, region-dependent, index-only — not vendor quotes): AWS <strong>g4dn.xlarge</strong> (1× T4) ≈ $0.53/h, <strong>g5.xlarge</strong> (1× A10G) ≈ $1.01/h — roughly <strong>$0.10–0.20 of GPU time alone for one 10-minute session</strong>, before bandwidth and idle pool. A 1080p stream runs roughly <strong>5–20 Mbps</strong> for its whole session.</p>
+  <div class="card">
+    <label for="sessions"><strong>Peak concurrent sessions:</strong> <span id="sessions-val">4</span></label>
+    <input type="range" id="sessions" min="1" max="32" value="4" />
+    <label for="hours"><strong>Hours the pool stays warm per day:</strong> <span id="hours-val">8</span></label>
+    <input type="range" id="hours" min="1" max="24" value="8" />
+    <div class="seg" role="group" aria-label="GPU instance class">
+      <button data-inst="0.53" aria-pressed="true">g4dn.xlarge · T4 · ≈$0.53/h</button>
+      <button data-inst="1.01" aria-pressed="false">g5.xlarge · A10G · ≈$1.01/h</button>
+    </div>
+    <p class="calc-out" id="calc-out">—</p>
+    <p class="src" id="calc-note">GPU time only, at 1 session per GPU. Excludes egress (5–20 Mbps per viewer-hour), TURN relay bandwidth, and the small CPU-only signalling/matchmaker services. Cold-starting a GPU VM + UE app takes minutes, so some warm pool is near-mandatory for public use — that idle time is inside the “hours warm” figure above.</p>
+  </div>
+
+  <h3>6.4 Embedding it in the .games capsule</h3>
+  <p><strong>Route A — iframe (recommended for the stub):</strong> point an <span class="mono">&lt;iframe&gt;</span> at the player page served by the signalling server (or, at Tier 2, by the orchestrator). Zero coupling: no npm version-lock to the UE branch, Epic's page handles player UI and input. Cost: less visual integration, cross-origin limits on custom UI messaging.</p>
+  <p><strong>Route B — frontend library as a Vue component:</strong> a client-only Nuxt component (wrap in <span class="mono">&lt;ClientOnly&gt;</span> / a <span class="mono">.client</span> plugin — WebRTC and DOM video have no SSR meaning) that installs the branch-matched package, creates the <span class="mono">PixelStreaming</span> object, mounts <span class="mono">videoElementParent</span>, and uses <span class="mono">emitUIInteraction()</span> plus UE→page messages for CMS-driven UI. A UE upgrade means bumping this one component.</p>
+  <div class="note good"><strong>The harness-scaling design — make the endpoint configuration, not code.</strong> The panel takes exactly two runtime values (Nuxt <span class="mono">runtimeConfig.public</span> / a CMS field per site): <span class="mono"><strong>signallingUrl</strong></span> (<span class="mono">wss://…</span>) and <span class="mono"><strong>streamerId</strong></span>. Today: <span class="mono">signallingUrl = wss://gpu.&lt;lane-domain&gt;</span> → the one local GPU host's Cirrus. Later: the same value points at the pool's entry, which assigns a free streamer. Same component, same stub, three FQDN skins untouched — because the player only ever speaks the standard signalling protocol to whatever URL it's given.</div>
+  <pre>Browser ──HTTPS page──────────────► NGINX (or Cloudflare) ──► static Nuxt stub
+Browser ──WSS signalling──────────► NGINX proxy (Upgrade) ──► Cirrus signalling server
+Browser ══WebRTC media (UDP/SRTP)═► GPU host directly ──or──► TURN relay (coturn) ──► GPU host
+UE app ────WS streamer :8888──────► Cirrus (keep private / localhost / LAN only)</pre>
+  <ul class="tight">
+    <li><strong>NGINX can:</strong> serve the static stub, terminate TLS (required — browsers only allow WebRTC from secure contexts, so the player page and <span class="mono">wss://</span> signalling must be HTTPS/WSS in production), and reverse-proxy the signalling WebSocket (<span class="mono">proxy_pass</span> + <span class="mono">Upgrade</span>/<span class="mono">Connection</span> headers) to Cirrus.</li>
+    <li><strong>NGINX / Cloudflare cannot:</strong> proxy the media itself. WebRTC video/audio is UDP (SRTP) negotiated peer-to-peer via ICE — not HTTP — so an HTTP reverse proxy and Cloudflare's standard CDN proxy <strong>do not carry it</strong>. “Page loads, stream stays black” is the classic symptom. Consequences: the GPU host needs a publicly reachable UDP path, or all media goes through a TURN relay; keep the streamer host <strong>DNS-only (grey-cloud)</strong> in Cloudflare and use Cloudflare only for the static stub/www names.</li>
+    <li><strong>STUN/TURN are not optional on the public internet.</strong> STUN (free public servers suffice) enables direct UDP paths; TURN (self-hosted coturn is standard) relays media when direct UDP fails — symmetric NAT, corporate firewalls, some mobile carriers. Epic's default coturn setup relays over a single UDP port (19303 in their script); TURN-over-TCP/TLS on 443 is the last-resort path, at a latency cost.</li>
+    <li><strong>Keep port 8888 private:</strong> only the player-facing HTTP/WSS and the media/TURN paths need public exposure.</li>
+  </ul>
+  <p class="src">Reference patterns: <a href="https://docs.aws.amazon.com/reference-architecture-diagrams/latest/unreal-engine-pixel-streaming/unreal-engine-pixel-streaming.html">AWS reference architecture</a> (API Gateway + SQS + Lambda + DynamoDB instance registry; client connects directly to the assigned instance — the matchmaker is not in the media path) and <a href="https://learn.microsoft.com/id-id/gaming/azure/reference-architectures/unreal-pixel-streaming-at-scale">Azure reference architecture</a> (Traffic Manager → Matchmaker → VM Scale Sets, each VM with its <em>own public IP — explicitly no load balancer in front</em>; warm-pool knobs <span class="mono">instanceCountBuffer</span>, <span class="mono">percentBuffer</span>, <span class="mono">idleMinutes</span>, <span class="mono">connectionIdleRatio</span>, sample scale cap 500). Both verified live 2026-12-14. Treat Azure's recommended SKUs (NV12s_v3/NV6, Tesla M60; A10 for ray tracing) as dated starting points to re-benchmark — the <em>pattern</em> is current, the SKUs are not fresh.</p>
+
+  <h3>6.5 Honest limits</h3>
+  <ul class="tight">
+    <li><strong>Latency:</strong> input→photon is network RTT to the GPU + render + encode + decode. NVENC encode is a few ms; a same-metro GPU feels responsive, a cross-continent one feels like cloud gaming — because it is. <strong>Region placement of the GPU pool is the latency decision.</strong></li>
+    <li><strong>Per-session cost:</strong> unlike the Video.js panels (a static file, ~free per viewer), every interactive UE viewer rents a GPU for the whole session, plus per-hour egress. Gate the stream: click-to-start, idle timeout, session cap, and a queue / “all streamers busy” state — never auto-connect on page view.</li>
+    <li><strong>Mobile:</strong> works — mobile browsers play the stream, the plugin supports touch input, and the client device needs no GPU. Expect high sustained data use, battery drain, TURN relay being more likely on carrier NATs, and a case for separate 720p mobile streams (the Azure guide suggests them; they also pack GPUs denser).</li>
+    <li><strong>Concurrency cliff:</strong> when the pool is full, the next user gets <em>nothing</em> — queue or rejection, not a degraded page. The busy state is a first-class placard, which suits these stub sites.</li>
+    <li><strong>Version churn:</strong> infra branches are end-of-lifed aggressively (UE5.6 already EOL, UE5.5 unsupported as of Dec 2026) and the frontend npm package is version-locked to the engine — pin everything, and expect engine build + infra branch + frontend package to upgrade together.</li>
+  </ul>
+
+  <h2>Could not verify</h2>
+  <ul class="tight">
+    <li>Epic's current Pixel Streaming Reference / Hosting-and-Networking Guide pages on dev.epicgames.com were not opened directly in this research run; their content is reported via Epic's Getting Started page, Epic staff forum answers, and faithful secondary summaries, flagged “index” above.</li>
+    <li>Exact current NVENC concurrent-session caps per GPU model (secondary sources say ~3 on older GeForce cards, ~8 on newer) and current cloud GPU instance prices vary by driver / model / region; all figures here are secondary-source approximations, not vendor-verified quotes.</li>
+    <li>Whether the UE 5.9 experimental web target will reach production quality (or Blueprint support) is unannounced as of 2026-12-14.</li>
+    <li>Sections 1–5 of the underlying research report were delivered as source notes rather than a finished narrative; the CMS figures above are carried from those notes with their verified-live / index flags intact.</li>
+  </ul>
+
+  <h2>Fastest path — clone to live</h2>
+  <ol>
+    <li>Clone <span class="mono">directus-labs/starters</span> (<span class="mono">cms/nuxt</span>) three times; one repo per capsule.</li>
+    <li>Stand up one small Directus instance per capsule (Docker, SQLite to start), collections per lane as in §1.</li>
+    <li>Skin each Nuxt front-end per lane (nuxt-ui-templates landing/portfolio as skin stock).</li>
+    <li><span class="mono">nuxi generate</span> → static output behind a per-FQDN NGINX server block with TLS.</li>
+    <li>For .tv: add the Video.js component fed from the Directus File Library. For .games: add the Pixel Streaming panel (iframe route first) with <span class="mono">signallingUrl</span> / <span class="mono">streamerId</span> in runtime config, pointed at the Tier 0 GPU host — and change only that config when the pool arrives.</li>
+  </ol>
+
+  <footer>
+    <p>Research snapshot: 2026-12-14 (America/New_York). Star/fork counts and prices are as read that day and will drift. Full source list lives in the research notes behind this brief (per-source notes, verified-live vs index flags preserved above).</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  // Lane tabs
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"][data-lane]'));
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      tabs.forEach(function(t){
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        var p = document.getElementById(t.getAttribute('aria-controls'));
+        if (p) p.hidden = !on;
+      });
+    });
+  });
+
+  // Scaling tiers
+  var tiers = [
+    { h: 'Tier 0 — one host (today\u2019s stub)', b: '<p>One GPU box (local workstation or one cloud GPU VM) runs: 1\u00d7 packaged UE app + the signalling server (+ optional coturn). The stock player page works as-is.</p><p><strong>Ceiling:</strong> one interactive user at a time — plus SFU view-only watchers. This is the tier the .games capsule ships against.</p>' },
+    { h: 'Tier 1 — one bigger host / a few instances', b: '<p>Several UE instances on one or two GPU hosts, each with its own signalling port / streamer ID; a trivial router or manual links assign users.</p><p><strong>Cost of simplicity:</strong> no autoscaling — idle GPUs burn money.</p>' },
+    { h: 'Tier 2 — pool + matchmaker / orchestrator (the scaled pool)', b: '<p>A matchmaker/allocator keeps a registry of streamer instances (status, IP, port, reservation), assigns each arriving browser to a free instance, and provisions a new instance when none is free. This is the pattern in both the AWS reference (API Gateway + SQS + Lambda + DynamoDB registry; Lambda launches a new EC2 GPU instance on demand; the client then connects <em>directly</em> to that instance) and the Azure reference (Traffic Manager \u2192 Matchmaker \u2192 VM Scale Sets of GPU VMs, each with its own public IP and no load balancer in front).</p><p><strong>Container note:</strong> Epic publishes signalling-server and SFU images; for the UE app itself, GPU-accelerated <em>Linux</em> containers with <em>host networking</em> are the recommended path (Windows GPU containers are experimental). Unreal Containers\u2019 assessment: Cirrus + the stock Matchmaker \u201care only designed to act as a starting point\u2026 and do not provide the necessary functionality for deploying at scale.\u201d</p>' },
+    { h: 'View-only — the cheap exception (SFU)', b: '<p>If many people only need to <em>watch</em> one session (a demo, a director\u2019s view), the SFU fans that single stream out to many viewers at simulcast quality tiers with no extra UE instances — concurrency cost becomes bandwidth, not GPUs.</p><p>The moment each viewer needs their own camera and input, you are back to 1 instance per user.</p>' }
+  ];
+  var tierCard = document.getElementById('tier-card');
+  var tierBtns = Array.prototype.slice.call(document.querySelectorAll('[data-tier]'));
+  function showTier(i){
+    tierCard.innerHTML = '<h3 style="margin-top:0">' + tiers[i].h + '</h3>' + tiers[i].b;
+    tierBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-tier') === String(i) ? 'true' : 'false'); });
+  }
+  tierBtns.forEach(function(b){ b.addEventListener('click', function(){ showTier(parseInt(b.getAttribute('data-tier'), 10)); }); });
+  showTier(0);
+
+  // Cost calculator
+  var sessions = document.getElementById('sessions');
+  var hours = document.getElementById('hours');
+  var sVal = document.getElementById('sessions-val');
+  var hVal = document.getElementById('hours-val');
+  var out = document.getElementById('calc-out');
+  var rate = 0.53;
+  var instBtns = Array.prototype.slice.call(document.querySelectorAll('[data-inst]'));
+  instBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      rate = parseFloat(b.getAttribute('data-inst'));
+      instBtns.forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      calc();
+    });
+  });
+  function money(n){ return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function calc(){
+    var s = parseInt(sessions.value, 10), h = parseInt(hours.value, 10);
+    sVal.textContent = s; hVal.textContent = h;
+    var perDay = s * rate * h;
+    out.textContent = money(perDay) + ' / day  ·  ' + money(perDay * 30) + ' / 30 days';
+  }
+  sessions.addEventListener('input', calc);
+  hours.addEventListener('input', calc);
+  calc();
+})();
+</script>
+</body>
+</html>
