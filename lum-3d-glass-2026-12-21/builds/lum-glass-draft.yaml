@@ -1,0 +1,21 @@
+build:
+  name: lum-glass-draft
+  stage: TESTING
+  blender_pin: "4.3.2"
+  bench_blender: "4.2.23"
+  seed: 1217
+inputs:
+  donor_glb: /home/hatch/workspace/lum-character/full-model/Lum_full_model.glb
+  canon_avatar: /home/hatch/workspace/avatars/avatar-1797888142218011826-1-edit.webp
+  eyes: both_open_aligned_no_wink_no_lazy_eye
+  motion_reference: mona-on-freyja-live2d-seated-idle
+outputs:
+  blend: out/lum-glass-draft.blend
+  glb: out/lum-glass-draft.glb
+  fbx: out/lum-glass-draft.fbx
+  usd: out/lum-glass-draft.usdc
+render:
+  engine: CYCLES
+  samples: 24
+  width: 720
+  height: 960
