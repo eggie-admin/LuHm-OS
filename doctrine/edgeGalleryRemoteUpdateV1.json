@@ -1,0 +1,107 @@
+{
+  "schema": "luhmOs.edgeGalleryRemoteUpdate.v1",
+  "status": "SOURCE_CANDIDATE_NOT_DEVICE_PROVEN",
+  "authority": "Professor",
+  "sourceLaw": "AI proposes. Policy authorizes. CI proves. Human promotes.",
+  "target": {
+    "app": "Google AI Edge Gallery",
+    "latestDocumentedReleaseAtResearch": "1.0.25",
+    "releaseDate": "2026-12-17",
+    "installedDeviceVersion": "UNKNOWN",
+    "modelIdentity": "UNKNOWN",
+    "transceiveReceiver": "UNPROVEN"
+  },
+  "verifiedCapabilities": {
+    "loadSkillFromUrl": true,
+    "importLocalSkillFolder": true,
+    "customModelFromHuggingFaceUrl": "DOCUMENTED_BUT_DEVICE_VERSION_DEPENDENT",
+    "appVerifiesDetachedSkillSignatures": false,
+    "automaticSkillUpdate": false,
+    "customUpdateAllowlist": "NOT_DOCUMENTED",
+    "deepLinkForSkillImport": "NOT_DOCUMENTED"
+  },
+  "release": {
+    "repository": "eggie-admin/LuHm-OS",
+    "payloadPath": "edge-gallery/luhm-update-receiver-check-v0-1-0/SKILL.md",
+    "payloadType": "TEXT_ONLY_SKILL_NO_SCRIPT_OR_TOOL",
+    "transport": "HTTPS_GITHUB_COMMIT_PINNED_RAW_FILE",
+    "transportUrlTemplate": "https://raw.githubusercontent.com/eggie-admin/LuHm-OS/{sourceRef}/{payloadPath}",
+    "manifestStatus": "BLOCKED_UNTIL_PROFESSOR_APPROVES_AND_PROVISIONS_SIGNING_TRUST_ROOT",
+    "manifestSchema": "luhmOs.edgeGallerySkillRelease.v1",
+    "manifestFields": {
+      "required": [
+        "schema",
+        "package",
+        "version",
+        "releaseSequence",
+        "sourceRef",
+        "payloadPath",
+        "payloadSha256",
+        "rollbackOf",
+        "signature"
+      ],
+      "package": "LuHmOS",
+      "versionFormat": "major.minor.patch",
+      "releaseSequence": "positive integer, strictly greater than locally recorded sequence",
+      "sourceRef": "40 lowercase hexadecimal Git commit",
+      "payloadPath": "SKILL.md only",
+      "payloadSha256": "SHA-256 of exact UTF-8 payload bytes",
+      "rollbackOf": "null, or the payloadSha256 of the previous verified release"
+    },
+    "signatureAlgorithm": "Ed25519",
+    "signatureEncoding": "lowercase hexadecimal",
+    "signatureCovers": "Canonical UTF-8 JSON of manifest fields excluding signature",
+    "canonicalJson": "JSON sorted keys, compact separators, UTF-8, no trailing newline",
+    "signatureField": "signature.sigHex",
+    "keyId": "sha256:<lowercase SHA-256 of public key SubjectPublicKeyInfo DER>",
+    "publicKey": "NOT_CONFIGURED",
+    "privateKeyLocation": "OFFLINE_PROFESSOR_CONTROLLED_SIGNER_ONLY",
+    "githubStoresOnly": [
+      "versioned payload pointer",
+      "sourceRef",
+      "sha256",
+      "sigHex"
+    ],
+    "noPrivateKeyOrCredentialInRepository": true
+  },
+  "verification": {
+    "tool": "tools/edgeGalleryUpdateVerify.py",
+    "requiresOutOfBandPublicKeyFingerprint": true,
+    "fingerprintAlgorithm": "SHA-256 of openssl pkey -pubin -outform DER output",
+    "checksPayloadBytesBeforeImport": true,
+    "checksMonotonicReleaseSequence": true,
+    "doesNotFetchNetwork": true,
+    "galleryUrlImportBypassesThisVerifier": true,
+    "onlyImportLocallyVerifiedBytes": true
+  },
+  "batteryPolicy": {
+    "scheduler": "MANUAL_ON_DEMAND_ONLY",
+    "backgroundPolling": false,
+    "automaticModelDownload": false,
+    "recommendedUpdateConditions": [
+      "Wi-Fi available",
+      "device charging",
+      "device cool",
+      "Professor initiates update"
+    ]
+  },
+  "rollback": {
+    "retainLastKnownGoodVerifiedPayload": true,
+    "rollbackIsNewSignedRelease": true,
+    "rollbackReleaseSequenceMustIncrease": true,
+    "rollbackPayloadSha256MustMatchPreviousVerifiedPayload": true,
+    "automaticRollback": false
+  },
+  "receiverProof": {
+    "gallerySkillListAndVersionedName": "HUMAN_OBSERVATION",
+    "uniqueReleaseMarkerInvocation": "SUPPORTING_BUT_NOT_CRYPTOGRAPHIC",
+    "galleryDoesNotExposeVerifiedPayloadDigest": true,
+    "cryptographicReceiverLoadProof": "UNKNOWN_UNTIL_APP_EXPOSES_A_TRUSTED_RECEIPT"
+  },
+  "secretsInSql": false,
+  "providerExecution": false,
+  "automaticInstall": false,
+  "automaticPublish": false,
+  "promotion": false,
+  "crownStatus": "STOP"
+}
