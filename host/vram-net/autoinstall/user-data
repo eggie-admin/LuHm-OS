@@ -1,0 +1,82 @@
+#cloud-config
+# VRAM-net node — Ubuntu Server autoinstall (Subiquity) user-data
+# ----------------------------------------------------------------
+# Headless cluster node (master or worker — role is assigned at deploy
+# time, not baked into the image). Fully unattended: no check-ins.
+#
+# SECRETS LAW: no real secrets live in this file.
+#   - SSH authorized key below is a PLACEHOLDER. At deploy time it is
+#     replaced with the default Ed25519 public key (~/.ssh/id_ed25519.pub,
+#     private key stays in the vault / on the admin box — never in Git).
+#   - No password is hashed in. Password SSH login is disabled; the
+#     identity password field is a placeholder and must be replaced
+#     from the vault or left locked before any production boot.
+#
+# NETWORK LAW: the network block below is install-time bootstrap DHCP
+# ONLY. The standing cluster netplan is CANON and lives at
+#   ~/workspace/oracle-vm/netplan-99-luhm.yaml
+# It is NEVER modified by this scaffold; load-balancing stubs are
+# added beside it in a later build step.
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  timezone: America/Detroit
+  keyboard:
+    layout: us
+  identity:
+    # Per-node hostname: deploy script substitutes __HOSTNAME__.
+    hostname: __HOSTNAME__
+    username: hatch
+    # PLACEHOLDER — not a hash, not a real password. Key-only login is
+    # enforced below (allow-pw: false). Replace from vault or remove.
+    password: "<PLACEHOLDER-NO-PASSWORD-KEY-ONLY>"
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      # PLACEHOLDER — replaced at deploy time with the default
+      # Ed25519 public key. Never commit a private key here.
+      - "ssh-ed25519 <REPLACE-WITH-DEFAULT-ED25519-PUBKEY> vram-net-node"
+  storage:
+    # Default LVM layout.
+    layout:
+      name: lvm
+  network:
+    # Install-time bootstrap only (DHCP). Canon netplan governs after
+    # first boot — see header. Do not design cluster networking here.
+    network:
+      version: 2
+      ethernets:
+        id0:
+          match:
+            name: "e*"
+          dhcp4: true
+  apt:
+    # UNIVERSE LAW (research §2.1): tasksel and tasksel-data are
+    # 3.87ubuntu1 in the `universe` component on Ubuntu 26.04. If the
+    # install-time apt source does not include universe, the packages:
+    # step below FAILS. The source line therefore names all four
+    # components explicitly. (Key = Ubuntu Archive Automatic Signing
+    # Key, 2018.)
+    sources:
+      vram-net-sources.list:
+        source: "deb $MIRROR $RELEASE main restricted universe multiverse"
+        key-id: F6ECB3762474EDA9D21B7022871920D1991BC93C
+  packages:
+    # Geoffrey's law: tasksel AND tasksel-data — tasksel-data carries
+    # the full task list ("all the cool options"). Both, always.
+    # (Both live in `universe` — see the apt: block above.)
+    - tasksel
+    - tasksel-data
+    - openssh-server
+    - curl
+    - git
+    - rsync
+    - unattended-upgrades
+    # MP4 bake role (seat map: output = bake + pull).
+    - ffmpeg
+  late-commands:
+    # Headless guarantee: never boot to a graphical target.
+    - curtin in-target --target=/target -- systemctl set-default multi-user.target
+    # SSH on at first boot.
+    - curtin in-target --target=/target -- systemctl enable ssh

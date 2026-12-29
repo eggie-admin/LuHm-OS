@@ -1,0 +1,70 @@
+#cloud-config
+# VRAM-net node — cloud-init variant for cloud VMs
+# ----------------------------------------------------------------
+# Same node setup as autoinstall/user-data, expressed for cloud
+# instances that take cloud-init user-data instead of an ISO install.
+# Headless. Fully unattended: no check-ins.
+#
+# SECRETS LAW: no real secrets live in this file.
+#   - SSH authorized key below is a PLACEHOLDER, replaced at deploy
+#     time with the default Ed25519 public key. Private keys never
+#     enter Git or this config.
+#   - No password is set. SSH password auth is disabled (key only).
+#
+# NETWORK LAW: no cluster networking is designed here. The standing
+# netplan at ~/workspace/oracle-vm/netplan-99-luhm.yaml is CANON and
+# is never modified by this scaffold; load-balancing stubs are added
+# beside it in a later build step.
+
+timezone: America/Detroit
+locale: en_US.UTF-8
+keyboard:
+  layout: us
+
+# Per-node hostname is set by the deploy script (__HOSTNAME__).
+hostname: __HOSTNAME__
+preserve_hostname: false
+
+users:
+  - name: hatch
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      # PLACEHOLDER — replaced at deploy time. See header.
+      - "ssh-ed25519 <REPLACE-WITH-DEFAULT-ED25519-PUBKEY> vram-net-node"
+
+ssh_pwauth: false
+
+apt:
+  # UNIVERSE LAW (research §2.1): tasksel and tasksel-data are
+  # 3.87ubuntu1 in the `universe` component on Ubuntu 26.04. If the
+  # apt sources do not include universe, the packages: step below
+  # cannot see them and fails. The source list therefore names all
+  # four components explicitly, for every pocket.
+  preserve_sources_list: false
+  sources_list: |
+    deb $MIRROR $RELEASE main restricted universe multiverse
+    deb $MIRROR $RELEASE-updates main restricted universe multiverse
+    deb $MIRROR $RELEASE-backports main restricted universe multiverse
+    deb $MIRROR $RELEASE-security main restricted universe multiverse
+
+packages:
+  # Geoffrey's law: tasksel AND tasksel-data — both, always.
+  - tasksel
+  - tasksel-data
+  - openssh-server
+  - curl
+  - git
+  - rsync
+  - unattended-upgrades
+  # MP4 bake role (seat map: output = bake + pull).
+  - ffmpeg
+
+package_update: true
+
+runcmd:
+  # Headless guarantee + SSH on.
+  - [systemctl, set-default, multi-user.target]
+  - [systemctl, enable, ssh]
+  - [systemctl, restart, ssh]

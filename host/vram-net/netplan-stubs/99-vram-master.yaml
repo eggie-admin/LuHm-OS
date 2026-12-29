@@ -1,0 +1,35 @@
+# ADDITIVE STUB — does not modify the canon netplan; remove this file to revert.
+# =====================================================================
+# VRAM-net — MASTER node cluster address.
+#
+# How this works (research §1): netplan reads every *.yaml in
+# /etc/netplan/ and merges them in lexicographic order — mappings
+# merge key-by-key, sequences CONCATENATE. This stub therefore only
+# ever ADDS: it adds one static cluster-subnet address to the primary
+# interface. It cannot (and does not try to) remove or replace
+# anything the canon netplan (netplan-99-luhm.yaml) set — DHCP,
+# renderer and DNS from the canon file stand untouched.
+#
+# Install: copy to /etc/netplan/99-vram-master.yaml, chmod 600,
+# root-owned, then `netplan try` (auto-rollback) / `netplan apply`.
+#
+# PLACEHOLDERS — replace before use:
+#   * Interface name `eth0` below is a PLACEHOLDER. Use the node's
+#     real primary interface (the OCI canon netplan uses `enp0s6`).
+#   * 10.77.0.10/24 is the master's address on the private cluster
+#     subnet 10.77.0.0/24 (placeholder subnet — change consistently
+#     across master stub, worker stubs, haproxy.cfg, keepalived.conf).
+#   * The keepalived VIP (see balancer/keepalived.conf) is
+#     10.77.0.100/24 — it is NOT set here; keepalived owns it.
+network:
+  version: 2
+  ethernets:
+    # PLACEHOLDER interface name — replace with the real primary NIC.
+    eth0:
+      # Don't block boot if the named NIC is absent.
+      optional: true
+      # ADDITIVE: one extra address, alongside whatever the canon
+      # netplan assigns (DHCP on OCI). Sequences concatenate on merge,
+      # so this appends — it never replaces the canon address set.
+      addresses:
+        - 10.77.0.10/24
