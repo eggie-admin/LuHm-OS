@@ -1,0 +1,39 @@
+# ADDITIVE STUB — does not modify the canon netplan; remove this file to revert.
+# =====================================================================
+# VRAM-net — WORKER node cluster address.
+#
+# How this works (research §1): netplan reads every *.yaml in
+# /etc/netplan/ and merges them in lexicographic order — mappings
+# merge key-by-key, sequences CONCATENATE. This stub therefore only
+# ever ADDS: it adds one static cluster-subnet address to the primary
+# interface. It cannot (and does not try to) remove or replace
+# anything the canon netplan (netplan-99-luhm.yaml) set — DHCP,
+# renderer and DNS from the canon file stand untouched.
+#
+# Install: copy to /etc/netplan/99-vram-worker.yaml, chmod 600,
+# root-owned, then `netplan try` (auto-rollback) / `netplan apply`.
+#
+# PER-NODE: every worker gets its OWN copy of this file with its OWN
+# address — increment the last octet per worker:
+#   worker-1 = 10.77.0.21/24   worker-2 = 10.77.0.22/24
+#   worker-3 = 10.77.0.23/24   ...and register each one in the
+#   master's balancer/haproxy.cfg backend pool.
+#
+# PLACEHOLDERS — replace before use:
+#   * Interface name `eth0` below is a PLACEHOLDER. Use the node's
+#     real primary interface (the OCI canon netplan uses `enp0s6`).
+#   * 10.77.0.2x/24 sits on the private cluster subnet 10.77.0.0/24
+#     (placeholder subnet — must match the master stub exactly).
+network:
+  version: 2
+  ethernets:
+    # PLACEHOLDER interface name — replace with the real primary NIC.
+    eth0:
+      # Don't block boot if the named NIC is absent.
+      optional: true
+      # ADDITIVE: one extra address, alongside whatever the canon
+      # netplan assigns (DHCP on OCI). Sequences concatenate on merge,
+      # so this appends — it never replaces the canon address set.
+      addresses:
+        # PER-NODE address — increment the last octet per worker.
+        - 10.77.0.21/24
