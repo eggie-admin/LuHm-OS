@@ -10,13 +10,15 @@ import android.provider.Telephony
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.GridView
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.webkit.WebViewAssetLoader
-import androidx.webkit.WebViewClientCompat
 
 /**
  * LuHm Shell v1 — Geoffrey's custom Android shell.
@@ -90,18 +92,13 @@ class MainActivity : Activity() {
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
-        stageWebView.webViewClient = object : WebViewClientCompat() {
+        stageWebView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
                 view: WebView,
-                request: androidx.webkit.WebResourceRequestCompat
-            ) = assetLoader.shouldInterceptRequest(request.url)
-
-            // Non-deprecated path for older API levels WebViewAssetLoader covers.
-            @Deprecated("Fallback for pre-compat callers")
-            override fun shouldInterceptRequest(
-                view: WebView,
-                url: String
-            ) = assetLoader.shouldInterceptRequest(Uri.parse(url))
+                request: WebResourceRequest
+            ): WebResourceResponse? {
+                return assetLoader.shouldInterceptRequest(request.url)
+            }
         }
 
         stageWebView.settings.apply {
