@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lum — LuHm Shell Stage (fallback)</title>
+<style>
+  /* LuHm Shell fallback stage — v0.1.0.
+     The live Stage Space URL is not publicly reachable, so v1 bundles this
+     plate scene: City Club plate full-bleed, Lum plate art center stage.
+     Percent / viewport units only (layout law). The full GLB stage
+     (lum-v2.glb, 137 MB) lands via an asset-delivery pass in v1.1. */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: #f2ede4; }
+
+  .scene {
+    position: fixed; inset: 0;
+    background: url('assets/city-club-plate.webp') center center / cover no-repeat;
+  }
+  .scene::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 42%, transparent 46%, rgba(0,0,0,.55) 100%);
+  }
+
+  .lum {
+    position: fixed; left: 50%; bottom: 9.5%;
+    transform: translateX(-50%);
+    height: 62%;
+    -webkit-mask-image: radial-gradient(ellipse 92% 96% at 50% 46%, #000 72%, transparent 99%);
+            mask-image: radial-gradient(ellipse 92% 96% at 50% 46%, #000 72%, transparent 99%);
+    animation: sway 7s ease-in-out infinite alternate;
+    filter: drop-shadow(0 1.2vh 2.4vh rgba(0,0,0,.65));
+  }
+  @keyframes sway {
+    from { transform: translateX(-50.6%) rotate(-.35deg); }
+    to   { transform: translateX(-49.4%) rotate(.35deg); }
+  }
+
+  .plate {
+    position: fixed; top: 4.5%; left: 0; width: 100%;
+    text-align: center; pointer-events: none;
+    text-shadow: 0 2px 14px rgba(0,0,0,.9);
+  }
+  .plate .name {
+    font-size: 7.2vw; letter-spacing: .34em; text-indent: .34em;
+    color: #e8c97a; text-transform: uppercase;
+  }
+  .plate .sub {
+    margin-top: 1vh; font-size: 3.4vw; letter-spacing: .22em; text-indent: .22em;
+    color: rgba(242,237,228,.85); text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+  <div class="scene"></div>
+  <img class="lum" src="assets/lum-plate.webp" alt="Lum">
+  <div class="plate">
+    <div class="name">Lum</div>
+    <div class="sub">City Club — Main Floor</div>
+  </div>
+</body>
+</html>

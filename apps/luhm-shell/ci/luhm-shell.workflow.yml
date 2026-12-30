@@ -1,0 +1,61 @@
+name: LuHm Shell
+
+# Builds the LuHm Shell debug APK on GitHub (Copilot-governed mechanics:
+# GitHub-side compile, per Geoffrey's build-config doctrine).
+# - Push touching the app or this workflow: build + upload artifact.
+# - Tag luhm-shell-v*: build + cut a GitHub Release with the APK attached.
+
+on:
+  push:
+    paths:
+      - "apps/luhm-shell/**"
+      - ".github/workflows/luhm-shell.yml"
+    tags:
+      - "luhm-shell-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept licenses and install platform
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build debug APK
+        working-directory: apps/luhm-shell
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: luhm-shell-debug-apk
+          path: apps/luhm-shell/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/luhm-shell-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: apps/luhm-shell/app/build/outputs/apk/debug/app-debug.apk
+          name: LuHm Shell ${{ github.ref_name }}
+          body: |
+            LuHm Shell — Geoffrey's custom Android shell. Debug-signed APK
+            (GitHub built-in debug signing; no vault keystore).
+            Install: download app-debug.apk, open it on the Samsung Lite,
+            then pick LuHm Shell as the default Home app when prompted.
