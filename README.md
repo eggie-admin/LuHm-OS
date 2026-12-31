@@ -1,3 +1,6 @@
+**LuHm-OS is a human-centered AI orchestration system** — agent workflows, skills design, and doctrine for accessibility-first automation where a human promotes every result. It is built by Pirate Daddy Studios for disabled and isolated users first, and for anyone who wants AI that works *under* human direction instead of instead of it. **Fork it and build on it:** LuHm-OS is GPL-3.0 — fork, study, and ship under its terms. New here? Read this page top-down: what it is, what state it's honestly in, and how the studio runs it.
+
+---
 # LuHm-OS: Project Premonition
 
 **LuHm-OS: Project Premonition** is an independent, artist-first creative workstation and playable-game production project. Its purpose is to help the Professor create original art, Godot games, Blender/FFmpeg video, and credible, evidence-backed funding demonstrations. Hardware, AI, npm, Python, cloud services, and the GitHub workflows serve that artistic mission.
